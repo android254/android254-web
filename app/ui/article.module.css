@@ -1,0 +1,126 @@
+.article {
+  display: grid;
+  gap: 32px;
+  padding-block: 40px 64px;
+}
+
+.header {
+  display: grid;
+  gap: 16px;
+  max-width: 44rem;
+}
+
+.note {
+  color: var(--on-surface-variant);
+}
+
+.text {
+  display: grid;
+  gap: 16px;
+  max-width: 44rem;
+  overflow-wrap: anywhere;
+}
+
+.text ul,
+.text ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 24px;
+}
+
+.text ul {
+  list-style: disc;
+}
+
+.text a {
+  color: var(--primary);
+}
+
+.contents {
+  align-self: start;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-low);
+}
+
+.contentsTitle {
+  margin-bottom: 8px;
+  font: 600 1rem/1.5 var(--font-body);
+}
+
+.contents a {
+  display: block;
+  padding-block: 6px;
+  color: var(--on-surface-variant);
+  text-decoration: none;
+}
+
+.contents a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.sections {
+  display: grid;
+  gap: 40px;
+  min-width: 0;
+}
+
+.sections section {
+  display: grid;
+  gap: 12px;
+}
+
+.facts {
+  display: grid;
+  margin: 0;
+}
+
+.facts > div {
+  display: grid;
+  gap: 4px;
+  padding-block: 16px;
+  border-top: 1px solid var(--outline-variant);
+}
+
+.facts > div:last-child {
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.facts .factNote {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 1100px) {
+  .article {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 48px 64px;
+    padding-block: 72px 96px;
+  }
+
+  .header {
+    grid-column: 1 / -1;
+  }
+
+  .contents {
+    position: sticky;
+    top: calc(var(--top-bar-height) + 24px);
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .sections {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}

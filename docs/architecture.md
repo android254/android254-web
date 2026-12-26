@@ -6,11 +6,11 @@ The site follows the same ideas as the Android app: small layers, one job per fi
 | -------------- | -------------------------------------------------------------- | -------------------- | -------------------------- |
 | `app/core`     | Configuration, Supabase, theme choice, metadata. No components | Nothing in `app`     | `core/domain`, `core/data` |
 | `app/ui`       | Design tokens and reusable components. No data or site content | Nothing outside `ui` | `core/ui`                  |
-| `app/features` | One folder per feature, such as Call for Speakers              | `core`, `ui`         | `feature/*`                |
+| `app/features` | One folder per feature, such as `legal`                        | `core`, `ui`         | `feature/*`                |
 | `app/shell`    | What surrounds every page: top bar, menu, footer, navigation   | `core`, `ui`         | `shared`                   |
 | `app/routes`   | One file per page. Loads data and renders it                   | Everything           | `XRoute`                   |
 
-ESLint enforces the "Can import" column, so a wrong import fails CI. `app/features` doesn't exist yet. Create it with the first feature.
+ESLint enforces the "Can import" column, so a wrong import fails CI.
 
 ## Conventions
 
