@@ -3,6 +3,9 @@ import { plannedPages } from "./shell/navigation";
 
 export default [
   index("routes/home.tsx"),
+  route("privacy", "routes/privacy.tsx"),
+  route("terms", "routes/terms.tsx"),
+  route("delete-account", "routes/delete-account.tsx"),
   ...Object.keys(plannedPages).map((path) =>
     route(path, "routes/coming-soon.tsx", { id: `coming-soon${path}` }),
   ),

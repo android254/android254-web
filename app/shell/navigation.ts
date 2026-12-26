@@ -42,9 +42,6 @@ export const plannedPages: Record<string, string> = {
   "/sponsors": "Our sponsors",
   "/speak": "Call for Speakers",
   "/donate": "Make a gift",
-  "/privacy": "Privacy policy",
-  "/terms": "Terms of service",
-  "/delete-account": "Delete your account",
   "/code-of-conduct": "Code of conduct",
   "/sign-in": "Sign in",
 };
