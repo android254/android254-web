@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import type { ThemeChoice } from "~/lib/theme";
+import type { ThemeChoice } from "~/core/theme";
 import { Footer } from "./footer";
+import styles from "./shell.module.css";
 import { TopBar } from "./top-bar";
 
 type ShellProps = {
@@ -14,7 +15,7 @@ type ShellProps = {
 export function Shell({ playStoreUrl, year, theme, onThemeChange, children }: ShellProps) {
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a className={styles.skipLink} href="#main">
         Skip to content
       </a>
       <TopBar playStoreUrl={playStoreUrl} theme={theme} onThemeChange={onThemeChange} />

@@ -1,7 +1,7 @@
 import { useLocation } from "react-router";
-import { Message } from "~/components/message";
-import { pageMeta } from "~/lib/meta";
-import { plannedPages } from "~/lib/navigation";
+import { Message } from "~/ui/message";
+import { pageMeta } from "~/core/meta";
+import { plannedPages } from "~/shell/navigation";
 
 function titleFor(pathname: string) {
   return plannedPages[pathname.replace(/\/$/, "")] ?? "Coming soon";

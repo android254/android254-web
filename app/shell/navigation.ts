@@ -1,4 +1,4 @@
-import type { IconName } from "~/components/icon";
+import type { IconName } from "~/ui/icon";
 
 export type NavItem = { label: string; to: string; icon: IconName };
 

@@ -1,9 +1,11 @@
-import { Icon } from "./icon";
+import { ButtonLink } from "~/ui/button";
+import { Icon } from "~/ui/icon";
+import styles from "./get-app.module.css";
 
 function ComingSoonPill({ label }: { label: string }) {
   return (
-    <p className="coming-soon">
-      {label} <span className="badge">Coming soon</span>
+    <p className={styles.comingSoon}>
+      {label} <span className={styles.badge}>Coming soon</span>
     </p>
   );
 }
@@ -15,10 +17,10 @@ export function AndroidApp({ playStoreUrl, emphasis }: AndroidAppProps) {
     return <ComingSoonPill label="Android app" />;
   }
   return (
-    <a className={`button button-${emphasis}`} href={playStoreUrl}>
+    <ButtonLink to={playStoreUrl} emphasis={emphasis}>
       <Icon name="googlePlay" />
       Get the Android app
-    </a>
+    </ButtonLink>
   );
 }
 

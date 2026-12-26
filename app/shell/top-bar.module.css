@@ -1,0 +1,79 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--outline-variant);
+  background: var(--surface);
+}
+
+/* Translucent glass. The blur keeps text on the bar readable over the content behind it. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .bar {
+      background: color-mix(in srgb, var(--surface) 58%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
+    }
+  }
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--top-bar-height);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+}
+
+.nav,
+.wideOnly {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .content {
+    gap: 24px;
+  }
+
+  .actions {
+    gap: 12px;
+  }
+
+  .nav,
+  .wideOnly {
+    display: block;
+  }
+
+  .nav ul {
+    display: flex;
+  }
+
+  .nav a {
+    display: flex;
+    align-items: center;
+    min-height: var(--top-bar-height);
+    padding: 3px 16px 0;
+    border-bottom: 3px solid transparent;
+    color: var(--on-surface-variant);
+    font: 600 0.875rem/1.4286 var(--font-body);
+    text-decoration: none;
+  }
+
+  .nav a:hover {
+    color: var(--on-surface);
+  }
+
+  .nav a[aria-current="page"] {
+    border-bottom-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .nav a:focus-visible {
+    outline-offset: -4px;
+  }
+}

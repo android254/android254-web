@@ -1,5 +1,5 @@
 import { createRequestHandler, RouterContextProvider } from "react-router";
-import { configContext, readConfig } from "~/lib/config.server";
+import { configContext, readConfig } from "~/core/config.server";
 
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),

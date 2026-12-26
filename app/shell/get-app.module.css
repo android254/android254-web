@@ -1,0 +1,20 @@
+.comingSoon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 8px 8px 16px;
+  border: 1px dashed var(--outline-variant);
+  border-radius: var(--radius-full);
+  color: var(--on-surface-variant);
+  font: 600 0.875rem/1.4286 var(--font-body);
+}
+
+.badge {
+  padding: 4px 12px 4px 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-highest);
+  font-size: 0.75rem;
+  line-height: 1.333;
+}
