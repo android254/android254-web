@@ -2,6 +2,8 @@
 
 ![Android254: events, talks, jobs and people for Kenya's Android and Kotlin developers](docs/brand/cover.png)
 
+**Live at [www.android254.workers.dev](https://www.android254.workers.dev)**, on staging data for now.
+
 The official website of Android254, East Africa's Android and Kotlin community. It introduces the community and its free monthly meetups, takes talk proposals, sponsorship requests and donations, and gives organisers one place to review them.
 
 It shares its design system, accounts and Supabase backend with the [Android254 app](https://github.com/android254/android254-app).
@@ -52,6 +54,20 @@ Then open http://localhost:5173. The current pages work without any values in `.
 | `npm run preview` | Builds the production site and serves it locally  |
 | `npm run check`   | Checks formatting, lint, types, tests and a build |
 | `npm run format`  | Formats the code                                  |
+
+## Deploying
+
+Deploys are run by hand, from an up-to-date `main`. The build reads its values from the environment. This uses the staging values; load the file with the shell as shown, because its values are quoted.
+
+```sh
+npx cf auth login
+set -a; . ~/.config/android254/staging-app.env; set +a
+npm run build
+npx cf deploy --dry-run --prebuilt   # check the values it lists
+npx cf deploy --prebuilt
+```
+
+The Worker is named `www` and the Cloudflare account's `workers.dev` name is `android254`, which together make the address. If the address changes, update the `WEBSITE_URL` variable in the app's GitHub repository too.
 
 ## Project structure
 
