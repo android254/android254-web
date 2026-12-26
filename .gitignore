@@ -1,0 +1,11 @@
+node_modules/
+build/
+.react-router/
+.cloudflare/
+*.tsbuildinfo
+coverage/
+.dev.vars*
+!.dev.vars.example
+.env*
+.DS_Store
+*.log

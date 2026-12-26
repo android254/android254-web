@@ -1,0 +1,77 @@
+/* Colour values come from the app: core/ui/src/commonMain/kotlin/theme/Color.kt and ExtendedColors.kt. */
+:root {
+  color-scheme: light dark;
+  --primary: light-dark(#6633e5, #cdbdff);
+  --on-primary: light-dark(#ffffff, #370095);
+  --primary-container: light-dark(#e8deff, #54348a);
+  --on-primary-container: light-dark(#20005f, #e8deff);
+  --inverse-primary: light-dark(#cdbdff, #6633e5);
+  --secondary: light-dark(#615b71, #cbc3dc);
+  --on-secondary: light-dark(#ffffff, #322e41);
+  --secondary-container: light-dark(#e7def8, #494458);
+  --on-secondary-container: light-dark(#1d192b, #e7def8);
+  --tertiary: light-dark(#006c47, #71daa6);
+  --on-tertiary: light-dark(#ffffff, #003823);
+  --tertiary-container: light-dark(#8ef7c1, #224f3f);
+  --on-tertiary-container: light-dark(#002113, #8ef7c1);
+  --error: light-dark(#ba1b1a, #ffb4ab);
+  --on-error: light-dark(#ffffff, #690004);
+  --error-container: light-dark(#ffdad5, #782e33);
+  --on-error-container: light-dark(#410002, #ffdad5);
+  --background: light-dark(#fbf8ff, #12131a);
+  --on-background: light-dark(#1a1b22, #e3e1eb);
+  --surface: light-dark(#fbf8ff, #12131a);
+  --on-surface: light-dark(#1a1b22, #e3e1eb);
+  --surface-variant: light-dark(#e3e1eb, #34343c);
+  --on-surface-variant: light-dark(#494455, #cbc3d8);
+  --surface-tint: light-dark(#6633e5, #cdbdff);
+  --inverse-surface: light-dark(#2f3037, #e3e1eb);
+  --inverse-on-surface: light-dark(#f1effa, #2f3037);
+  --outline: light-dark(#7a7487, #948ea1);
+  --outline-variant: light-dark(#cbc3d8, #494455);
+  --scrim: light-dark(#000000, #000000);
+  --surface-bright: light-dark(#fbf8ff, #383940);
+  --surface-dim: light-dark(#dad9e3, #12131a);
+  --surface-container-lowest: light-dark(#ffffff, #0d0e14);
+  --surface-container-low: light-dark(#f4f2fd, #1a1b22);
+  --surface-container: light-dark(#eeedf7, #1e1f26);
+  --surface-container-high: light-dark(#e9e7f1, #292931);
+  --surface-container-highest: light-dark(#e3e1eb, #34343c);
+  --success: light-dark(#006c47, #71daa6);
+  --on-success: light-dark(#ffffff, #003823);
+  --success-container: light-dark(#8ef7c1, #224f3f);
+  --on-success-container: light-dark(#002113, #8ef7c1);
+  --warning: light-dark(#904d03, #ffb77d);
+  --on-warning: light-dark(#ffffff, #4d2600);
+  --warning-container: light-dark(#ffdcc3, #5e4121);
+  --on-warning-container: light-dark(#2f1500, #ffdcc3);
+  --surface-card: light-dark(#ffffff, #1a1b22);
+
+  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  --page-max: 1152px;
+  --page-margin: 16px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (min-width: 1100px) {
+  :root {
+    --page-margin: 64px;
+  }
+}

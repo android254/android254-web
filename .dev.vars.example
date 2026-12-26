@@ -1,0 +1,6 @@
+# Copy to .dev.vars. Use the local stack or staging, never production.
+# The local publishable key is printed by `supabase status` in android254-app/backend.
+SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_PUBLISHABLE_KEY=
+# Leave empty until the Play listing is public. The site then shows "Coming soon".
+PLAY_STORE_URL=

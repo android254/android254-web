@@ -1,0 +1,108 @@
+import { useState, type ReactNode } from "react";
+import {
+  isRouteErrorResponse,
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  useRouteLoaderData,
+} from "react-router";
+import type { Route } from "./+types/root";
+import { Message, NotFoundMessage } from "./components/message";
+import { Shell } from "./components/shell";
+import { configContext } from "./lib/config.server";
+import { parseTheme, themeCookie, type ThemeChoice } from "./lib/theme";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/jetbrains-mono/index.css";
+import "@fontsource-variable/space-grotesk/index.css";
+import "./styles/tokens.css";
+import "./styles/app.css";
+
+export const links: Route.LinksFunction = () => [
+  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+];
+
+export function loader({ request, context }: Route.LoaderArgs) {
+  return {
+    theme: parseTheme(request.headers.get("Cookie")),
+    playStoreUrl: context.get(configContext).playStoreUrl,
+    origin: new URL(request.url).origin,
+    year: new Date().getFullYear(),
+  };
+}
+
+export function Layout({ children }: { children: ReactNode }) {
+  const root = useRouteLoaderData<typeof loader>("root");
+  const theme = root?.theme ?? "system";
+  return (
+    <html lang="en" data-theme={theme} suppressHydrationWarning>
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {root && <meta property="og:image" content={`${root.origin}/share-image.jpg`} />}
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function SiteShell({ children }: { children: ReactNode }) {
+  const root = useRouteLoaderData<typeof loader>("root");
+  const [theme, setTheme] = useState<ThemeChoice>(root?.theme ?? "system");
+
+  const changeTheme = (choice: ThemeChoice) => {
+    document.cookie = themeCookie(choice);
+    document.documentElement.dataset.theme = choice;
+    setTheme(choice);
+  };
+
+  return (
+    <Shell
+      playStoreUrl={root?.playStoreUrl ?? null}
+      year={root?.year ?? new Date().getFullYear()}
+      theme={theme}
+      onThemeChange={changeTheme}
+    >
+      {children}
+    </Shell>
+  );
+}
+
+// The theme is set on <html> directly, so the root loader has nothing new to say after a navigation.
+export function shouldRevalidate() {
+  return false;
+}
+
+export default function App() {
+  return (
+    <SiteShell>
+      <Outlet />
+    </SiteShell>
+  );
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  return (
+    <SiteShell>
+      <title>
+        {notFound ? "Page not found · Android254" : "Something went wrong · Android254"}
+      </title>
+      {notFound ? (
+        <NotFoundMessage />
+      ) : (
+        <Message overline="Error" title="Something went wrong">
+          It&rsquo;s a problem on our side. Try again in a few minutes.
+        </Message>
+      )}
+      {import.meta.env.DEV && error instanceof Error && <pre className="page">{error.stack}</pre>}
+    </SiteShell>
+  );
+}
