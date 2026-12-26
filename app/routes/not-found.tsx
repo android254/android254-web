@@ -1,6 +1,6 @@
 import { data } from "react-router";
-import { NotFoundMessage } from "~/components/message";
-import { pageMeta } from "~/lib/meta";
+import { NotFoundMessage } from "~/ui/message";
+import { pageMeta } from "~/core/meta";
 
 export function loader() {
   return data(null, { status: 404 });

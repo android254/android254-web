@@ -60,6 +60,7 @@
 
   --page-max: 1152px;
   --page-margin: 16px;
+  --top-bar-height: 63px;
 }
 
 :root[data-theme="light"] {
@@ -73,5 +74,6 @@
 @media (min-width: 1100px) {
   :root {
     --page-margin: 64px;
+    --top-bar-height: 71px;
   }
 }

@@ -57,21 +57,24 @@ Then open http://localhost:5173. The current pages work without any values in `.
 
 ```
 app/
-├── components/   Top bar, footer, menu, icons and other shared UI
-├── lib/          Navigation, theme, configuration and Supabase
-├── routes/       One file per page
-└── styles/       Design tokens and site styles
+├── core/         Configuration, Supabase, theme and page metadata
+├── ui/           Design tokens and reusable components
+├── shell/        Top bar, menu, footer and navigation
+└── routes/       One file per page
+docs/             Architecture notes
 docs/brand/       Images used in this README
 public/           Favicon and link preview image
 tests/            Unit and component tests
 workers/          Cloudflare Workers entry point
 ```
 
+See [docs/architecture.md](docs/architecture.md) for how the layers fit together.
+
 ## Contributing
 
 1. Create a branch and run `npm run check` before opening a pull request.
-2. To add a page, put it in `app/routes/`, register it in `app/routes.ts` and remove it from `plannedPages` in `app/lib/navigation.ts`.
-3. Use the colours in `app/styles/tokens.css`, which match the app, instead of hex values.
+2. To add a page, put it in `app/routes/`, register it in `app/routes.ts` and remove it from `plannedPages` in `app/shell/navigation.ts`.
+3. Use the colours in `app/ui/tokens.css`, which match the app, instead of hex values.
 4. Make sure public pages still show their content with JavaScript turned off.
 5. Use local or staging Supabase for development, never production, and never add a `service_role` key.
 6. Make database changes in the app repo, under `backend/`.

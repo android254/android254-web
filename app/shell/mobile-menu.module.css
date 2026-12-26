@@ -1,0 +1,90 @@
+/* Without JavaScript the menu can't open. The footer has every link. */
+@media (scripting: none), (min-width: 1100px) {
+  .trigger {
+    display: none;
+  }
+}
+
+.menu {
+  width: min(304px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 12px;
+  border: 0;
+  border-left: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+}
+
+.menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu::backdrop {
+  background: rgb(0 0 0 / 0.32);
+}
+
+@media (prefers-color-scheme: dark) {
+  .menu::backdrop {
+    background: rgb(0 0 0 / 0.48);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  color: var(--on-surface-variant);
+  font: 600 0.875rem/1.4286 var(--font-body);
+  text-decoration: none;
+}
+
+.row:hover {
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+}
+
+.row[aria-current="page"] {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.row select {
+  min-height: 40px;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+}
+
+.row option {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+}
+
+.menu .group {
+  padding: 16px 16px 8px;
+  border-top: 1px solid var(--outline-variant);
+  color: var(--on-surface-variant);
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding: 16px 4px 4px;
+}

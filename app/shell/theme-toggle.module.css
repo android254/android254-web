@@ -1,0 +1,32 @@
+.whenLight,
+.whenDark {
+  line-height: 0;
+}
+
+.whenDark {
+  display: none;
+}
+
+[data-theme="dark"] .whenDark {
+  display: inline;
+}
+
+[data-theme="dark"] .whenLight {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .whenDark {
+    display: inline;
+  }
+
+  [data-theme="system"] .whenLight {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  .toggle {
+    display: none;
+  }
+}

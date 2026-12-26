@@ -1,9 +1,12 @@
 import { useRef } from "react";
-import { Link, NavLink } from "react-router";
-import { legalLinks, primaryLinks, type NavItem } from "~/lib/navigation";
-import type { ThemeChoice } from "~/lib/theme";
+import { NavLink } from "react-router";
+import type { ThemeChoice } from "~/core/theme";
+import { ButtonLink } from "~/ui/button";
+import { Icon } from "~/ui/icon";
+import { IconButton } from "~/ui/icon-button";
 import { AndroidApp, IosApp } from "./get-app";
-import { Icon } from "./icon";
+import styles from "./mobile-menu.module.css";
+import { legalLinks, primaryLinks, type NavItem } from "./navigation";
 
 type MobileMenuProps = {
   playStoreUrl: string | null;
@@ -17,7 +20,7 @@ export function MobileMenu({ playStoreUrl, theme, onThemeChange }: MobileMenuPro
 
   const row = (item: NavItem) => (
     <li key={item.to}>
-      <NavLink className="menu-row" to={item.to} onClick={close}>
+      <NavLink className={styles.row} to={item.to} onClick={close}>
         <Icon name={item.icon} />
         {item.label}
       </NavLink>
@@ -26,31 +29,28 @@ export function MobileMenu({ playStoreUrl, theme, onThemeChange }: MobileMenuPro
 
   return (
     <>
-      <button
-        type="button"
-        className="icon-button menu-button"
-        aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
-      >
-        <Icon name="menu" />
-        <span className="visually-hidden">Open menu</span>
-      </button>
-      <dialog ref={dialog} className="menu" aria-labelledby="menu-title">
-        <div className="menu-header">
+      <div className={styles.trigger}>
+        <IconButton aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+          <Icon name="menu" />
+          <span className="visually-hidden">Open menu</span>
+        </IconButton>
+      </div>
+      <dialog ref={dialog} className={styles.menu} aria-labelledby="menu-title">
+        <div className={styles.header}>
           <h2 id="menu-title" className="title-large">
             Menu
           </h2>
-          <button type="button" className="icon-button" onClick={close}>
+          <IconButton onClick={close}>
             <Icon name="close" />
             <span className="visually-hidden">Close menu</span>
-          </button>
+          </IconButton>
         </div>
         <nav aria-label="Menu">
           <ul>{primaryLinks.map(row)}</ul>
-          <p className="overline menu-group">Legal</p>
+          <p className={`overline ${styles.group}`}>Legal</p>
           <ul>{legalLinks.map(row)}</ul>
         </nav>
-        <label className="menu-row">
+        <label className={styles.row}>
           <Icon name="palette" />
           Theme
           <select
@@ -62,12 +62,12 @@ export function MobileMenu({ playStoreUrl, theme, onThemeChange }: MobileMenuPro
             <option value="dark">Dark</option>
           </select>
         </label>
-        <div className="menu-actions">
+        <div className={styles.actions}>
           <AndroidApp playStoreUrl={playStoreUrl} emphasis="filled" />
           <IosApp />
-          <Link className="button button-outlined" to="/sign-in" onClick={close}>
+          <ButtonLink to="/sign-in" emphasis="outlined" onClick={close}>
             Sign in
-          </Link>
+          </ButtonLink>
         </div>
       </dialog>
     </>

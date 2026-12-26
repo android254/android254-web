@@ -1,3 +1,9 @@
+// Global styles come first, so component styles can override them.
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/jetbrains-mono/index.css";
+import "@fontsource-variable/space-grotesk/index.css";
+import "./ui/tokens.css";
+import "./ui/base.css";
 import { useState, type ReactNode } from "react";
 import {
   isRouteErrorResponse,
@@ -9,15 +15,10 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import type { Route } from "./+types/root";
-import { Message, NotFoundMessage } from "./components/message";
-import { Shell } from "./components/shell";
-import { configContext } from "./lib/config.server";
-import { parseTheme, themeCookie, type ThemeChoice } from "./lib/theme";
-import "@fontsource-variable/inter/index.css";
-import "@fontsource-variable/jetbrains-mono/index.css";
-import "@fontsource-variable/space-grotesk/index.css";
-import "./styles/tokens.css";
-import "./styles/app.css";
+import { configContext } from "./core/config.server";
+import { parseTheme, themeCookie, type ThemeChoice } from "./core/theme";
+import { Shell } from "./shell/shell";
+import { Message, NotFoundMessage } from "./ui/message";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },

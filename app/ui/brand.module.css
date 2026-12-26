@@ -1,0 +1,33 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--on-surface);
+  text-decoration: none;
+}
+
+.logo {
+  flex: none;
+}
+
+.tile {
+  fill: var(--inverse-surface);
+}
+
+.name {
+  display: block;
+  font: 700 1.25rem/1.2 var(--font-display);
+  letter-spacing: -0.3px;
+}
+
+.tagline {
+  display: block;
+}
+
+/* The compact lockup drops the tagline where there's no room for it. */
+@media (max-width: 1099.98px) {
+  .compact .tagline {
+    display: none;
+  }
+}

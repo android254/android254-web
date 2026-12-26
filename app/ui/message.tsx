@@ -1,17 +1,16 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { ButtonLink } from "./button";
+import styles from "./message.module.css";
 
 type MessageProps = { overline: string; title: string; children: ReactNode };
 
 export function Message({ overline, title, children }: MessageProps) {
   return (
-    <section className="page message">
+    <section className={`page ${styles.message}`}>
       <p className="overline">{overline}</p>
       <h1 className="display">{title}</h1>
       <p className="lead">{children}</p>
-      <Link className="button button-filled" to="/">
-        Go to the home page
-      </Link>
+      <ButtonLink to="/">Go to the home page</ButtonLink>
     </section>
   );
 }

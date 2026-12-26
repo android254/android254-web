@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
-import { Shell } from "~/components/shell";
+import { Shell } from "~/shell/shell";
 
 afterEach(cleanup);
 

@@ -1,10 +1,12 @@
-import { Link, NavLink } from "react-router";
-import { primaryLinks } from "~/lib/navigation";
-import { oppositeTheme, type ThemeChoice } from "~/lib/theme";
-import { Brand } from "./brand";
+import { NavLink } from "react-router";
+import { oppositeTheme, type ThemeChoice } from "~/core/theme";
+import { Brand } from "~/ui/brand";
+import { ButtonLink } from "~/ui/button";
 import { AndroidApp } from "./get-app";
 import { MobileMenu } from "./mobile-menu";
+import { primaryLinks } from "./navigation";
 import { ThemeToggle } from "./theme-toggle";
+import styles from "./top-bar.module.css";
 
 type TopBarProps = {
   playStoreUrl: string | null;
@@ -17,10 +19,10 @@ export function TopBar({ playStoreUrl, theme, onThemeChange }: TopBarProps) {
     onThemeChange(oppositeTheme(theme, window.matchMedia("(prefers-color-scheme: dark)").matches));
 
   return (
-    <header className="top-bar">
-      <div className="page top-bar-content">
-        <Brand />
-        <nav className="top-nav" aria-label="Primary">
+    <header className={styles.bar}>
+      <div className={`page ${styles.content}`}>
+        <Brand compact />
+        <nav className={styles.nav} aria-label="Primary">
           <ul>
             {primaryLinks.map((item) => (
               <li key={item.to}>
@@ -29,12 +31,14 @@ export function TopBar({ playStoreUrl, theme, onThemeChange }: TopBarProps) {
             ))}
           </ul>
         </nav>
-        <div className="top-actions">
+        <div className={styles.actions}>
           <ThemeToggle onToggle={toggle} />
-          <Link className="button button-outlined sign-in" to="/sign-in">
-            Sign in
-          </Link>
-          <div className="top-app">
+          <div className={styles.wideOnly}>
+            <ButtonLink to="/sign-in" emphasis="outlined">
+              Sign in
+            </ButtonLink>
+          </div>
+          <div className={styles.wideOnly}>
             <AndroidApp playStoreUrl={playStoreUrl} emphasis="filled" />
           </div>
           <MobileMenu playStoreUrl={playStoreUrl} theme={theme} onThemeChange={onThemeChange} />

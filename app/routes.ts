@@ -1,5 +1,5 @@
 import { index, route, type RouteConfig } from "@react-router/dev/routes";
-import { plannedPages } from "./lib/navigation";
+import { plannedPages } from "./shell/navigation";
 
 export default [
   index("routes/home.tsx"),

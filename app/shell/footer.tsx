@@ -1,25 +1,26 @@
 import { Link } from "react-router";
-import { footerGroups } from "~/lib/navigation";
-import { Brand } from "./brand";
+import { Brand } from "~/ui/brand";
+import styles from "./footer.module.css";
 import { AndroidApp, IosApp } from "./get-app";
+import { footerGroups } from "./navigation";
 
 export function Footer({ playStoreUrl, year }: { playStoreUrl: string | null; year: number }) {
   return (
-    <footer className="footer">
+    <footer className={styles.footer}>
       <div className="page">
-        <div className="footer-top">
-          <div className="footer-about">
-            <Brand className="brand-full" />
+        <div className={styles.top}>
+          <div className={styles.about}>
+            <Brand />
             <p>
               East Africa&rsquo;s Android and Kotlin community. Free monthly meetups in Nairobi,
               Kampala and beyond.
             </p>
-            <div className="footer-apps">
+            <div className={styles.apps}>
               <AndroidApp playStoreUrl={playStoreUrl} emphasis="outlined" />
               <IosApp />
             </div>
           </div>
-          <div className="footer-groups">
+          <div className={styles.groups}>
             {footerGroups.map((group) => (
               <nav key={group.title} aria-label={group.title}>
                 <p className="overline">{group.title}</p>
@@ -34,7 +35,7 @@ export function Footer({ playStoreUrl, year }: { playStoreUrl: string | null; ye
             ))}
           </div>
         </div>
-        <p className="footer-legal">© {year} Android254. Run by volunteers.</p>
+        <p className={styles.legal}>© {year} Android254. Run by volunteers.</p>
       </div>
     </footer>
   );
