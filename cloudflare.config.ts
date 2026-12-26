@@ -5,7 +5,7 @@ const fromEnvironment = (name: string) => bindings.text(process.env[name] ?? "")
 
 export default defineConfig({
   worker: {
-    name: "android254-web",
+    name: "www",
     compatibilityDate: "2026-12-26",
     compatibilityFlags: ["nodejs_compat"],
     entrypoint: "./workers/app.ts",
