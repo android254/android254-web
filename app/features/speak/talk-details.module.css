@@ -10,9 +10,18 @@
   color: var(--primary);
 }
 
+/* The buttons go below a title that needs the whole line. */
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 8px;
+  margin-top: 8px;
+}
+
 .title {
   max-width: 24ch;
-  margin-top: 12px;
   font: 700 1.75rem/1.15 var(--font-display);
   letter-spacing: -0.5px;
   text-wrap: balance;
@@ -35,8 +44,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 24px;
+  gap: 4px;
 }
 
 .columns {
@@ -144,7 +152,12 @@
     display: none;
   }
 
+  .heading {
+    align-items: start;
+  }
+
   .title {
+    flex: 1 1 16rem;
     font-size: 2.5rem;
     letter-spacing: -1px;
   }

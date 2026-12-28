@@ -41,29 +41,31 @@ export function TalkDetails({ talk, topics, deleteProblem }: TalkDetailsProps) {
         <p className={`overline ${styles.format}`}>
           {format && `${format.title} · ${format.minutes} min`}
         </p>
-        <h2 className={styles.title} ref={heading} tabIndex={-1}>
-          {talk.title || "Untitled talk"}
-        </h2>
+        <div className={styles.heading}>
+          <h2 className={styles.title} ref={heading} tabIndex={-1}>
+            {talk.title || "Untitled talk"}
+          </h2>
+          {/* An accepted talk is on the programme, so it stays as it is. */}
+          {type !== "ACCEPTED" && (
+            <div className={styles.actions}>
+              {type === "DRAFT" && (
+                <ButtonLink to={stepPath(firstUnfinishedStep(talk) ?? "materials", talk.id)}>
+                  Continue your draft
+                </ButtonLink>
+              )}
+              {type === "SUBMITTED" && (
+                <ButtonLink to={stepPath("pitch", talk.id)} emphasis="tonal">
+                  Edit
+                </ButtonLink>
+              )}
+              <DeleteTalk key={talk.id} talk={talk} problem={deleteProblem} />
+            </div>
+          )}
+        </div>
         {note && (
           <div className={styles.note}>
             <StatusBadge label={state} />
             <p>{note}</p>
-          </div>
-        )}
-        {/* An accepted talk is on the programme, so it stays as it is. */}
-        {type !== "ACCEPTED" && (
-          <div className={styles.actions}>
-            {type === "DRAFT" && (
-              <ButtonLink to={stepPath(firstUnfinishedStep(talk) ?? "materials", talk.id)}>
-                Continue your draft
-              </ButtonLink>
-            )}
-            {type === "SUBMITTED" && (
-              <ButtonLink to={stepPath("pitch", talk.id)} emphasis="tonal">
-                Edit
-              </ButtonLink>
-            )}
-            <DeleteTalk key={talk.id} talk={talk} problem={deleteProblem} />
           </div>
         )}
       </header>
