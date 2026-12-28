@@ -1,5 +1,13 @@
+import { createClient } from "@supabase/supabase-js";
 import { createServerClient, parseCookieHeader, serializeCookieHeader } from "@supabase/ssr";
-import type { SiteConfig } from "./config.server";
+import type { SiteConfig, SupabaseConfig } from "./config.server";
+
+// For data anyone can read. It ignores the visitor's session, so it never has cookies to return.
+export function createPublicSupabase({ url, publishableKey }: SupabaseConfig) {
+  return createClient(url, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
 
 // Create one client per request. Return `headers` with the response, or refreshed sessions are lost.
 export function createSupabase(request: Request, config: SiteConfig) {

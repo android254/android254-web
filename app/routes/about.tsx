@@ -5,6 +5,7 @@ import { AboutHero } from "~/features/about/about-hero";
 import { CommunityNumbers } from "~/features/about/community-numbers";
 import { ConductAndContact } from "~/features/about/conduct-and-contact";
 import { GetInvolved } from "~/features/about/get-involved";
+import { loadNextMeetup } from "~/features/meetup/next-meetup.server";
 import { OrganisersAndPartners } from "~/features/about/organisers-and-partners";
 import { organisers, partners } from "~/features/about/people";
 import { PhotoGallery } from "~/features/about/photo-gallery";
@@ -19,14 +20,16 @@ export function meta() {
   );
 }
 
-export function loader({ context }: Route.LoaderArgs) {
-  return { playStoreUrl: context.get(configContext).playStoreUrl };
+export async function loader({ context }: Route.LoaderArgs) {
+  const config = context.get(configContext);
+  return { playStoreUrl: config.playStoreUrl, meetup: await loadNextMeetup(config) };
 }
 
-export default function About({ loaderData: { playStoreUrl } }: Route.ComponentProps) {
+export default function About({ loaderData: { playStoreUrl, meetup } }: Route.ComponentProps) {
   return (
     <>
       <AboutHero
+        meetup={meetup}
         actions={
           <>
             <AndroidApp playStoreUrl={playStoreUrl} emphasis="outlined" />

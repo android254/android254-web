@@ -52,6 +52,9 @@
   --badge-sponsor: light-dark(#b84a00, #ffb77d);
   --badge-supporter: light-dark(#cf3548, #ffb3b5);
 
+  /* The Kotlin gradient, in both themes. */
+  --brand-gradient: linear-gradient(to right, #7f52ff, #c757bc, #ff7597);
+
   /* Behind partner logos, in both themes. */
   --logo-background: #ffffff;
   --logo-background-dark: #0d0e14;

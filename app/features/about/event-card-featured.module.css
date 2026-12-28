@@ -1,0 +1,62 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  color: var(--on-surface);
+}
+
+.dated::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--brand-gradient);
+}
+
+.details {
+  display: grid;
+  gap: 8px;
+}
+
+.title {
+  font: 700 1.5rem/1.3333 var(--font-display);
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.place {
+  display: flex;
+  gap: 4px;
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+  line-height: 1.3333;
+}
+
+.place svg {
+  width: 16px;
+  height: 16px;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  color: var(--on-surface-variant);
+}
+
+.going {
+  font: 600 0.75rem/1.3333 var(--font-body);
+}
+
+.sessions {
+  margin-left: auto;
+  font: 700 0.75rem/1.3333 var(--font-mono);
+  text-transform: uppercase;
+}

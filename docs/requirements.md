@@ -22,16 +22,26 @@ What the website does today. Update this file in the same pull request as any ch
 - "Get the Android app" links to Google Play once `PLAY_STORE_URL` is set. Until then it says "Coming soon".
 - Pages that are linked but not built show "Coming soon". They're listed in `plannedPages` in `app/shell/navigation.ts`.
 
+## Home page
+
+- `/` says what the community is, beside the next meetup in any chapter, drawn as a ticket: its date, place, seats left and first three talks with their speakers. Breaks are left out.
+- With no upcoming meetup, or when it can't be loaded within three seconds, the ticket says "Date to be confirmed".
+- The ticket ends with "Your talk", which opens the call for speakers.
+- "Join the community" opens sign-in. Members see "My talks" instead.
+- "Save your place in the app" shows once `PLAY_STORE_URL` is set, unless the meetup is full.
+- Below it are links to About us, the sponsor page and the gift page.
+
 ## About us
 
 - `/about` says who we are and shows the community's numbers: developers, meetups, talks and cities.
+- The top of the page shows the next meetup in any chapter: its date, place, seats left, how many are going and how many sessions it has. It says "Full" with no seats left and "Online" without a venue. With no upcoming meetup, or when it can't be loaded within three seconds, the card says "Date TBC" and "Venue and speakers coming soon". The design's "Get notified" is left out until it has somewhere to go.
 - "What we do" covers monthly meetups and workshops. The design's links from each one are left out until they have somewhere to go ([#87](https://github.com/android254/android254-web/issues/87)).
 - "From our meetups" says photos are on their way. "Share your photos" opens an email to our contact address. The gallery itself waits for photos that the people in them have agreed to.
 - "Get involved" links to the talk, sponsor and gift pages, which say "Coming soon" until they're built.
 - "Talk to a human" shows the same email address as the legal pages. The design's three `android254.dev` addresses are left out, because that domain isn't registered.
 - "Run by volunteers, backed by partners" lists the organisers and partners in `app/features/about/people.ts`, and only those who agreed to it. It stays hidden while there are no organisers. Six organisers or ten partners are enough to move across the page. They stop on hover, on focus and under reduced motion.
 - It links to the Android app once `PLAY_STORE_URL` is set. Until then both apps say "Coming soon".
-- "Join the next meetup" from the design is left out until it has somewhere to go ([#87](https://github.com/android254/android254-web/issues/87)).
+- "Join the next meetup" and "RSVP: it's free" from the design are left out until they have somewhere to go ([#87](https://github.com/android254/android254-web/issues/87)).
 
 ## Sponsor a meetup
 

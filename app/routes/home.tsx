@@ -1,6 +1,10 @@
+import { useRouteLoaderData } from "react-router";
+import type { Route } from "./+types/home";
+import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
-import { ButtonLink } from "~/ui/button";
-import styles from "./home.module.css";
+import { HomePage } from "~/features/home/home-page";
+import { loadNextMeetup } from "~/features/meetup/next-meetup.server";
+import type { loader as rootLoader } from "~/root";
 
 export function meta() {
   return pageMeta(
@@ -9,22 +13,12 @@ export function meta() {
   );
 }
 
-export default function Home() {
-  return (
-    <section className={styles.hero}>
-      <div className={`page ${styles.content}`}>
-        <p className="overline">Android · Kotlin · Kenya</p>
-        <h1 className="display">East Africa&rsquo;s Android and Kotlin community</h1>
-        <p className="lead">
-          Free monthly meetups in Nairobi, Kampala and beyond. Come to learn, stay for the people.
-        </p>
-        <div className={styles.actions}>
-          <ButtonLink to="/about">About us</ButtonLink>
-          <ButtonLink to="/speak" emphasis="outlined">
-            Speak at a meetup
-          </ButtonLink>
-        </div>
-      </div>
-    </section>
-  );
+export async function loader({ context }: Route.LoaderArgs) {
+  const config = context.get(configContext);
+  return { playStoreUrl: config.playStoreUrl, meetup: await loadNextMeetup(config) };
+}
+
+export default function Home({ loaderData: { meetup, playStoreUrl } }: Route.ComponentProps) {
+  const root = useRouteLoaderData<typeof rootLoader>("root");
+  return <HomePage meetup={meetup} signedIn={Boolean(root?.viewer)} playStoreUrl={playStoreUrl} />;
 }

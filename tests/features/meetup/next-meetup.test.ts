@@ -1,0 +1,101 @@
+// @vitest-environment node
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { readConfig } from "~/core/config.server";
+import { loadNextMeetup } from "~/features/meetup/next-meetup.server";
+
+const config = readConfig({
+  SUPABASE_URL: "https://project.supabase.test",
+  SUPABASE_PUBLISHABLE_KEY: "key",
+});
+
+const event = {
+  id: "evt",
+  title: "January meetup",
+  starts_at: "2027-01-24T06:30:00+00:00",
+  capacity: 80,
+  venue: { name: "iHub Nairobi", address: "Senteu Plaza" },
+  sessions: [
+    {
+      id: "ses",
+      title: "Ktor in anger",
+      starts_at: "2027-01-24T06:45:00+00:00",
+      speakers: [{ speaker: { name: "Wanjiru Kamau" } }, { speaker: { name: "Otieno Were" } }],
+    },
+  ],
+};
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+function stubBackend(events: () => Response, counts = { going_count: 42, session_count: 4 }) {
+  const requests: URL[] = [];
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    requests.push(url);
+    return url.pathname.endsWith("/event_counts") ? Response.json(counts) : events();
+  });
+  return requests;
+}
+
+describe("loadNextMeetup", () => {
+  it("shows the date and time in Nairobi", async () => {
+    stubBackend(() => Response.json([event]));
+    expect(await loadNextMeetup(config)).toEqual({
+      title: "January meetup",
+      startsAt: "2027-01-24T06:30:00.000Z",
+      date: "Jan 24, 2027",
+      time: "09:30 AM EAT",
+      venue: "iHub Nairobi, Senteu Plaza",
+      seatsLeft: 38,
+      goingCount: 42,
+      sessionCount: 4,
+      day: { month: "Jan", date: "24", weekday: "Sun" },
+      talks: [
+        {
+          id: "ses",
+          title: "Ktor in anger",
+          time: "09:45 AM",
+          speakers: ["Wanjiru Kamau", "Otieno Were"],
+        },
+      ],
+    });
+  });
+
+  it("asks for the earliest meetup that's still to come and isn't cancelled", async () => {
+    const requests = stubBackend(() => Response.json([event]));
+    await loadNextMeetup(config);
+    const [request] = requests;
+    expect(request?.searchParams.get("status")).toBe("eq.SCHEDULED");
+    expect(request?.searchParams.get("starts_at")).toMatch(/^gt\./);
+    expect(request?.searchParams.get("order")).toBe("starts_at.asc,id.asc");
+    expect(request?.searchParams.get("sessions.format")).toBe("neq.BREAK");
+  });
+
+  it("never counts fewer than zero seats", async () => {
+    stubBackend(() => Response.json([event]), { going_count: 81, session_count: 4 });
+    expect((await loadNextMeetup(config))?.seatsLeft).toBe(0);
+  });
+
+  it("has no venue when it's online and no seats to count without a limit", async () => {
+    stubBackend(() => Response.json([{ ...event, venue: null, capacity: null }]));
+    expect(await loadNextMeetup(config)).toMatchObject({ venue: null, seatsLeft: null });
+  });
+
+  it("is null with no upcoming meetup", async () => {
+    stubBackend(() => Response.json([]));
+    expect(await loadNextMeetup(config)).toBeNull();
+  });
+
+  it("is null, and says so in the log, when the backend fails", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    stubBackend(() => Response.json({ message: "Down" }, { status: 400 }));
+    expect(await loadNextMeetup(config)).toBeNull();
+    expect(log).toHaveBeenCalledOnce();
+  });
+
+  it("is null when Supabase isn't configured", async () => {
+    expect(await loadNextMeetup(readConfig({}))).toBeNull();
+  });
+});
