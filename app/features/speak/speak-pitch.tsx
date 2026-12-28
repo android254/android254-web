@@ -17,7 +17,7 @@ const formats = [
   { title: "Panel discussion", text: "A moderator and two to four panelists.", length: "45 min" },
 ];
 
-export function SpeakPitch({ canSubmit }: { canSubmit: boolean }) {
+export function SpeakPitch() {
   return (
     <div className={`page ${styles.pitch}`}>
       <section className={styles.hero}>
@@ -28,14 +28,10 @@ export function SpeakPitch({ canSubmit }: { canSubmit: boolean }) {
             Speak at an Android254 meetup. First talk or fiftieth, pitch it in four short steps.
           </p>
           <div className={styles.action}>
-            {canSubmit ? (
-              <ButtonLink to="/speak/pitch">
-                Submit a talk
-                <Icon name="arrowForward" />
-              </ButtonLink>
-            ) : (
-              <StatusBadge label="Submissions open soon" />
-            )}
+            <ButtonLink to="/speak/pitch">
+              Submit a talk
+              <Icon name="arrowForward" />
+            </ButtonLink>
           </div>
         </div>
         <div className={styles.formats}>

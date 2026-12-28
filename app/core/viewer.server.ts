@@ -7,9 +7,14 @@ const SESSION_COOKIE = /(?:^|; )sb-[^=]*-auth-token(?:\.\d+)?=/;
 
 export type ViewerResult = { viewer: Viewer | null; headers: Headers };
 
+// False means signed out. True still has to be checked with Supabase.
+export function hasSession(request: Request): boolean {
+  return SESSION_COOKIE.test(request.headers.get("Cookie") ?? "");
+}
+
 // Every page loads this, so a problem with Supabase shows the signed-out bar, not an error.
 export async function loadViewer(request: Request, config: SiteConfig): Promise<ViewerResult> {
-  if (!config.supabase || !SESSION_COOKIE.test(request.headers.get("Cookie") ?? "")) {
+  if (!config.supabase || !hasSession(request)) {
     return { viewer: null, headers: new Headers() };
   }
   const { client, headers } = createSupabase(request, config);

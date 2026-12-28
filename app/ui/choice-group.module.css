@@ -1,0 +1,42 @@
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0 0 8px;
+}
+
+.overline,
+.label,
+.smallLabel {
+  display: block;
+}
+
+.label {
+  font: 700 1.25rem/1.4 var(--font-display);
+  letter-spacing: -0.3px;
+}
+
+.smallLabel {
+  font: 600 1rem/1.5 var(--font-body);
+}
+
+.message {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+}
+
+.message svg {
+  width: 20px;
+  height: 20px;
+}
+
+.invalid .message {
+  color: var(--error);
+}

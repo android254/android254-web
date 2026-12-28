@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { Button } from "~/ui/button";
+import { createRoutesStub } from "react-router";
+import { Button, ButtonLink } from "~/ui/button";
 
 afterEach(cleanup);
 
@@ -52,5 +53,30 @@ describe("Button", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Add a speaker" }));
     expect([pressed, sent]).toEqual([1, 0]);
+  });
+});
+
+describe("ButtonLink", () => {
+  it("shows it's working while the page loads, and opens it once", async () => {
+    let loads = 0;
+    const Stub = createRoutesStub([
+      { path: "/", Component: () => <ButtonLink to="/slow">Submit a talk</ButtonLink> },
+      {
+        path: "/slow",
+        Component: () => <h1>Slow page</h1>,
+        loader: () => {
+          loads += 1;
+          return new Promise((done) => setTimeout(() => done(null), 50));
+        },
+      },
+    ]);
+    render(<Stub />);
+    const link = await screen.findByRole("link", { name: "Submit a talk" });
+    expect(link.getAttribute("aria-disabled")).toBeNull();
+    fireEvent.click(link);
+    await waitFor(() => expect(link.getAttribute("aria-disabled")).toBe("true"));
+    fireEvent.click(link);
+    await screen.findByRole("heading", { name: "Slow page" });
+    expect(loads).toBe(1);
   });
 });

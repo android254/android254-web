@@ -36,26 +36,15 @@
   margin-left: auto;
 }
 
-/* Small screens show the account before the theme toggle. */
-.account {
-  order: -1;
-}
-
+/* On small screens the menu has these. */
 .nav,
 .wideOnly {
   display: none;
 }
 
 /* Below this the bar has no room for it. The menu has "Sign in" too. */
-@container top-bar (width < 22.5rem) or (width >= 68.75rem) {
+@container top-bar (width < 19.5rem) or (width >= 68.75rem) {
   .mobileSignIn {
-    display: none;
-  }
-}
-
-/* The narrowest screens have no room for both. The menu has the theme setting too. */
-@container top-bar (width < 21.5rem) {
-  .besideAccount {
     display: none;
   }
 }
@@ -69,10 +58,6 @@
   .actions {
     gap: 12px;
     margin-left: 0;
-  }
-
-  .account {
-    order: 0;
   }
 
   .nav,

@@ -44,13 +44,11 @@ export function TopBar({ viewer, playStoreUrl, theme, onThemeChange }: TopBarPro
               </ButtonLink>
             </div>
           )}
-          <div className={viewer ? styles.besideAccount : undefined}>
+          <div className={styles.wideOnly}>
             <ThemeToggle onToggle={toggle} />
           </div>
           {viewer ? (
-            <div className={styles.account}>
-              <AccountMenu viewer={viewer} />
-            </div>
+            <AccountMenu viewer={viewer} />
           ) : (
             <>
               <div className={styles.wideOnly}>

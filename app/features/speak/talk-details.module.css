@@ -1,0 +1,174 @@
+.talk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 40px;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  margin-bottom: -24px;
+}
+
+.format {
+  color: var(--primary);
+}
+
+/* The buttons go below a title that needs the whole line. */
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 8px;
+  margin-top: 8px;
+}
+
+.title {
+  max-width: 24ch;
+  font: 700 1.75rem/1.15 var(--font-display);
+  letter-spacing: -0.5px;
+  text-wrap: balance;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 20px;
+  color: var(--on-surface-variant);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+
+.progress {
+  container-type: inline-size;
+}
+
+.now {
+  display: none;
+  margin-top: 12px;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+
+/* The same widths as the row in talk-stages.module.css. */
+@media (max-width: 1099px) {
+  @container (min-width: 17rem) {
+    .now {
+      display: block;
+    }
+  }
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 28px;
+}
+
+.answers h3 {
+  font: 700 1.125rem/1.7778 var(--font-display);
+}
+
+.answers section > :last-child {
+  margin-top: 4px;
+}
+
+.answers ul {
+  padding: 0;
+  list-style: none;
+}
+
+.abstract {
+  max-width: 60ch;
+  white-space: pre-line;
+}
+
+.answers .takeaways {
+  display: grid;
+  gap: 4px;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+
+.speakers {
+  display: grid;
+  gap: 12px;
+}
+
+.speakers li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.tags li {
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-high);
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 900px) {
+  .back {
+    display: none;
+  }
+
+  .heading {
+    align-items: start;
+  }
+
+  .title {
+    flex: 1 1 16rem;
+    font-size: 2.5rem;
+    letter-spacing: -1px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .columns:has(> section) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
