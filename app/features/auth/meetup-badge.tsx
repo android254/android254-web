@@ -5,6 +5,13 @@ import styles from "./meetup-badge.module.css";
 const ROLES = ["Member", "Speaker", "Sponsor", "Supporter"] as const;
 export type BadgeRole = (typeof ROLES)[number];
 
+const INVITES: Record<BadgeRole, string> = {
+  Member: "Meet and learn",
+  Speaker: "Share the stage",
+  Sponsor: "Back a meetup",
+  Supporter: "Keep it going",
+};
+
 // By then the title beside it has typed its second name and is resting.
 const FIRST_TURN_MILLIS = 8_000;
 const NEXT_TURN_MILLIS = 3_000;
@@ -16,8 +23,8 @@ function Face({ role, back = false }: FaceProps) {
     <div className={back ? `${styles.face} ${styles.back}` : styles.face} data-role={role}>
       <p className={styles.band}>Android254</p>
       <AppLogo size={84} />
-      <p className={styles.name}>Your name here</p>
       <p className={styles.role}>{role}</p>
+      <p className={styles.invite}>{INVITES[role]}</p>
       <span className={styles.code} />
     </div>
   );

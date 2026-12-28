@@ -77,16 +77,17 @@
   text-align: center;
 }
 
-.name {
-  margin-top: 16px;
-  font: 700 1.5rem/1.5 var(--font-display);
+.role {
+  margin-top: 14px;
+  color: var(--role);
+  font: 700 2rem/1.2 var(--font-display);
+  letter-spacing: -0.5px;
 }
 
-.role {
-  color: var(--role);
-  font: 700 1rem/1.5 var(--font-mono);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+.invite {
+  margin-top: 4px;
+  color: var(--on-surface-variant);
+  font: 500 1rem/1.5 var(--font-body);
 }
 
 .code {
