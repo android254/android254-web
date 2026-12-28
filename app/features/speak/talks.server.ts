@@ -31,8 +31,10 @@ export function openTalks(request: Request, config: SiteConfig) {
       }),
     remove: async (id: string): Promise<ApiResult<null>> => {
       const removed = await call<null>(`me/talk-submissions/${id}`, { method: "DELETE" });
-      // Already gone, such as after a second press.
-      return !removed.ok && removed.reason === "notFound" ? { ok: true, value: null } : removed;
+      if (removed.ok || removed.reason !== "notFound") return removed;
+      // Usually it's already gone, such as after a second press.
+      const latest = await call<Talk>(`me/talk-submissions/${id}`);
+      return !latest.ok && latest.reason === "notFound" ? { ok: true, value: null } : removed;
     },
     submit: async (id: string): Promise<ApiResult<Talk>> => {
       const submitted = await call<Talk>(`me/talk-submissions/${id}/submit`, { method: "POST" });

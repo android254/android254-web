@@ -143,6 +143,25 @@ describe("sending a step", () => {
     expect(result.to).toBe("/speak/talks");
   });
 
+  it("leaves with what was typed, but makes no draft of an empty talk", async () => {
+    const requests = fakeApi(saves);
+    const leave = (title: string) => send("/speak/pitch?talk=t1", { intent: "leave", title });
+    expect((await leave("")).to).toBe("/speak/talks");
+    expect(requests).toEqual([]);
+    expect((await leave("Half")).to).toBe("/speak/talks");
+    expect(requests).toHaveLength(1);
+  });
+
+  it("saves nothing without a title", async () => {
+    const requests = fakeApi(saves);
+    const tryTo = (intent: string) =>
+      send("/speak/pitch?talk=t1", { intent, title: "", topic: "top_kmp" });
+    expect((await tryTo("save")).data).toMatchObject({ errors: { title: expect.any(String) } });
+    expect((await tryTo("leave")).data).toMatchObject({ problem: "untitled" });
+    expect((await tryTo("discard")).to).toBe("/speak/talks");
+    expect(requests).toEqual([]);
+  });
+
   it("opens the step that was picked from the list", async () => {
     fakeApi(saves);
     const result = await send("/speak/pitch?talk=t1", { intent: "go:materials", title: "Half" });
@@ -362,7 +381,15 @@ describe("deleting a talk", () => {
   it.each([204, 404])("goes back to the talks after %i", async (status) => {
     const requests = fakeApi({ [`DELETE ${TALK}`]: { status } });
     expect((await remove()).to).toBe("/speak/talks");
-    expect(requests).toHaveLength(1);
+    expect(requests[0]?.name).toBe(`DELETE ${TALK}`);
+  });
+
+  it("doesn't claim a talk is gone while it's still there", async () => {
+    fakeApi({
+      [`DELETE ${TALK}`]: { status: 404 },
+      [`GET ${TALK}`]: { status: 200, body: talk() },
+    });
+    expect((await remove()).data).toEqual({ id: "t1", problem: "failed" });
   });
 
   it.each([

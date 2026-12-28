@@ -55,6 +55,17 @@
   scroll-margin-bottom: 160px;
 }
 
+.discard {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .saved {
   display: flex;
   align-items: center;
@@ -84,19 +95,6 @@
     gap: 32px;
     min-height: 0;
     padding-top: 0;
-  }
-
-  .header {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .header > * {
-    grid-column: 1;
-  }
-
-  .header .cancel {
-    grid-row: 1;
-    grid-column: 2;
   }
 
   /* The list of steps shows it. */

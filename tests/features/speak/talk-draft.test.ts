@@ -57,6 +57,31 @@ describe("the draft in the browser", () => {
     expect(saves[0]).toMatchObject({ answers: { title: "Ktor in anger" }, submit: false });
   });
 
+  it("leaves with what was typed, but makes no draft of an empty talk", async () => {
+    const empty = await openForm();
+    expect((await empty.send("pitch", { intent: "leave", title: "" })).to).toBe("/speak/talks");
+    expect(saves).toEqual([]);
+    const { send } = await openForm();
+    expect((await send("pitch", { intent: "leave", title: "Half" })).to).toBe("/speak/talks");
+    expect(saves).toMatchObject([{ answers: { title: "Half" }, submit: false }]);
+  });
+
+  it.each(["save", "go:content"])("%s needs a title", async (intent) => {
+    const { send } = await openForm();
+    const { data } = await send("pitch", { intent, title: " ", topic: "top_ktor" });
+    expect(data).toMatchObject({ errors: { title: expect.any(String) } });
+    expect(saves).toEqual([]);
+  });
+
+  it("asks for a title before leaving, or leaves without saving", async () => {
+    const { send } = await openForm();
+    const form = { title: "", topic: "top_ktor" };
+    const { data } = await send("pitch", { intent: "leave", ...form });
+    expect(data).toMatchObject({ problem: "untitled", answers: { topicIds: ["top_ktor"] } });
+    expect((await send("pitch", { intent: "discard", ...form })).to).toBe("/speak/talks");
+    expect(saves).toEqual([]);
+  });
+
   it("moves to any step, finished or not, and keeps what was typed", async () => {
     const { load, send } = await openForm();
     const { to } = await send("pitch", { intent: "go:materials", title: "Half" });
@@ -186,7 +211,7 @@ describe("editing a sent talk", () => {
 
   it("doesn't save a talk that isn't complete any more", async () => {
     const { send } = await openForm(sent);
-    await send("pitch", { intent: "go:content", ...pitch, title: "" });
+    await send("pitch", { intent: "go:content", title: "Ktor in anger" });
     const content = { abstract: "More", takeaway: "Timeouts", level: "ADVANCED" };
     const { to } = await send("content", { intent: "save", ...content });
     expect(to).toBe("/speak/pitch?talk=t1&check=1");

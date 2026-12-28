@@ -5,6 +5,10 @@
   padding-inline: var(--page-margin);
 }
 
+.back {
+  padding-top: 8px;
+}
+
 /* Small screens show the progress above the form instead. */
 .aside {
   display: none;
@@ -27,8 +31,13 @@
   .columns {
     display: grid;
     grid-template-columns: 20rem minmax(0, 1fr);
-    gap: 72px;
+    gap: 20px 72px;
     padding-block: 48px 64px;
+  }
+
+  .back {
+    grid-column: 1 / -1;
+    padding-top: 0;
   }
 
   .aside {

@@ -52,8 +52,9 @@ describe("talk form", () => {
     expect(picked.map((it) => it.value)).toEqual(["Ktor"]);
   });
 
-  it("goes back from every step but the first", async () => {
+  it("goes back from every step but the first, which leads to My talks", async () => {
     await openStep("pitch");
+    expect(screen.getByRole("button", { name: "Save and go to My talks" })).toBeDefined();
     expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
     cleanup();
     await openStep("content");

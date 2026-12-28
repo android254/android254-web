@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useNavigation } from "react-router";
+import { BackButton } from "~/ui/back-link";
 import styles from "./speak-page.module.css";
 import { isSent, type Talk } from "./talk";
 import { isStepDone } from "./talk-answers";
@@ -16,6 +17,7 @@ export function SpeakPage({ step, talk, children }: SpeakPageProps) {
   const sent = isSent(talk);
 
   const isLast = current === steps.length - 1;
+  const leaveIntent = sent ? "cancel" : "leave";
   const enterIntent = step === "panel" ? "search" : sent && isLast ? "save" : "continue";
 
   const stages = steps.map(({ name, label, hint }, index) => {
@@ -42,8 +44,24 @@ export function SpeakPage({ step, talk, children }: SpeakPageProps) {
   return (
     <div className={styles.columns}>
       {/* Pressing Enter in a field uses the form’s first submit button, so this comes before the
-          list of steps. */}
+          others. */}
       <button type="submit" form={talkFormId} name="intent" value={enterIntent} hidden />
+      <div className={styles.back}>
+        <BackButton
+          form={talkFormId}
+          name="intent"
+          value={leaveIntent}
+          busy={sending === leaveIntent}
+        >
+          {sent ? (
+            "Cancel editing"
+          ) : (
+            <>
+              <span className="visually-hidden">Save and go to</span> My talks
+            </>
+          )}
+        </BackButton>
+      </div>
       <aside className={styles.aside}>
         <p className={styles.heading}>{sent ? "Edit your talk" : "Submit a talk"}</p>
         <nav aria-label="Steps">

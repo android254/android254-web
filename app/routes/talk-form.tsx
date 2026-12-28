@@ -105,6 +105,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     data<TalkFormResult>({ answers, ...result }, { status, headers });
 
   if (intent === "cancel") return go(talkPath(id));
+  if (intent === "discard" || (intent === "leave" && isBlank(step, answers))) return go(talksPath);
   if (intent === "addTakeaway") {
     return stay({ answers: { ...answers, outline: `${answers.outline ?? ""}\n` } });
   }
@@ -112,7 +113,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   if (intent === "addTopic" && !newTopic) {
     return stay({ errors: { newTopic: "Type a name for your track" } }, 422);
   }
-  if (newTopic && intent !== "back") {
+  if (newTopic && !["back", "leave"].includes(intent)) {
     const added = await addTopic(newTopic, answers, talks);
     if ("error" in added) return stay({ errors: { newTopic: added.error } }, 422);
     answers = added.answers;
@@ -126,6 +127,8 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     if (found.reason === "signedOut") return stay({ problem: "signedOut" }, 401);
     return stay({ errors: { search: "Couldn’t load members. Try again." } }, 503);
   }
+  const untitled = withoutTitle(step, intent, answers);
+  if (untitled) return stay(untitled, 422);
   // A sent talk has to stay complete.
   if (intent === "continue" || (sent && !intent.startsWith("invite:"))) {
     const errors = findErrors(step.name, answers);
@@ -162,7 +165,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const steps = stepsFor(saved.value.format);
   const index = steps.indexOf(step);
   const next = steps[index + 1];
-  if (intent === "save") return go(sent ? talkPath(id) : talksPath);
+  if (intent === "save" || intent === "leave") return go(sent ? talkPath(id) : talksPath);
   const moved = movedTo(intent, steps, index);
   if (moved) return go(stepPath(moved, id));
   if (step.name === "panel" && !isPanelComplete(saved.value))
@@ -178,6 +181,23 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     if (refused) return go(`${stepPath(refused, id)}&check=1`);
   }
   return stay({ problem: "submit" }, 503);
+}
+
+// Someone who leaves without filling anything in has nothing to save.
+function isBlank(step: TalkStep, { title, topicIds }: TalkAnswers): boolean {
+  return step.name === "pitch" && !title && !topicIds?.length;
+}
+
+// Every draft has a title, or people couldn't tell theirs apart.
+function withoutTitle(
+  step: TalkStep,
+  intent: string,
+  answers: TalkAnswers,
+): TalkFormResult | undefined {
+  if (step.name !== "pitch" || answers.title) return undefined;
+  if (intent === "leave") return { problem: "untitled" };
+  if (intent !== "save" && !intent.startsWith("go:")) return undefined;
+  return { errors: { title: findErrors("pitch", answers).title } };
 }
 
 // Where "Back" or a step in the list leads.
@@ -259,10 +279,17 @@ export async function clientAction({ request, params, serverAction }: Route.Clie
   const draft = draftOf(new URL(request.url).searchParams.get("talk"));
   const form = await request.clone().formData();
   const intent = String(form.get("intent"));
-  const moves = intent === "back" || intent.startsWith("go:");
+  const moves = ["back", "leave"].includes(intent) || intent.startsWith("go:");
   const addsTopic =
-    !moves && intent !== "cancel" && String(form.get("newTopic") ?? "").trim() !== "";
-  if (!step || !draft || addsTopic || !(moves || ["continue", "save", "cancel"].includes(intent))) {
+    !moves &&
+    !["cancel", "discard"].includes(intent) &&
+    String(form.get("newTopic") ?? "").trim() !== "";
+  if (
+    !step ||
+    !draft ||
+    addsTopic ||
+    !(moves || ["continue", "save", "cancel", "discard"].includes(intent))
+  ) {
     return askServer(draft, intent, serverAction);
   }
 
@@ -279,6 +306,13 @@ export async function clientAction({ request, params, serverAction }: Route.Clie
     const errors = findErrors(step.name, answers);
     if (Object.keys(errors).length > 0) return stay({ errors }, 422);
   }
+
+  if (intent === "discard" || (intent === "leave" && isBlank(step, answers))) {
+    dropDraft(id);
+    return redirect(talksPath);
+  }
+  const untitled = withoutTitle(step, intent, answers);
+  if (untitled) return stay(untitled, 422);
 
   changeDraft(draft, answers);
   const steps = stepsFor(draft.talk.format);

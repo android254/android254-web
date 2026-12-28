@@ -17,6 +17,8 @@ export type Intent =
   | "save"
   | "back"
   | "cancel"
+  | "leave"
+  | "discard"
   | "addTakeaway"
   | "addTopic"
   | "search"
@@ -26,6 +28,7 @@ export type Problem =
   | "save"
   | "submit"
   | "closed"
+  | "untitled"
   | "signedOut"
   | "panel"
   | "invite"
@@ -106,13 +109,6 @@ export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
         <div className={styles.progress}>
           <StepProgressHeader step={index + 1} total={steps.length} label={step.label} />
         </div>
-        {sent && (
-          <div className={styles.cancel}>
-            <IntentButton intent="cancel" emphasis="text" sending={sending}>
-              Cancel editing
-            </IntentButton>
-          </div>
-        )}
         <h1 className={styles.title} ref={heading} tabIndex={-1}>
           {step.title}
         </h1>
@@ -221,6 +217,15 @@ const problems: Record<Problem, ReactNode> = {
   closed: (
     <InlineNote tone="error" title="This talk can’t be changed any more">
       The organisers have decided on it, or stopped taking changes.
+    </InlineNote>
+  ),
+  untitled: (
+    <InlineNote tone="error" title="Add a title to keep this talk">
+      Or{" "}
+      <button className={styles.discard} type="submit" name="intent" value="discard" formNoValidate>
+        leave without saving
+      </button>
+      .
     </InlineNote>
   ),
   signedOut: (
