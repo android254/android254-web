@@ -22,14 +22,15 @@ Tasks marked **App repo** change `backend/` in [android254-app](https://github.c
 
 ## Milestones
 
-| Milestone                        | Done when                                                            | Due         |
-| -------------------------------- | -------------------------------------------------------------------- | ----------- |
-| 1. Store-ready                   | Every page the app and the store listings link to is final           | 8 Jan 2027  |
-| 2. Public pages                  | A visitor can learn who we are and how to sponsor, on our own domain | 7 Feb 2027  |
-| 3. Sign-in and Call for Speakers | A speaker can submit a talk without the app                          | 7 Feb 2027  |
-| 4. Sponsors and donations        | A company or donor can send a request                                | 7 Feb 2027  |
-| 5. Organiser dashboard           | Organisers review everything in one place                            | 21 Feb 2027 |
-| 6. Q&A room display              | A venue screen follows a live panel                                  | 21 Feb 2027 |
+| Milestone                        | Done when                                                                            | Due         |
+| -------------------------------- | ------------------------------------------------------------------------------------ | ----------- |
+| 1. Store-ready                   | Every page the app and the store listings link to is final                           | 8 Jan 2027  |
+| 2. Public pages                  | A visitor can learn who we are and how to sponsor, on our own domain                 | 7 Feb 2027  |
+| 3. Sign-in and Call for Speakers | A speaker can submit a talk without the app                                          | 7 Feb 2027  |
+| 4. Sponsors and donations        | A company or donor can send a request                                                | 7 Feb 2027  |
+| 5. Organiser dashboard           | Organisers review everything in one place                                            | 21 Feb 2027 |
+| 6. Q&A room display              | A venue screen follows a live panel                                                  | 21 Feb 2027 |
+| 7. Events and community          | A member can RSVP, find people and jobs, and see their notifications without the app | 21 Feb 2027 |
 
 ## Tracks
 
@@ -45,7 +46,8 @@ gantt
     section Track 1 · Member journey
     Sign-in                 :t1a, 2027-01-18, 7d
     Speaker CFP             :t1b, after t1a, 14d
-    Buffer                  :t1c, after t1b, 14d
+    Events and notifications :t1c, after t1b, 7d
+    Community               :t1d, after t1c, 7d
 
     section Track 2 · Public site
     About us                :t2a, 2027-01-18, 7d
@@ -67,14 +69,14 @@ gantt
 | Jan 18  | Sign-in                  | About us              | Form components                   |
 | Jan 25  | Call for Speakers        | Sponsor pages         | Sponsors and donations            |
 | Feb 1   | Call for Speakers        | Home page and launch  | Sponsors and donations            |
-| Feb 8   | Buffer                   | Q&A room display      | Organiser dashboard               |
-| Feb 15  | Buffer                   | Q&A room display      | Organiser dashboard               |
+| Feb 8   | Events and notifications | Q&A room display      | Organiser dashboard               |
+| Feb 15  | Community                | Q&A room display      | Organiser dashboard               |
 
-| Track                       | Owner                                                                | Epics                                                                                                                                                                                                                                                                                                                   |
-| --------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 · Member journey          | [@Jeremy-Gitau](https://github.com/Jeremy-Gitau)                     | [#20](https://github.com/android254/android254-web/issues/20) Sign-in, [#21](https://github.com/android254/android254-web/issues/21) Call for Speakers                                                                                                                                                                  |
-| 2 · Public site             | [@victesa](https://github.com/victesa) on About us. The rest is open | [#16](https://github.com/android254/android254-web/issues/16) About us, [#17](https://github.com/android254/android254-web/issues/17) Sponsor pages, [#18](https://github.com/android254/android254-web/issues/18) Home page and launch, [#24](https://github.com/android254/android254-web/issues/24) Q&A room display |
-| 3 · Sponsors and organisers | Open                                                                 | [#19](https://github.com/android254/android254-web/issues/19) Form components, [#22](https://github.com/android254/android254-web/issues/22) Sponsors and donations, [#23](https://github.com/android254/android254-web/issues/23) Organiser dashboard                                                                  |
+| Track                       | Owner                                                                | Epics                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 · Member journey          | [@Jeremy-Gitau](https://github.com/Jeremy-Gitau)                     | [#20](https://github.com/android254/android254-web/issues/20) Sign-in, [#21](https://github.com/android254/android254-web/issues/21) Call for Speakers, [#124](https://github.com/android254/android254-web/issues/124) Events, [#127](https://github.com/android254/android254-web/issues/127) Notifications, [#130](https://github.com/android254/android254-web/issues/130) Community |
+| 2 · Public site             | [@victesa](https://github.com/victesa) on About us. The rest is open | [#16](https://github.com/android254/android254-web/issues/16) About us, [#17](https://github.com/android254/android254-web/issues/17) Sponsor pages, [#18](https://github.com/android254/android254-web/issues/18) Home page and launch, [#24](https://github.com/android254/android254-web/issues/24) Q&A room display                                                                  |
+| 3 · Sponsors and organisers | Open                                                                 | [#19](https://github.com/android254/android254-web/issues/19) Form components, [#22](https://github.com/android254/android254-web/issues/22) Sponsors and donations, [#23](https://github.com/android254/android254-web/issues/23) Organiser dashboard                                                                                                                                   |
 
 **What the dates depend on:**
 
@@ -230,6 +232,41 @@ A read-only page for the venue screen. Nobody operates it: it follows the modera
 | [#72](https://github.com/android254/android254-web/issues/72)       | Q&A display: before, paused and ended             | After [#71](https://github.com/android254/android254-web/issues/71)                                                                                                                                     | [Before start](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=2659-14311) · [Paused](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=2659-14253) · [Ended](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=2659-14367)                                                                                                                                                                                                                                                                                                                                      |
 | [#73](https://github.com/android254/android254-web/issues/73)       | Q&A display: live updates and lost connection     | After [app #287](https://github.com/android254/android254-app/issues/287), [#71](https://github.com/android254/android254-web/issues/71), [#72](https://github.com/android254/android254-web/issues/72) | [Reconnecting](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=2659-14421)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [#74](https://github.com/android254/android254-web/issues/74)       | Q&A display: QR code                              | After [app #287](https://github.com/android254/android254-app/issues/287), [#38](https://github.com/android254/android254-web/issues/38), [#71](https://github.com/android254/android254-web/issues/71) | [Before start](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=2659-14311)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+
+## 7. Events and community
+
+Track 1's buffer went to these, so there's no spare time left in it.
+
+### Events ([#124](https://github.com/android254/android254-web/issues/124))
+
+It's the same RSVP as in the app. Tickets and check-in stay in the app.
+
+| Issue                                                           | Task                                            | Status                             | Design    |
+| --------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------- | --------- |
+| [#125](https://github.com/android254/android254-web/issues/125) | Events: list, event page and RSVP               | In review                          | Not drawn |
+| [#126](https://github.com/android254/android254-web/issues/126) | Events: show organisers that they're organising | Needs the backend, in the app repo | Not drawn |
+
+### Notifications ([#127](https://github.com/android254/android254-web/issues/127))
+
+The same notifications as in the app.
+
+| Issue                                                           | Task                                   | Status                                                                | Design    |
+| --------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------- | --------- |
+| [#128](https://github.com/android254/android254-web/issues/128) | Notifications: the list                | **Ready**                                                             | Not drawn |
+| [#129](https://github.com/android254/android254-web/issues/129) | Notifications: the bell in the top bar | After [#128](https://github.com/android254/android254-web/issues/128) | Not drawn |
+
+### Community ([#130](https://github.com/android254/android254-web/issues/130))
+
+The app's People and Jobs. Scanning a member's code stays in the app.
+
+| Issue                                                           | Task                                 | Status                                                                | Design    |
+| --------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------- | --------- |
+| [#131](https://github.com/android254/android254-web/issues/131) | Community: find members              | **Ready**                                                             | Not drawn |
+| [#132](https://github.com/android254/android254-web/issues/132) | Community: a member's profile        | After [#131](https://github.com/android254/android254-web/issues/131) | Not drawn |
+| [#133](https://github.com/android254/android254-web/issues/133) | Community: connections               | After [#132](https://github.com/android254/android254-web/issues/132) | Not drawn |
+| [#134](https://github.com/android254/android254-web/issues/134) | Community: block and report a member | After [#132](https://github.com/android254/android254-web/issues/132) | Not drawn |
+| [#135](https://github.com/android254/android254-web/issues/135) | Community: jobs                      | **Ready**                                                             | Not drawn |
+| [#136](https://github.com/android254/android254-web/issues/136) | Community: saved jobs                | After [#135](https://github.com/android254/android254-web/issues/135) | Not drawn |
 
 ## Working agreements
 
