@@ -26,7 +26,7 @@ paths: ["app/**/*.tsx", "app/**/*.css"]
 - One `h1` per page, then `h2`, without skipping levels. Overlines are paragraphs.
 - Every control has a visible `:focus-visible` style and a touch area of at least 48px.
 - Colour is never the only sign of a state.
-- Form fields have a `label`. An error uses `aria-invalid` and `aria-describedby`, and a failed submit moves focus to the first invalid field.
+- Form fields have a `label`. `TextField` does this for text. An error uses `aria-invalid` and `aria-describedby`, and a failed submit moves focus to the first invalid field.
 - Decorative images and icons are hidden from screen readers.
 
 ## Without JavaScript
