@@ -50,7 +50,7 @@ function PitchFields({ talk, topics, errors }: StepFieldsProps) {
         defaultValue={talk.title}
         placeholder="e.g. Zero-recomposition UI"
         maxLength={TITLE_MAX}
-        hint={`Keep it catchy, up to ${TITLE_MAX} characters`}
+        hint={`Keep it catchy, under ${TITLE_MAX} characters`}
         error={errors.title}
       />
       <OptionCards
@@ -65,7 +65,7 @@ function PitchFields({ talk, topics, errors }: StepFieldsProps) {
         name="topic"
         options={topics.map(({ id, name }) => ({ value: id, label: name }))}
         defaultValues={talk.topicIds}
-        max={{ count: TRACKS_MAX, message: `You can pick up to ${TRACKS_MAX} tracks` }}
+        max={{ count: TRACKS_MAX, message: `Maximum ${TRACKS_MAX} tracks selected` }}
         error={errors.topicIds}
       />
       <BlindReview />
