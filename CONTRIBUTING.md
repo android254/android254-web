@@ -13,13 +13,13 @@ Thanks for helping build the Android254 website. You can take one task and finis
 
 ## Taking a task
 
-1. Pick an issue that isn't assigned or labelled `blocked`, and assign yourself.
+1. Pick an issue that isn't assigned, labelled `blocked` or waiting for another issue, and assign yourself. For an epic, pick one of its sub-issues.
 2. Set up the project with the [README](README.md#getting-started).
 3. Branch from `main`: `<type>/<short-description>`, such as `feat/about-page`.
 4. Build it, then run `npm run check`.
 5. Open a pull request with `Closes #<issue>` in the description.
 
-If a task is too big for one small pull request, split the issue first. If the design doesn't cover something you need, ask on the issue before adding it.
+If a task is too big for one small pull request, split it into sub-issues first. If the design doesn't cover something you need, ask on the issue before adding it.
 
 ## What we expect
 
