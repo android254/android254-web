@@ -5,7 +5,7 @@ import { AboutHero } from "~/features/about/about-hero";
 import { CommunityNumbers } from "~/features/about/community-numbers";
 import { ConductAndContact } from "~/features/about/conduct-and-contact";
 import { GetInvolved } from "~/features/about/get-involved";
-import { loadNextMeetup } from "~/features/about/next-meetup.server";
+import { loadNextMeetup } from "~/features/meetup/next-meetup.server";
 import { OrganisersAndPartners } from "~/features/about/organisers-and-partners";
 import { organisers, partners } from "~/features/about/people";
 import { PhotoGallery } from "~/features/about/photo-gallery";

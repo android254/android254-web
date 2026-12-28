@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AboutHero } from "~/features/about/about-hero";
-import type { Meetup } from "~/features/about/meetup";
+import type { Meetup } from "~/features/meetup/meetup";
 
 afterEach(cleanup);
 
@@ -14,6 +14,8 @@ const meetup: Meetup = {
   seatsLeft: 38,
   goingCount: 42,
   sessionCount: 4,
+  day: { month: "Jan", date: "24", weekday: "Sun" },
+  talks: [],
 };
 
 function renderCard(changes: Partial<Meetup> = {}) {

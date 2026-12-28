@@ -1,7 +1,7 @@
 import { Icon } from "~/ui/icon";
 import { StatusBadge } from "~/ui/status-badge";
 import styles from "./event-card-featured.module.css";
-import type { Meetup } from "./meetup";
+import type { Meetup } from "~/features/meetup/meetup";
 
 function seatsLabel(seatsLeft: number | null) {
   if (seatsLeft === null) return "Free";

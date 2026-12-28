@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readConfig } from "~/core/config.server";
-import { loadNextMeetup } from "~/features/about/next-meetup.server";
+import { loadNextMeetup } from "~/features/meetup/next-meetup.server";
 
 const config = readConfig({
   SUPABASE_URL: "https://project.supabase.test",
@@ -14,6 +14,14 @@ const event = {
   starts_at: "2027-01-24T06:30:00+00:00",
   capacity: 80,
   venue: { name: "iHub Nairobi", address: "Senteu Plaza" },
+  sessions: [
+    {
+      id: "ses",
+      title: "Ktor in anger",
+      starts_at: "2027-01-24T06:45:00+00:00",
+      speakers: [{ speaker: { name: "Wanjiru Kamau" } }, { speaker: { name: "Otieno Were" } }],
+    },
+  ],
 };
 
 afterEach(() => {
@@ -43,6 +51,15 @@ describe("loadNextMeetup", () => {
       seatsLeft: 38,
       goingCount: 42,
       sessionCount: 4,
+      day: { month: "Jan", date: "24", weekday: "Sun" },
+      talks: [
+        {
+          id: "ses",
+          title: "Ktor in anger",
+          time: "09:45 AM",
+          speakers: ["Wanjiru Kamau", "Otieno Were"],
+        },
+      ],
     });
   });
 
@@ -53,6 +70,7 @@ describe("loadNextMeetup", () => {
     expect(request?.searchParams.get("status")).toBe("eq.SCHEDULED");
     expect(request?.searchParams.get("starts_at")).toMatch(/^gt\./);
     expect(request?.searchParams.get("order")).toBe("starts_at.asc,id.asc");
+    expect(request?.searchParams.get("sessions.format")).toBe("neq.BREAK");
   });
 
   it("never counts fewer than zero seats", async () => {

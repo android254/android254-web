@@ -22,6 +22,15 @@ What the website does today. Update this file in the same pull request as any ch
 - "Get the Android app" links to Google Play once `PLAY_STORE_URL` is set. Until then it says "Coming soon".
 - Pages that are linked but not built show "Coming soon". They're listed in `plannedPages` in `app/shell/navigation.ts`.
 
+## Home page
+
+- `/` says what the community is, beside the next meetup in any chapter, drawn as a ticket: its date, place, seats left and first three talks with their speakers. Breaks are left out.
+- With no upcoming meetup, or when it can't be loaded within three seconds, the ticket says "Date to be confirmed".
+- The ticket ends with "Your talk", which opens the call for speakers.
+- "Join the community" opens sign-in. Members see "My talks" instead.
+- "Save your place in the app" shows once `PLAY_STORE_URL` is set, unless the meetup is full.
+- Below it are links to About us, the sponsor page and the gift page.
+
 ## About us
 
 - `/about` says who we are and shows the community's numbers: developers, meetups, talks and cities.

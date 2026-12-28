@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { developerCount, foundedYear } from "./details";
 import { EventCardFeatured } from "./event-card-featured";
-import type { Meetup } from "./meetup";
+import type { Meetup } from "~/features/meetup/meetup";
 import styles from "./about-hero.module.css";
 
 type AboutHeroProps = { actions: ReactNode; meetup: Meetup | null };
