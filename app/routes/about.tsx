@@ -5,6 +5,8 @@ import { AboutHero } from "~/features/about/about-hero";
 import { CommunityNumbers } from "~/features/about/community-numbers";
 import { ConductAndContact } from "~/features/about/conduct-and-contact";
 import { GetInvolved } from "~/features/about/get-involved";
+import { OrganisersAndPartners } from "~/features/about/organisers-and-partners";
+import { organisers, partners } from "~/features/about/people";
 import { PhotoGallery } from "~/features/about/photo-gallery";
 import { WhatWeDo } from "~/features/about/what-we-do";
 import { legalDetails } from "~/features/legal/details";
@@ -37,6 +39,7 @@ export default function About({ loaderData: { playStoreUrl } }: Route.ComponentP
       <PhotoGallery contactEmail={legalDetails.contactEmail} />
       <GetInvolved />
       <ConductAndContact contactEmail={legalDetails.contactEmail} />
+      <OrganisersAndPartners organisers={organisers} partners={partners} />
     </>
   );
 }

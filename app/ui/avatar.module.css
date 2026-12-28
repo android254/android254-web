@@ -13,6 +13,12 @@
   font: 600 0.75rem/1.3333 var(--font-body);
 }
 
+.large {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  font-size: 0.875rem;
+}
+
 .avatar img {
   position: absolute;
   inset: 0;

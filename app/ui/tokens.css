@@ -52,6 +52,10 @@
   --badge-sponsor: light-dark(#b84a00, #ffb77d);
   --badge-supporter: light-dark(#cf3548, #ffb3b5);
 
+  /* Behind partner logos, in both themes. */
+  --logo-background: #ffffff;
+  --logo-background-dark: #0d0e14;
+
   --font-display: "Space Grotesk Variable", system-ui, sans-serif;
   --font-body: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;

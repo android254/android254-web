@@ -1,0 +1,57 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.window {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 48px calc(100% - 48px), transparent);
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  animation: slide 60s linear infinite;
+}
+
+.track .list {
+  flex: 1 0 auto;
+  flex-wrap: nowrap;
+  justify-content: space-around;
+  padding-right: 12px;
+}
+
+.window:is(:hover, :focus) .track {
+  animation-play-state: paused;
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window {
+    mask-image: none;
+  }
+
+  .track {
+    width: auto;
+    min-width: 0;
+    animation: none;
+  }
+
+  .track .list {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    justify-content: start;
+    padding-right: 0;
+  }
+
+  .track > [aria-hidden] {
+    display: none;
+  }
+}

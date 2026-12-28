@@ -29,6 +29,7 @@ What the website does today. Update this file in the same pull request as any ch
 - "From our meetups" says photos are on their way. "Share your photos" opens an email to our contact address. The gallery itself waits for photos that the people in them have agreed to.
 - "Get involved" links to the talk, sponsor and gift pages, which say "Coming soon" until they're built.
 - "Talk to a human" shows the same email address as the legal pages. The design's three `android254.dev` addresses are left out, because that domain isn't registered.
+- "Run by volunteers, backed by partners" lists the organisers and partners in `app/features/about/people.ts`, and only those who agreed to it. It stays hidden while there are no organisers. Six organisers or ten partners are enough to move across the page. They stop on hover, on focus and under reduced motion.
 - It links to the Android app once `PLAY_STORE_URL` is set. Until then both apps say "Coming soon".
 - "Join the next meetup" from the design is left out until it has somewhere to go ([#87](https://github.com/android254/android254-web/issues/87)).
 
