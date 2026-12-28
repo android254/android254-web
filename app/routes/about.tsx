@@ -1,4 +1,3 @@
-import { useLoaderData } from "react-router";
 import type { Route } from "./+types/about";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
@@ -17,8 +16,7 @@ export function loader({ context }: Route.LoaderArgs) {
   return { playStoreUrl: context.get(configContext).playStoreUrl };
 }
 
-export default function About() {
-  const { playStoreUrl } = useLoaderData<typeof loader>();
+export default function About({ loaderData: { playStoreUrl } }: Route.ComponentProps) {
   return (
     <>
       <AboutHero

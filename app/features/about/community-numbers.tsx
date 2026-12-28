@@ -1,8 +1,9 @@
+import { developerCount, foundedYear } from "./details";
 import styles from "./community-numbers.module.css";
 
 const numbers = [
-  { value: "4,000+", label: "developers in the community" },
-  { value: "60+", label: "meetups since 2017" },
+  { value: developerCount, label: "developers in the community" },
+  { value: "60+", label: `meetups since ${foundedYear}` },
   { value: "250+", label: "talks by local speakers" },
   { value: "3 cities", label: "Nairobi · Kampala · Kisumu" },
 ];
