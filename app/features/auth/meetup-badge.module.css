@@ -87,7 +87,7 @@
 .invite {
   margin-top: 4px;
   color: var(--on-surface-variant);
-  font: 500 1rem/1.5 var(--font-body);
+  font: 500 0.875rem/1.5 var(--font-body);
 }
 
 .code {
