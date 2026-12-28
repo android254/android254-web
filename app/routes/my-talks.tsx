@@ -1,10 +1,11 @@
 import { data, redirect, useSearchParams, type ShouldRevalidateFunctionArgs } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
+import type { DeleteProblem } from "~/features/speak/delete-talk";
 import { MyTalks } from "~/features/speak/my-talks";
 import { talksPath } from "~/features/speak/talk-steps";
-import { openTalks } from "~/features/speak/talks.server";
-import { finishSaving } from "~/features/speak/talk-draft";
+import { openTalks, talkIdIn } from "~/features/speak/talks.server";
+import { dropDraft, finishSaving } from "~/features/speak/talk-draft";
 import type { PageHandle } from "~/shell/page-handle";
 import type { Route } from "./+types/my-talks";
 
@@ -31,13 +32,51 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return data({ talks: null, topics: [], newTalkId: "" }, { status: 503, headers });
 }
 
+export async function action({ request, context }: Route.ActionArgs) {
+  const id = talkIdIn(request);
+  if (!id || (await request.formData()).get("intent") !== "delete") return redirect(talksPath);
+  const talks = openTalks(request, context.get(configContext));
+  const { headers } = talks;
+  const removed = await talks.remove(id);
+  if (removed.ok) return redirect(talksPath, { headers });
+  const problem: DeleteProblem =
+    removed.reason === "conflict"
+      ? "accepted"
+      : removed.reason === "signedOut"
+        ? "signedOut"
+        : "failed";
+  return data({ id, problem }, { status: 503, headers });
+}
+
+export async function clientAction({ request, serverAction }: Route.ClientActionArgs) {
+  const id = new URL(request.url).searchParams.get("talk") ?? "";
+  // A save that finishes later would bring the talk back.
+  await finishSaving();
+  try {
+    return await serverAction();
+  } catch (error) {
+    // The redirect after a delete.
+    if (error instanceof Response) dropDraft(id);
+    if (error instanceof TypeError) return { id, problem: "failed" as const };
+    throw error;
+  }
+}
+
 export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
   await finishSaving();
   return serverLoader();
 }
 
-// Every talk is already here, so opening one is instant. "Try again" has the same address, and loads.
-export function shouldRevalidate({ currentUrl, nextUrl }: ShouldRevalidateFunctionArgs) {
+// Every talk is already here, so opening one is instant. Deleting one, or "Try again", which has the
+// same address, loads them again.
+export function shouldRevalidate({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  actionResult,
+}: ShouldRevalidateFunctionArgs) {
+  // A failed delete only shows its message.
+  if (formMethod === "POST") return !actionResult;
   return currentUrl.href === nextUrl.href;
 }
 
@@ -48,7 +87,9 @@ export function meta() {
   ];
 }
 
-export default function MyTalksRoute({ loaderData }: Route.ComponentProps) {
+export default function MyTalksRoute({ loaderData, actionData }: Route.ComponentProps) {
   const [search] = useSearchParams();
-  return <MyTalks {...loaderData} openId={search.get("talk")} />;
+  const openId = search.get("talk");
+  const deleteProblem = actionData?.id === openId ? actionData?.problem : undefined;
+  return <MyTalks {...loaderData} openId={openId} deleteProblem={deleteProblem} />;
 }

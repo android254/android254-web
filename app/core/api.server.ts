@@ -15,7 +15,7 @@ const failures: Record<number, Failure> = {
   422: "invalid",
 };
 
-type ApiRequest = { method?: "GET" | "PUT" | "POST"; body?: Record<string, unknown> };
+type ApiRequest = { method?: "GET" | "PUT" | "POST" | "DELETE"; body?: Record<string, unknown> };
 
 // The same API as the app: docs/api/contract.md in the android254-app repo.
 export async function callApi<T>(
@@ -28,7 +28,8 @@ export async function callApi<T>(
     body,
     signal: AbortSignal.timeout(TIMEOUT_MILLIS),
   });
-  if (!error && data) return { ok: true, value: data };
+  // An answer without a body, such as a delete, has no data.
+  if (!error) return { ok: true, value: data as T };
 
   const response = error instanceof FunctionsHttpError ? (error.context as Response) : null;
   const reason = failures[response?.status ?? 0] ?? "unavailable";

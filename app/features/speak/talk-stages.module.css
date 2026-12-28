@@ -104,3 +104,33 @@
     height: 4px;
   }
 }
+
+.name button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* The whole row can be pressed. */
+.name button::after {
+  position: absolute;
+  inset: -8px 0 12px;
+  border-radius: var(--radius-md);
+  content: "";
+}
+
+.name button:hover {
+  color: var(--primary);
+}
+
+.name button:focus-visible {
+  outline: none;
+}
+
+.name button:focus-visible::after {
+  outline: 2px solid var(--primary);
+}

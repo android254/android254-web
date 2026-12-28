@@ -45,17 +45,19 @@ What the website does today. Update this file in the same pull request as any ch
 - `/speak` is open to everyone. It invites people to speak, and shows the formats, how it works and what speakers get. It isn't in Figma yet ([#109](https://github.com/android254/android254-web/issues/109)).
 - "Submit a talk" on that page opens the form.
 - The form has four steps, each with its own address: `/speak/pitch`, `/speak/content`, `/speak/experience` and `/speak/materials`. The address also holds the talk's ID, such as `?talk=…`. Search engines are asked not to list them.
-- "Continue", "Back" and "Save draft" all save the step's answers with the same API as the app, so a draft opens in either. Only "Continue" needs the step to be complete. When saving fails, everything typed stays on the page.
+- "Continue", "Back", "Save draft" and the list of steps all save the step's answers with the same API as the app, so a draft opens in either. Only "Continue" needs the step to be complete. "Save draft" then opens My talks. When saving fails, everything typed stays on the page.
 - The server checks every answer, with the app's rules and wording, and focus moves to the first problem. A link typed without `https://` gets it added.
 - "Submit talk" sends the talk, then shows `/speak/submitted`. If the backend finds something missing, the step that asks for it opens. Pressing it twice sends one talk.
-- `/speak/talks` lists a member's drafts, submitted talks and decisions. Opening one shows the stage it's in, what happens next and what was sent. On phones, the list and the talk are separate screens. "Submit a talk" opens this page for anyone who already has a talk. A submitted talk can't be edited on the website yet.
-- My talks and the submitted page have the top bar but no footer, so they fill the window.
+- `/speak/talks` lists a member's drafts, submitted talks and decisions. Opening one shows the stage it's in, what happens next and what was sent. On phones, the list and the talk are separate screens. "Submit a talk" opens this page for anyone who already has a talk.
+- A submitted talk can be edited until it's decided or the backend stops taking changes. The changes stay in the browser until "Save changes", which needs the whole talk to be complete, so reviewers never see half an edit. A panel stays a panel, and other talks can't become one.
+- Any talk can be deleted after a confirmation, except an accepted one, because it's on the programme.
+- The form, My talks and the submitted page have the top bar but no footer, so they fill the window.
 - "Continue" and "Back" open the next step at once, and the browser saves in the background. The form says when it's saving, saved or couldn't save, and sends a failed save again with the next one. Leaving the page before it's saved asks first. Without JavaScript, each step is saved before the next one opens.
 - A member can add their own track when none fits. It's created as a topic on their profile, with the app's rules: 2 to 30 characters, no links, and up to 10 of their own. A name that's already listed picks that track.
 - A panel has "Panel speakers" in place of "Experience", as in the app. The author picks their role, finds members by name and invites them as a panelist or moderator. It needs one moderator and 2 to 4 invited speakers before the next step.
 - The month and the live poll question aren't in the form, because the backend can't store them yet.
 - Signed-out visitors who open a step go to `/sign-in`, then come back to the same step.
-- On wide screens, a panel beside the form explains how it works and links to the apps. On small screens it's left out, as in the design, and the buttons stay at the bottom of the screen.
+- On wide screens, a list beside the form shows the steps, with a tick on each finished one, and opens any of them. On small screens a progress bar replaces it, and the buttons stay at the bottom of the screen.
 - Moving to another step puts the keyboard at its title.
 - The call is open all year, so the design's closing and reply dates are left out.
 

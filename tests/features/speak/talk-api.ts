@@ -14,6 +14,7 @@ export function fakeApi(answers: Record<string, Answer | (() => Answer)>) {
     requests.push({ name, body: init?.body ? JSON.parse(init.body as string) : undefined });
     const found = answers[name];
     const { status, body } = (typeof found === "function" ? found() : found) ?? { status: 404 };
+    if (status === 204) return new Response(null, { status });
     return new Response(JSON.stringify(body ?? {}), {
       status,
       headers: { "Content-Type": "application/json" },

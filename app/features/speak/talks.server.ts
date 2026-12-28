@@ -24,11 +24,16 @@ export function openTalks(request: Request, config: SiteConfig) {
     list: () => call<{ items: Talk[] }>("me/talk-submissions?limit=50"),
     load: (id: string) => call<Talk>(`me/talk-submissions/${id}`),
     // Answers that are left out keep their saved value.
-    save: (id: string, answers: TalkAnswers) =>
+    save: (id: string, answers: TalkAnswers, isSent = false) =>
       call<Talk>(`me/talk-submissions/${id}`, {
         method: "PUT",
-        body: { ...answers, status: { type: "DRAFT" } },
+        body: { ...answers, status: { type: isSent ? "SUBMITTED" : "DRAFT" } },
       }),
+    remove: async (id: string): Promise<ApiResult<null>> => {
+      const removed = await call<null>(`me/talk-submissions/${id}`, { method: "DELETE" });
+      // Already gone, such as after a second press.
+      return !removed.ok && removed.reason === "notFound" ? { ok: true, value: null } : removed;
+    },
     submit: async (id: string): Promise<ApiResult<Talk>> => {
       const submitted = await call<Talk>(`me/talk-submissions/${id}/submit`, { method: "POST" });
       if (submitted.ok || submitted.reason !== "conflict") return submitted;

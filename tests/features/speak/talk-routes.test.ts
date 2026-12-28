@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loader as talksLoader } from "~/routes/my-talks";
+import { action as talksAction, loader as talksLoader } from "~/routes/my-talks";
 import { action as saveTalk } from "~/routes/save-talk";
 import { action, loader } from "~/routes/talk-form";
 import { loader as submittedLoader } from "~/routes/talk-submitted";
@@ -86,9 +86,12 @@ describe("opening a step", () => {
     expect((await open("/speak/materials?talk=t1")).to).toBe("/speak/pitch?talk=t1");
   });
 
-  it("doesn't edit a talk that was submitted", async () => {
+  it("reopens a sent talk, until it's decided", async () => {
     fakeApi({ [`GET ${TALK}`]: { status: 200, body: submitted } });
-    expect((await open("/speak/content?talk=t1")).to).toBe("/speak/talks");
+    expect(await open("/speak/content?talk=t1")).toMatchObject({ data: { talk: { id: "t1" } } });
+    const decided = talk({ status: { type: "DECLINED", submittedAt: "2027-01-11T09:00:00Z" } });
+    fakeApi({ [`GET ${TALK}`]: { status: 200, body: decided } });
+    expect((await open("/speak/content?talk=t1")).to).toBe("/speak/talks?talk=t1");
   });
 
   it("says so when the talk can't be loaded", async () => {
@@ -134,10 +137,32 @@ describe("sending a step", () => {
     expect(requests).toEqual([]);
   });
 
-  it("saves an unfinished draft", async () => {
+  it("saves an unfinished draft, then shows the talks", async () => {
     fakeApi(saves);
     const result = await send("/speak/pitch?talk=t1", { intent: "save", title: "Half" });
-    expect(result).toMatchObject({ status: 200, data: { saved: true } });
+    expect(result.to).toBe("/speak/talks");
+  });
+
+  it("opens the step that was picked from the list", async () => {
+    fakeApi(saves);
+    const result = await send("/speak/pitch?talk=t1", { intent: "go:materials", title: "Half" });
+    expect(result.to).toBe("/speak/materials?talk=t1");
+  });
+
+  it("changes a sent talk only while every answer is right", async () => {
+    const requests = fakeApi({ [`PUT ${TALK}`]: { status: 200, body: submitted } });
+    const form = { ...pitch, isSent: "true", intent: "save" };
+    const empty = await send("/speak/pitch?talk=t1", { ...form, title: "" });
+    expect(empty).toMatchObject({ status: 422, data: { errors: { title: expect.any(String) } } });
+    expect((await send("/speak/pitch?talk=t1", form)).to).toBe("/speak/talks?talk=t1");
+    expect(requests.map(({ body }) => body)).toMatchObject([{ status: { type: "SUBMITTED" } }]);
+  });
+
+  it("explains when a sent talk can't be changed any more", async () => {
+    fakeApi({ [`PUT ${TALK}`]: { status: 409 } });
+    const form = { ...pitch, isSent: "true", intent: "save" };
+    const { data } = await send("/speak/pitch?talk=t1", form);
+    expect(data).toMatchObject({ problem: "closed" });
   });
 
   it("saves an unfinished step before going back", async () => {
@@ -330,6 +355,26 @@ describe("submitting", () => {
   });
 });
 
+describe("deleting a talk", () => {
+  const remove = () =>
+    outcome(talksAction(routeArgs("/speak/talks?talk=t1", { intent: "delete" })));
+
+  it.each([204, 404])("goes back to the talks after %i", async (status) => {
+    const requests = fakeApi({ [`DELETE ${TALK}`]: { status } });
+    expect((await remove()).to).toBe("/speak/talks");
+    expect(requests).toHaveLength(1);
+  });
+
+  it.each([
+    [409, "accepted"],
+    [401, "signedOut"],
+    [500, "failed"],
+  ])("explains why it couldn't after %i", async (status, problem) => {
+    fakeApi({ [`DELETE ${TALK}`]: { status } });
+    expect((await remove()).data).toEqual({ id: "t1", problem });
+  });
+});
+
 describe("the other pages", () => {
   it("only thanks people for a talk that was submitted", async () => {
     fakeApi({ [`GET ${TALK}`]: { status: 200, body: talk() } });
@@ -358,7 +403,11 @@ describe("saving from the browser", () => {
   it("saves the answers as a draft", async () => {
     const requests = fakeApi({ [`PUT ${TALK}`]: { status: 200, body: talk() } });
     expect(await save({ answers: { title: "New" }, submit: false })).toEqual({ ok: true });
-    expect(requests.map(({ body }) => body)).toEqual([{ title: "New", status: { type: "DRAFT" } }]);
+    await save({ answers: { title: "Newer" }, submit: false, isSent: true });
+    expect(requests.map(({ body }) => body)).toEqual([
+      { title: "New", status: { type: "DRAFT" } },
+      { title: "Newer", status: { type: "SUBMITTED" } },
+    ]);
   });
 
   it("doesn't submit when the answers couldn't be saved", async () => {

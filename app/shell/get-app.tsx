@@ -25,15 +25,6 @@ export function AndroidApp({ playStoreUrl, emphasis }: AndroidAppProps) {
   );
 }
 
-export function BothApps({ playStoreUrl }: { playStoreUrl: string | null }) {
-  return (
-    <>
-      <AndroidApp playStoreUrl={playStoreUrl} emphasis="outlined" />
-      <IosApp />
-    </>
-  );
-}
-
 export function IosApp() {
   return <ComingSoonPill label="iPhone app" />;
 }

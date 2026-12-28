@@ -2,7 +2,7 @@ export type TalkFormat = "LIGHTNING" | "FULL_SESSION" | "WORKSHOP" | "PANEL";
 
 export type TalkStatus =
   | { type: "DRAFT"; lastSavedAt: string }
-  | { type: "SUBMITTED"; at: string }
+  | { type: "SUBMITTED"; at: string; editedAt?: string | null }
   | { type: "ACCEPTED" | "DECLINED"; submittedAt: string };
 
 export type PanelRole = "MODERATOR" | "PANELIST";
@@ -95,6 +95,11 @@ export function newTalk(id: string): Talk {
     ownRole: "PANELIST",
     status: { type: "DRAFT", lastSavedAt: "" },
   };
+}
+
+// Sent, and still open to changes.
+export function isSent({ status }: Talk): boolean {
+  return status.type === "SUBMITTED";
 }
 
 export function isActive({ status }: PanelInvite): boolean {

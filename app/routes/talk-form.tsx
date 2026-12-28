@@ -2,9 +2,10 @@ import { data, redirect } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { SpeakPage } from "~/features/speak/speak-page";
-import { isPanelComplete, newTalk, type Topic } from "~/features/speak/talk";
+import { isPanelComplete, isSent, newTalk, type Topic } from "~/features/speak/talk";
 import {
   findErrors,
+  firstUnfinishedStep,
   OWN_TOPICS_MAX,
   readAnswers,
   stepOf,
@@ -17,14 +18,17 @@ import {
   stepPath,
   submittedPath,
   stepsFor,
+  talkPath,
   talksPath,
   talkSteps,
+  type StepName,
   type TalkStep,
 } from "~/features/speak/talk-steps";
 import { TalkUnavailable } from "~/features/speak/talk-unavailable";
 import {
   changeDraft,
   draftOf,
+  dropDraft,
   finishSaving,
   keepDraft,
   addToDraft,
@@ -33,16 +37,17 @@ import {
   type Draft,
 } from "~/features/speak/talk-draft";
 import { openTalks, talkIdIn, type Talks } from "~/features/speak/talks.server";
-import { BothApps } from "~/shell/get-app";
+import type { PageHandle } from "~/shell/page-handle";
 import type { Route } from "./+types/talk-form";
+
+export const handle: PageHandle = { hideFooter: true };
 
 const stepAt = (name: string) => talkSteps.find((step) => step.name === name);
 
 export async function loader({ request, url, params, context }: Route.LoaderArgs) {
   const step = stepAt(params.step);
   if (!step) throw data(null, { status: 404 });
-  const config = context.get(configContext);
-  const talks = openTalks(request, config);
+  const talks = openTalks(request, context.get(configContext));
   const { headers } = talks;
   const go = (path: string) => redirect(path, { headers });
   const signIn = () =>
@@ -61,7 +66,6 @@ export async function loader({ request, url, params, context }: Route.LoaderArgs
     const draft = {
       talk: newTalk(crypto.randomUUID()),
       topics: topics.value.items,
-      playStoreUrl: config.playStoreUrl,
     };
     return data(stepData(step, draft, false), { headers });
   }
@@ -74,11 +78,13 @@ export async function loader({ request, url, params, context }: Route.LoaderArgs
   if (!found.ok && found.reason !== "notFound") return unavailable();
   if (topics && !topics.ok) return unavailable();
   if (!found.ok && step.name !== "pitch") return go(stepPath("pitch", id));
-  if (found.ok && found.value.status.type !== "DRAFT") return go(talksPath);
+  if (found.ok && found.value.status.type !== "DRAFT" && !isSent(found.value)) {
+    return go(talkPath(id));
+  }
 
   const talk = found.ok ? found.value : newTalk(id);
   if (!stepsFor(talk.format).includes(step)) return go(stepPath("pitch", id));
-  const draft = { talk, topics: topics?.value.items ?? null, playStoreUrl: config.playStoreUrl };
+  const draft = { talk, topics: topics?.value.items ?? null };
   return data(stepData(step, draft, url.searchParams.has("check")), { headers });
 }
 
@@ -89,7 +95,8 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   if (!id) return redirect("/speak/pitch");
 
   const form = await request.formData();
-  const intent = form.get("intent") as Intent | `invite:${string}`;
+  const intent = form.get("intent") as Intent;
+  const sent = form.get("isSent") === "true";
   let answers = readAnswers(step.name, form);
   const talks = openTalks(request, context.get(configContext));
   const { headers } = talks;
@@ -97,6 +104,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const stay = (result: TalkFormResult, status = 200) =>
     data<TalkFormResult>({ answers, ...result }, { status, headers });
 
+  if (intent === "cancel") return go(talkPath(id));
   if (intent === "addTakeaway") {
     return stay({ answers: { ...answers, outline: `${answers.outline ?? ""}\n` } });
   }
@@ -118,13 +126,14 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     if (found.reason === "signedOut") return stay({ problem: "signedOut" }, 401);
     return stay({ errors: { search: "Couldn’t load members. Try again." } }, 503);
   }
-  if (intent === "continue") {
+  // A sent talk has to stay complete.
+  if (intent === "continue" || (sent && !intent.startsWith("invite:"))) {
     const errors = findErrors(step.name, answers);
     if (Object.keys(errors).length > 0) return stay({ errors }, 422);
   }
 
   if (intent.startsWith("invite:") && form.get("savedRole") !== answers.ownRole) {
-    const saved = await talks.save(id, answers);
+    const saved = await talks.save(id, answers, sent);
     if (!saved.ok)
       return stay({ problem: saved.reason === "signedOut" ? "signedOut" : "save" }, 503);
   }
@@ -141,21 +150,25 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     return stay({ problem: "invite" }, 503);
   }
 
-  const saved = await talks.save(id, answers);
+  const saved = await talks.save(id, answers, sent);
   if (!saved.ok) {
     if (saved.reason === "signedOut") return stay({ problem: "signedOut" }, 401);
-    if (saved.reason === "conflict") return go(submittedPath(id));
+    if (saved.reason === "conflict") {
+      return sent ? stay({ problem: "closed" }, 409) : go(submittedPath(id));
+    }
     return stay({ problem: "save" }, 503);
   }
 
   const steps = stepsFor(saved.value.format);
   const index = steps.indexOf(step);
   const next = steps[index + 1];
-  if (intent === "save") return stay({ saved: true });
-  if (intent === "back") return go(stepPath(steps[index - 1]?.name ?? "pitch", id));
+  if (intent === "save") return go(sent ? talkPath(id) : talksPath);
+  const moved = movedTo(intent, steps, index);
+  if (moved) return go(stepPath(moved, id));
   if (step.name === "panel" && !isPanelComplete(saved.value))
     return stay({ problem: "panel" }, 422);
   if (next) return go(stepPath(next.name, id));
+  if (sent) return go(talkPath(id));
 
   const submitted = await talks.submit(id);
   if (submitted.ok) return go(submittedPath(id));
@@ -165,6 +178,13 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     if (refused) return go(`${stepPath(refused, id)}&check=1`);
   }
   return stay({ problem: "submit" }, 503);
+}
+
+// Where "Back" or a step in the list leads.
+function movedTo(intent: string, steps: readonly TalkStep[], index: number): StepName | undefined {
+  if (intent === "back") return steps[index - 1]?.name ?? "pitch";
+  if (!intent.startsWith("go:")) return undefined;
+  return steps.find(({ name }) => `go:${name}` === intent)?.name ?? "pitch";
 }
 
 async function addTopic(
@@ -222,16 +242,15 @@ export async function clientLoader({ request, params, serverLoader }: Route.Clie
 }
 clientLoader.hydrate = true as const;
 
-type OpenDraft = Pick<Draft, "talk" | "topics" | "playStoreUrl">;
+type OpenDraft = Pick<Draft, "talk" | "topics">;
 
 // `check` means the backend sent the talk back to this step.
-function stepData(step: TalkStep, { talk, topics, playStoreUrl }: OpenDraft, check: boolean) {
+function stepData(step: TalkStep, { talk, topics }: OpenDraft, check: boolean) {
   return {
     talk,
     topics: topics ?? [],
     errors: check ? findErrors(step.name, talk) : undefined,
     problem: check && step.name === "panel" ? ("panel" as const) : undefined,
-    playStoreUrl,
   };
 }
 
@@ -240,16 +259,23 @@ export async function clientAction({ request, params, serverAction }: Route.Clie
   const draft = draftOf(new URL(request.url).searchParams.get("talk"));
   const form = await request.clone().formData();
   const intent = String(form.get("intent"));
-  const addsTopic = intent !== "back" && String(form.get("newTopic") ?? "").trim() !== "";
-  if (!step || !draft || addsTopic || !["continue", "save", "back"].includes(intent)) {
+  const moves = intent === "back" || intent.startsWith("go:");
+  const addsTopic =
+    !moves && intent !== "cancel" && String(form.get("newTopic") ?? "").trim() !== "";
+  if (!step || !draft || addsTopic || !(moves || ["continue", "save", "cancel"].includes(intent))) {
     return askServer(draft, intent, serverAction);
   }
 
   const { id } = draft.talk;
+  const sent = isSent(draft.talk);
+  if (intent === "cancel") {
+    dropDraft(id);
+    return redirect(talkPath(id));
+  }
   const answers = readAnswers(step.name, form);
   const stay = (result: TalkFormResult, status = 200) =>
     data<TalkFormResult>({ answers, ...result }, { status });
-  if (intent === "continue") {
+  if (intent === "continue" || (sent && intent === "save")) {
     const errors = findErrors(step.name, answers);
     if (Object.keys(errors).length > 0) return stay({ errors }, 422);
   }
@@ -258,20 +284,33 @@ export async function clientAction({ request, params, serverAction }: Route.Clie
   const steps = stepsFor(draft.talk.format);
   const index = steps.indexOf(step);
   const next = steps[index + 1];
-  const submits = intent === "continue" && !next;
-  const saving = saveDraft(draft, { submit: submits });
-  if (intent === "back") return redirect(stepPath(steps[index - 1]?.name ?? "pitch", id));
+  const submits = !sent && intent === "continue" && !next;
+  const moved = movedTo(intent, steps, index);
+  if (submits || (sent && intent === "save")) {
+    const unfinished = firstUnfinishedStep(draft.talk);
+    if (unfinished) {
+      if (!sent) void saveDraft(draft);
+      if (unfinished === step.name) return stay({ problem: "panel" }, 422);
+      return redirect(`${stepPath(unfinished, id)}&check=1`);
+    }
+  }
+  const saving = sent && intent !== "save" ? null : saveDraft(draft, { submit: submits });
+  if (moved) return redirect(stepPath(moved, id));
   if (intent === "continue" && next) {
     return step.name === "panel" && !isPanelComplete(draft.talk)
       ? stay({ problem: "panel" }, 422)
       : redirect(stepPath(next.name, id));
   }
 
-  const result = await saving;
-  if (result.ok) return submits ? redirect(submittedPath(id)) : stay({ saved: true });
+  const result = (await saving) ?? { ok: true };
+  if (result.ok) {
+    dropDraft(id);
+    return redirect(submits ? submittedPath(id) : sent ? talkPath(id) : talksPath);
+  }
   if (result.reason === "signedOut") return stay({ problem: "signedOut" }, 401);
+  if (result.reason === "conflict" && sent) return stay({ problem: "closed" }, 409);
   if (result.reason === "conflict" && !submits) return redirect(submittedPath(id));
-  const refused = submits && result.reason === "invalid" ? stepOf(result.field) : undefined;
+  const refused = result.reason === "invalid" ? stepOf(result.field) : undefined;
   if (refused) return redirect(`${stepPath(refused, id)}&check=1`);
   return stay({ problem: Object.keys(draft.unsaved).length > 0 ? "save" : "submit" }, 503);
 }
@@ -280,7 +319,7 @@ const isObject = (value: unknown): value is TalkFormResult =>
   typeof value === "object" && value !== null && !(value instanceof Response);
 
 async function askServer<T>(draft: Draft | null, intent: string, serverAction: () => Promise<T>) {
-  if (draft && intent !== "search") {
+  if (draft && intent !== "search" && !isSent(draft.talk)) {
     const saved = await saveDraft(draft);
     if (!saved.ok) {
       const problem = saved.reason === "signedOut" ? "signedOut" : "save";
@@ -318,9 +357,9 @@ export default function TalkFormRoute({ params, loaderData, actionData }: Route.
   if (!loaderData.talk) {
     return <TalkUnavailable title="Couldn’t open your talk" retry={loaderData.retry} />;
   }
-  const { talk, topics, errors, problem, playStoreUrl } = loaderData;
+  const { talk, topics, errors, problem } = loaderData;
   return (
-    <SpeakPage apps={<BothApps playStoreUrl={playStoreUrl} />}>
+    <SpeakPage step={step.name} talk={talk}>
       <TalkForm
         step={step}
         talk={talk}

@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
 import { StatusBadge } from "~/ui/status-badge";
+import { DeleteTalk, type DeleteProblem } from "./delete-talk";
 import { formats, levels, type Talk, type Topic } from "./talk";
+import { firstUnfinishedStep } from "./talk-answers";
 import styles from "./talk-details.module.css";
 import { progressOf } from "./talk-progress";
 import { TalkStages } from "./talk-stages";
@@ -15,12 +17,14 @@ const inviteStates = {
   EXPIRED: "Expired",
 };
 
-export function TalkDetails({ talk, topics }: { talk: Talk; topics: readonly Topic[] }) {
+type TalkDetailsProps = { talk: Talk; topics: readonly Topic[]; deleteProblem?: DeleteProblem };
+
+export function TalkDetails({ talk, topics, deleteProblem }: TalkDetailsProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const shown = useRef(talk.id);
   const format = formats.find(({ value }) => value === talk.format);
   const { state, note, stages, current } = progressOf(talk);
-  const isDraft = talk.status.type === "DRAFT";
+  const { type } = talk.status;
 
   // Opening another talk moves the keyboard and screen readers to it.
   useEffect(() => {
@@ -46,9 +50,20 @@ export function TalkDetails({ talk, topics }: { talk: Talk; topics: readonly Top
             <p>{note}</p>
           </div>
         )}
-        {isDraft && (
-          <div className={styles.action}>
-            <ButtonLink to={stepPath("pitch", talk.id)}>Continue your draft</ButtonLink>
+        {/* An accepted talk is on the programme, so it stays as it is. */}
+        {type !== "ACCEPTED" && (
+          <div className={styles.actions}>
+            {type === "DRAFT" && (
+              <ButtonLink to={stepPath(firstUnfinishedStep(talk) ?? "materials", talk.id)}>
+                Continue your draft
+              </ButtonLink>
+            )}
+            {type === "SUBMITTED" && (
+              <ButtonLink to={stepPath("pitch", talk.id)} emphasis="tonal">
+                Edit
+              </ButtonLink>
+            )}
+            <DeleteTalk key={talk.id} talk={talk} problem={deleteProblem} />
           </div>
         )}
       </header>

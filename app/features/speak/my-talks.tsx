@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
+import type { DeleteProblem } from "./delete-talk";
 import styles from "./my-talks.module.css";
 import { formats, type Talk, type Topic } from "./talk";
 import { TalkDetails } from "./talk-details";
@@ -14,9 +15,10 @@ type MyTalksProps = {
   newTalkId: string;
   // The talk in the address. Without one, wide screens open the first talk and phones show the list.
   openId: string | null;
+  deleteProblem?: DeleteProblem;
 };
 
-export function MyTalks({ talks, topics, newTalkId, openId }: MyTalksProps) {
+export function MyTalks({ talks, topics, newTalkId, openId, deleteProblem }: MyTalksProps) {
   if (!talks?.length) return <NoTalks failed={!talks} newTalkId={newTalkId} />;
   const picked = talks.find(({ id }) => id === openId);
   const open = picked ?? talks[0];
@@ -52,7 +54,9 @@ export function MyTalks({ talks, topics, newTalkId, openId }: MyTalksProps) {
           })}
         </ul>
       </div>
-      <div className={styles.details}>{open && <TalkDetails talk={open} topics={topics} />}</div>
+      <div className={styles.details}>
+        {open && <TalkDetails talk={open} topics={topics} deleteProblem={deleteProblem} />}
+      </div>
     </div>
   );
 }

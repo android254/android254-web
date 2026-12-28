@@ -7,12 +7,12 @@ import type { Route } from "./+types/save-talk";
 export async function action({ request, context }: Route.ActionArgs) {
   const id = talkIdIn(request);
   if (!id) return new Response(null, { status: 400 });
-  const { answers, submit } = (await request.json()) as SaveRequest;
+  const { answers, submit, isSent } = (await request.json()) as SaveRequest;
   const talks = openTalks(request, context.get(configContext));
   const reply = (result: SaveResult) => Response.json(result, { headers: talks.headers });
 
   if (Object.keys(answers).length > 0) {
-    const saved = await talks.save(id, answers);
+    const saved = await talks.save(id, answers, isSent);
     if (!saved.ok) return reply(saved);
   }
   if (!submit) return reply({ ok: true });

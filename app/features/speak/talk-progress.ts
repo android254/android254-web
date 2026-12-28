@@ -1,6 +1,14 @@
+import type { ReactNode } from "react";
 import type { Talk } from "./talk";
 
-export type Stage = { name: string; text: string };
+export type Stage = {
+  name: string;
+  text: string;
+  // Without it, every stage before the current one is done.
+  done?: boolean;
+  // Shown in place of the name.
+  control?: ReactNode;
+};
 // `current` is the index of the stage the talk is in. A draft and a declined talk have no stages.
 export type Progress = { state: string; note?: string; stages: Stage[]; current: number };
 
@@ -24,7 +32,9 @@ export function progressOf({ status, panelists }: Talk): Progress {
         current: 0,
       };
     case "SUBMITTED": {
-      const sent = { name: "Sent", text: formatDate(status.at) };
+      const { at, editedAt } = status;
+      const edited = editedAt ? `, edited ${formatDate(editedAt)}` : "";
+      const sent = { name: "Sent", text: formatDate(at) + edited };
       const waiting = panelists.filter((invite) => invite.status === "PENDING").length;
       if (waiting === 0) {
         return { state: "In review", stages: [sent, review, decision, onStage], current: 1 };

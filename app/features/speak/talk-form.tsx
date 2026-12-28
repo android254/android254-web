@@ -3,20 +3,29 @@ import { Form, useNavigation } from "react-router";
 import { Button } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import { InlineNote } from "~/ui/inline-note";
-import { StatusBadge } from "~/ui/status-badge";
 import { StepProgressHeader } from "~/ui/step-progress-header";
 import type { MemberSearch } from "./panel-fields";
 import { StepFields } from "./step-fields";
-import type { PanelInvite, Talk, Topic } from "./talk";
+import { isSent, type PanelInvite, type Talk, type Topic } from "./talk";
 import type { TalkAnswers, TalkErrors } from "./talk-answers";
 import { useSaveStatus } from "./talk-draft";
 import styles from "./talk-form.module.css";
 import { stepPath, stepsFor, type TalkStep } from "./talk-steps";
 
-export type Intent = "continue" | "save" | "back" | "addTakeaway" | "addTopic" | "search";
+export type Intent =
+  | "continue"
+  | "save"
+  | "back"
+  | "cancel"
+  | "addTakeaway"
+  | "addTopic"
+  | "search"
+  | `go:${string}`
+  | `invite:${string}`;
 export type Problem =
   | "save"
   | "submit"
+  | "closed"
   | "signedOut"
   | "panel"
   | "invite"
@@ -29,12 +38,14 @@ export type TalkFormResult = {
   answers?: TalkAnswers;
   errors?: TalkErrors;
   problem?: Problem;
-  saved?: boolean;
   addedTopic?: Topic;
   search?: MemberSearch;
   // The invite that was just sent.
   invited?: PanelInvite;
 };
+
+// The list of steps sits outside the form, and its buttons belong to it.
+export const talkFormId = "talk-form";
 
 type TalkFormProps = {
   step: TalkStep;
@@ -46,6 +57,7 @@ type TalkFormProps = {
 export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
   const steps = stepsFor(talk.format);
   const index = steps.indexOf(step);
+  const sent = isSent(talk);
   const isLast = index === steps.length - 1;
   const heading = useRef<HTMLHeadingElement>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -79,6 +91,7 @@ export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
   return (
     <Form
       className={styles.form}
+      id={talkFormId}
       method="post"
       action={stepPath(step.name, talk.id)}
       ref={form}
@@ -89,21 +102,24 @@ export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
         if (sending) event.preventDefault();
       }}
     >
-      {/* Pressing Enter in a field uses the first submit button. */}
-      <button
-        type="submit"
-        name="intent"
-        value={step.name === "panel" ? "search" : "continue"}
-        hidden
-      />
       <header className={styles.header}>
-        <StepProgressHeader step={index + 1} total={steps.length} label={step.label} />
-        {index === 0 && <StatusBadge label="Open all year" tone="success" />}
+        <div className={styles.progress}>
+          <StepProgressHeader step={index + 1} total={steps.length} label={step.label} />
+        </div>
+        {sent && (
+          <div className={styles.cancel}>
+            <IntentButton intent="cancel" emphasis="text" sending={sending}>
+              Cancel editing
+            </IntentButton>
+          </div>
+        )}
         <h1 className={styles.title} ref={heading} tabIndex={-1}>
           {step.title}
         </h1>
         <p className={styles.subtitle}>{step.subtitle}</p>
       </header>
+      {/* Tells the form’s action how to save, when the page has no scripts. */}
+      {sent && <input type="hidden" name="isSent" value="true" />}
       <StepFields
         key={step.name}
         step={step.name}
@@ -126,28 +142,43 @@ export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
           </div>
         )}
         <p className={styles.saved} role="status">
+          {saveStatus === "changed" && !sending && "Changes not saved yet"}
           {saveStatus === "saving" && !sending && "Saving…"}
-          {(result.invited || result.saved || saveStatus === "saved") && !isBusy && (
+          {(result.invited || saveStatus === "saved") && !isBusy && (
             <>
               <Icon name="check" />
               {result.invited ? `Invited ${result.invited.member.displayName}` : "Draft saved"}
             </>
           )}
         </p>
-        <IntentButton intent="save" emphasis="outlined" sending={sending}>
-          Save draft
-        </IntentButton>
-        <div className={styles.main}>
-          <IntentButton intent="continue" emphasis="filled" sending={sending}>
-            {isLast ? (
-              "Submit talk"
-            ) : (
-              <>
-                Continue
-                <Icon name="arrowForward" />
-              </>
-            )}
+        {sent ? (
+          !isLast && (
+            <IntentButton intent="continue" emphasis="outlined" sending={sending}>
+              Next
+            </IntentButton>
+          )
+        ) : (
+          <IntentButton intent="save" emphasis="outlined" sending={sending}>
+            Save draft
           </IntentButton>
+        )}
+        <div className={styles.main}>
+          {sent ? (
+            <IntentButton intent="save" emphasis="filled" sending={sending}>
+              Save changes
+            </IntentButton>
+          ) : (
+            <IntentButton intent="continue" emphasis="filled" sending={sending}>
+              {isLast ? (
+                "Submit talk"
+              ) : (
+                <>
+                  Continue
+                  <Icon name="arrowForward" />
+                </>
+              )}
+            </IntentButton>
+          )}
         </div>
       </div>
     </Form>
@@ -178,13 +209,18 @@ function IntentButton({ intent, emphasis, sending, children }: IntentButtonProps
 
 const problems: Record<Problem, ReactNode> = {
   save: (
-    <InlineNote tone="error" title="Couldn’t save your draft">
+    <InlineNote tone="error" title="Couldn’t save your talk">
       Your answers are still here. Check your connection and try again.
     </InlineNote>
   ),
   submit: (
     <InlineNote tone="error" title="Couldn’t submit your talk">
       It’s saved as a draft. Try again in a few minutes.
+    </InlineNote>
+  ),
+  closed: (
+    <InlineNote tone="error" title="This talk can’t be changed any more">
+      The organisers have decided on it, or stopped taking changes.
     </InlineNote>
   ),
   signedOut: (

@@ -48,6 +48,15 @@
   background: color-mix(in srgb, var(--primary-container) 92%, var(--on-primary-container));
 }
 
+.danger {
+  background: var(--error);
+  color: var(--on-error);
+}
+
+.danger:hover:not(:disabled, [aria-disabled]) {
+  background: color-mix(in srgb, var(--error) 92%, var(--on-error));
+}
+
 .outlined {
   background: none;
   border-color: var(--outline);

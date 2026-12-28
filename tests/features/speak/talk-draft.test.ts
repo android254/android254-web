@@ -11,7 +11,7 @@ const failure = (reason: "unavailable" | "signedOut" | "invalid", field: string 
 async function openForm(draft: Talk = newTalk("t1"), step = "pitch") {
   vi.resetModules();
   const routes = await import("~/routes/talk-form");
-  const serverLoader = vi.fn(async () => ({ talk: draft, topics, playStoreUrl: null }));
+  const serverLoader = vi.fn(async () => ({ talk: draft, topics }));
   const serverAction = vi.fn(async () => ({ from: "server" }));
   const load = (name: string, query = "?talk=t1") => {
     const request = new Request(`https://site.test/speak/${name}${query}`);
@@ -42,7 +42,29 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+const finished = talk({
+  title: "Ktor in anger",
+  topicIds: ["top_ktor"],
+  abstract: "All of it",
+  outline: "Timeouts",
+  level: "ADVANCED",
+});
+
 describe("the draft in the browser", () => {
+  it("goes to the talks once the draft is saved", async () => {
+    const { send } = await openForm();
+    expect((await send("pitch", { intent: "save", ...pitch })).to).toBe("/speak/talks");
+    expect(saves[0]).toMatchObject({ answers: { title: "Ktor in anger" }, submit: false });
+  });
+
+  it("moves to any step, finished or not, and keeps what was typed", async () => {
+    const { load, send } = await openForm();
+    const { to } = await send("pitch", { intent: "go:materials", title: "Half" });
+    expect(to).toBe("/speak/materials?talk=t1");
+    expect(await load("materials")).toMatchObject({ talk: { title: "Half" } });
+    expect((await send("materials", { intent: "go:pitch" })).to).toBe("/speak/pitch?talk=t1");
+  });
+
   it("opens the next step without waiting for the save", async () => {
     answer = () => new Promise(() => {});
     const { load, send, serverLoader } = await openForm();
@@ -63,9 +85,13 @@ describe("the draft in the browser", () => {
   it("sends only what changed", async () => {
     const saved = talk({ title: "Ktor in anger", topicIds: ["top_ktor"] });
     const { send } = await openForm(saved);
-    expect((await send("pitch", { intent: "save", ...pitch })).data).toMatchObject({ saved: true });
-    await send("pitch", { intent: "save", ...pitch, title: "Ktor in peace" });
-    expect(saves).toEqual([{ answers: { title: "Ktor in peace" }, submit: false }]);
+    await send("pitch", { intent: "continue", ...pitch });
+    await send("pitch", { intent: "back", ...pitch, title: "Ktor in peace" });
+    await vi.waitFor(() =>
+      expect(saves).toEqual([
+        { answers: { title: "Ktor in peace" }, submit: false, isSent: false },
+      ]),
+    );
   });
 
   it("sends a failed save again with the next one", async () => {
@@ -88,23 +114,28 @@ describe("the draft in the browser", () => {
   });
 
   it("submits in one request", async () => {
-    const { send } = await openForm(talk(), "materials");
+    const { send } = await openForm(finished, "materials");
     expect((await send("materials", { intent: "continue" })).to).toBe("/speak/submitted?talk=t1");
-    expect(saves).toEqual([{ answers: {}, submit: true }]);
+    expect(saves).toEqual([{ answers: {}, submit: true, isSent: false }]);
   });
 
-  it("goes back to the step with a missing answer", async () => {
-    const { load, send } = await openForm(talk(), "materials");
+  it("goes back to the first unfinished step without trying to submit", async () => {
+    const { send } = await openForm(talk({ ...finished, abstract: "" }), "materials");
+    const { to } = await send("materials", { intent: "continue" });
+    expect(to).toBe("/speak/content?talk=t1&check=1");
+    expect(saves).toEqual([]);
+  });
+
+  it("goes back to a step the backend refused", async () => {
+    const { load, send } = await openForm(finished, "materials");
     answer = () => failure("invalid", "abstract");
     const { to } = await send("materials", { intent: "continue" });
     expect(to).toBe("/speak/content?talk=t1&check=1");
-    expect(await load("content", "?talk=t1&check=1")).toMatchObject({
-      errors: { abstract: expect.any(String) },
-    });
+    expect(await load("content", "?talk=t1&check=1")).toMatchObject({ errors: {} });
   });
 
   it("keeps a talk that couldn't be submitted", async () => {
-    const { send } = await openForm(talk(), "materials");
+    const { send } = await openForm(finished, "materials");
     answer = () => failure("unavailable");
     const { data } = await send("materials", { intent: "continue" });
     expect(data).toMatchObject({ problem: "submit" });
@@ -136,5 +167,44 @@ describe("the draft in the browser", () => {
     const { load } = await openForm();
     const opened = await load("pitch", "").catch((redirect: Response) => redirect);
     expect((opened as Response).headers.get("Location")).toBe("/speak/pitch?talk=t1");
+  });
+});
+
+describe("editing a sent talk", () => {
+  const sent = talk({ ...finished, status: { type: "SUBMITTED", at: "2027-01-11T09:00:00Z" } });
+
+  it("sends every change together, once they're saved", async () => {
+    const { send } = await openForm(sent);
+    await send("pitch", { intent: "continue", ...pitch, title: "Ktor in peace" });
+    expect(saves).toEqual([]);
+    const content = { abstract: "More", takeaway: "Timeouts", level: "ADVANCED" };
+    expect((await send("content", { intent: "save", ...content })).to).toBe("/speak/talks?talk=t1");
+    expect(saves).toEqual([
+      { answers: { title: "Ktor in peace", abstract: "More" }, submit: false, isSent: true },
+    ]);
+  });
+
+  it("doesn't save a talk that isn't complete any more", async () => {
+    const { send } = await openForm(sent);
+    await send("pitch", { intent: "go:content", ...pitch, title: "" });
+    const content = { abstract: "More", takeaway: "Timeouts", level: "ADVANCED" };
+    const { to } = await send("content", { intent: "save", ...content });
+    expect(to).toBe("/speak/pitch?talk=t1&check=1");
+    expect(saves).toEqual([]);
+  });
+
+  it("forgets the changes when it's cancelled", async () => {
+    const { load, send, serverLoader } = await openForm(sent);
+    await send("pitch", { intent: "continue", ...pitch, title: "Ktor in peace" });
+    expect((await send("content", { intent: "cancel" })).to).toBe("/speak/talks?talk=t1");
+    expect(await load("pitch")).toMatchObject({ talk: { title: "Ktor in anger" } });
+    expect([saves, serverLoader.mock.calls.length]).toEqual([[], 2]);
+  });
+
+  it("says when the talk can't be changed any more", async () => {
+    const { send } = await openForm(sent);
+    answer = () => ({ ok: false, reason: "conflict", field: null });
+    const { data } = await send("pitch", { intent: "save", ...pitch, title: "Late" });
+    expect(data).toMatchObject({ problem: "closed", answers: { title: "Late" } });
   });
 });

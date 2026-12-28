@@ -1,5 +1,5 @@
-import { formats, levels, type Talk, type Topic } from "./talk";
-import type { StepName } from "./talk-steps";
+import { formats, isPanelComplete, levels, type Talk, type Topic } from "./talk";
+import { stepsFor, type StepName } from "./talk-steps";
 
 export const TITLE_MAX = 65;
 export const ABSTRACT_MAX = 600;
@@ -100,6 +100,15 @@ export function findErrors(step: StepName, answers: TalkAnswers): TalkErrors {
     case "experience":
   }
   return errors;
+}
+
+export function isStepDone(step: StepName, talk: Talk): boolean {
+  if (step === "panel") return isPanelComplete(talk);
+  return Object.keys(findErrors(step, talk)).length === 0;
+}
+
+export function firstUnfinishedStep(talk: Talk): StepName | undefined {
+  return stepsFor(talk.format).find(({ name }) => !isStepDone(name, talk))?.name;
 }
 
 const steps: Record<string, StepName> = {

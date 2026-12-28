@@ -31,7 +31,11 @@
   color: var(--on-surface-variant);
 }
 
-.action {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin-top: 24px;
 }
 

@@ -1,24 +1,61 @@
 import type { ReactNode } from "react";
-import { HowItWorks } from "./how-it-works";
+import { useNavigation } from "react-router";
 import styles from "./speak-page.module.css";
+import { isSent, type Talk } from "./talk";
+import { isStepDone } from "./talk-answers";
+import { talkFormId } from "./talk-form";
+import { TalkStages } from "./talk-stages";
+import { stepsFor, type StepName } from "./talk-steps";
 
-type SpeakPageProps = {
-  apps: ReactNode;
-  children: ReactNode;
-};
+type SpeakPageProps = { step: StepName; talk: Talk; children: ReactNode };
 
-export function SpeakPage({ apps, children }: SpeakPageProps) {
+export function SpeakPage({ step, talk, children }: SpeakPageProps) {
+  const sending = useNavigation().formData?.get("intent");
+  const steps = stepsFor(talk.format);
+  const current = steps.findIndex(({ name }) => name === step);
+  const sent = isSent(talk);
+
+  const isLast = current === steps.length - 1;
+  const enterIntent = step === "panel" ? "search" : sent && isLast ? "save" : "continue";
+
+  const stages = steps.map(({ name, label, hint }, index) => {
+    // Nothing is required in the last steps, so they're done once they're behind you.
+    const isBehind = index < current || sent;
+    const done = index !== current && isStepDone(name, talk) && (isBehind || name === "content");
+    const intent = `go:${name}`;
+    const control = index !== current && (
+      // Part of the form, so moving to another step keeps what was typed.
+      <button
+        type="submit"
+        form={talkFormId}
+        name="intent"
+        value={intent}
+        formNoValidate
+        aria-disabled={sending === intent || undefined}
+      >
+        {label}
+      </button>
+    );
+    return { name: label, text: hint, done, control };
+  });
+
   return (
-    <div className={`page ${styles.columns}`}>
-      <div className={styles.content}>{children}</div>
+    <div className={styles.columns}>
+      {/* Pressing Enter in a field uses the form’s first submit button, so this comes before the
+          list of steps. */}
+      <button type="submit" form={talkFormId} name="intent" value={enterIntent} hidden />
       <aside className={styles.aside}>
-        <HowItWorks />
-        <section className={styles.phone}>
-          <h2 className={styles.phoneTitle}>Prefer your phone?</h2>
-          <p>Your draft syncs with the Android254 app. Start here, finish on the bus.</p>
-          <div className={styles.apps}>{apps}</div>
-        </section>
+        <p className={styles.heading}>{sent ? "Edit your talk" : "Submit a talk"}</p>
+        <nav aria-label="Steps">
+          <TalkStages stages={stages} current={current} />
+        </nav>
+        <p className={styles.note}>
+          {sent
+            ? "Reviewers see your changes once you save them."
+            : "Your draft saves as you go. The call is open all year, so there’s no rush."}
+        </p>
       </aside>
+      <div className={styles.content}>{children}</div>
     </div>
   );
 }

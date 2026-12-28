@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { ApiFailure } from "~/core/api.server";
-import type { Talk, Topic } from "./talk";
+import { isSent, type Talk, type Topic } from "./talk";
 import type { TalkAnswers } from "./talk-answers";
 import type { TalkFormResult } from "./talk-form";
 
@@ -8,15 +8,14 @@ import type { TalkFormResult } from "./talk-form";
 // scripts, the form's action saves each step instead. Never call this on the server, where the
 // draft would be shared between visitors.
 
-export type SaveRequest = { answers: TalkAnswers; submit: boolean };
+export type SaveRequest = { answers: TalkAnswers; submit: boolean; isSent: boolean };
 export type SaveResult = { ok: true } | ApiFailure;
-export type SaveStatus = "idle" | "saving" | "saved" | "failed" | "signedOut";
+export type SaveStatus = "idle" | "changed" | "saving" | "saved" | "failed" | "signedOut";
 
 export type Draft = {
   talk: Talk;
   // Only the first step loads the topics.
   topics: readonly Topic[] | null;
-  playStoreUrl: string | null;
   unsaved: TalkAnswers;
   // The backend changed the talk, so the copy here is out of date.
   stale: boolean;
@@ -40,7 +39,7 @@ export function draftOf(id: string | null): Draft | null {
   return draft?.talk.id === id ? draft : null;
 }
 
-export function keepDraft(loaded: Pick<Draft, "talk" | "topics" | "playStoreUrl">): Draft {
+export function keepDraft(loaded: Pick<Draft, "talk" | "topics">): Draft {
   const open = draftOf(loaded.talk.id);
   if (!open) show("idle");
   const unsaved = open?.unsaved ?? {};
@@ -81,8 +80,10 @@ export function changeDraft(open: Draft, answers: TalkAnswers) {
   open.talk = {
     ...talk,
     ...answers,
-    status: { type: "DRAFT", lastSavedAt: new Date().toISOString() },
+    status: isSent(talk) ? talk.status : { type: "DRAFT", lastSavedAt: new Date().toISOString() },
   };
+  // Reviewers can see a sent talk, so its changes wait for "Save changes".
+  if (isSent(talk) && Object.keys(open.unsaved).length > 0) show("changed");
 }
 
 // Sends what isn't saved yet, after any save that's still running. A failed save is sent again with
@@ -92,7 +93,7 @@ export function saveDraft(open: Draft, { submit = false } = {}): Promise<SaveRes
     const answers = open.unsaved;
     if (Object.keys(answers).length === 0 && !submit) return SAVED;
     show("saving");
-    const result = await send(open.talk.id, { answers, submit });
+    const result = await send(open.talk.id, { answers, submit, isSent: isSent(open.talk) });
     // A refused submit still saved the answers.
     if (result.ok || (submit && result.reason === "invalid")) {
       open.unsaved = Object.fromEntries(
@@ -110,6 +111,12 @@ export function saveDraft(open: Draft, { submit = false } = {}): Promise<SaveRes
     return result;
   });
   return queue;
+}
+
+export function dropDraft(id: string) {
+  if (!draftOf(id)) return;
+  draft = null;
+  show("idle");
 }
 
 // Pages that list talks wait for this, so they don't miss the last answers.

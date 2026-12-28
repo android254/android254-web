@@ -9,7 +9,7 @@ import { OptionCards } from "~/ui/option-cards";
 import { TextField } from "~/ui/text-field";
 import { PanelFields, type MemberSearch } from "./panel-fields";
 import styles from "./step-fields.module.css";
-import { formats, levels, type PanelRole, type Talk, type Topic } from "./talk";
+import { formats, isSent, levels, type PanelRole, type Talk, type Topic } from "./talk";
 import {
   ABSTRACT_MAX,
   TAKEAWAYS_MAX,
@@ -53,6 +53,12 @@ const formatOptions = formats.map(({ minutes, ...format }) => ({
   badge: `${minutes} min`,
 }));
 
+// A sent panel already has its speakers, so it stays a panel, and other talks can't become one.
+function optionsFor(talk: Talk) {
+  if (!isSent(talk)) return formatOptions;
+  return formatOptions.filter(({ value }) => (value === "PANEL") === (talk.format === "PANEL"));
+}
+
 function PitchFields({ talk, topics, errors, addedTopic }: StepFieldsProps) {
   const sending = useNavigation().formData?.get("intent");
   // The loaded topics get the added one a moment later.
@@ -73,7 +79,7 @@ function PitchFields({ talk, topics, errors, addedTopic }: StepFieldsProps) {
       <OptionCards
         label="Format"
         name="format"
-        options={formatOptions}
+        options={optionsFor(talk)}
         defaultValue={talk.format}
       />
       {/* A new key shows the tracks the server chose, including the added one. */}

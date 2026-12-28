@@ -2,7 +2,7 @@ import { useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigation } from "react-router";
 import styles from "./button.module.css";
 
-type Emphasis = "filled" | "tonal" | "outlined" | "text";
+type Emphasis = "filled" | "tonal" | "outlined" | "text" | "danger";
 
 type ButtonLinkProps = {
   to: string;
@@ -50,6 +50,8 @@ type ButtonProps = {
   large?: boolean;
   disabled?: boolean;
   busy?: boolean;
+  // The ID of the popover it opens or closes.
+  popoverTarget?: string;
   onClick?: (event: MouseEvent) => void;
   children: ReactNode;
 };
@@ -63,6 +65,7 @@ export function Button({
   large = false,
   disabled = false,
   busy = false,
+  popoverTarget,
   onClick,
   children,
 }: ButtonProps) {
@@ -81,6 +84,7 @@ export function Button({
         formNoValidate={formNoValidate}
         className={`${styles.button} ${styles[emphasis]} ${large ? styles.large : ""}`}
         disabled={disabled}
+        popoverTarget={popoverTarget}
         aria-disabled={busy || undefined}
         onClick={press}
       >

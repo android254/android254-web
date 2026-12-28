@@ -20,7 +20,7 @@ async function openStep(step: string, draft: Partial<Talk> = {}, action?: () => 
     {
       path: "/speak/:step",
       Component: TalkFormRoute as never,
-      loader: () => ({ talk: talk(draft), topics, playStoreUrl: null }),
+      loader: () => ({ talk: talk(draft), topics }),
       action,
     },
   ]);
@@ -78,17 +78,11 @@ describe("talk form", () => {
     expect(field("Takeaway 1").value).toBe("Still here");
   });
 
-  it("says when the draft is saved", async () => {
-    await openStep("pitch", {}, () => ({ saved: true }));
-    press("Save draft");
-    expect(await screen.findByText("Draft saved")).toBeDefined();
-  });
-
   it("keeps what was typed when saving fails", async () => {
     await openStep("pitch", {}, () => data({ problem: "save" }, 503));
     fireEvent.change(field(/Talk title/), { target: { value: "My talk" } });
     press("Save draft");
-    expect(await screen.findByText("Couldn’t save your draft")).toBeDefined();
+    expect(await screen.findByText("Couldn’t save your talk")).toBeDefined();
     expect(field(/Talk title/).value).toBe("My talk");
   });
 
@@ -145,7 +139,7 @@ describe("talk form", () => {
     let sent = 0;
     await openStep("pitch", {}, () => {
       sent += 1;
-      return new Promise((done) => setTimeout(() => done({ saved: true }), 50));
+      return new Promise((done) => setTimeout(() => done(data({ problem: "save" }, 503)), 50));
     });
     press("Save draft");
     await waitFor(() =>
@@ -153,14 +147,61 @@ describe("talk form", () => {
     );
     press("Save draft");
     press("Continue");
-    await screen.findByText("Draft saved");
+    await screen.findByText("Couldn’t save your talk");
     expect(sent).toBe(1);
   });
 
-  it("explains how it works", async () => {
-    await openStep("pitch");
-    const panel = screen.getByRole("region", { name: "How it works" });
-    expect(within(panel).getAllByRole("listitem")).toHaveLength(4);
+  const stepList = () => within(screen.getByRole("navigation", { name: "Steps" }));
+  const doneSteps = () =>
+    stepList()
+      .getAllByRole("listitem")
+      .filter((it) => it.textContent.includes(", done"))
+      .map((it) => it.querySelector("button")?.textContent);
+
+  it("lists the steps, with a tick only on finished ones", async () => {
+    await openStep("materials", { title: "Ktor", topicIds: ["Ktor"] });
+    expect(doneSteps()).toEqual(["The pitch", "Experience"]);
+  });
+
+  it("opens any step from the list, with what was typed", async () => {
+    let form: FormData | undefined;
+    const Stub = createRoutesStub([
+      {
+        path: "/speak/:step",
+        Component: TalkFormRoute as never,
+        loader: () => ({ talk: talk(), topics }),
+        action: async ({ request }) => {
+          form = await request.formData();
+          return redirect("/speak/materials?talk=t1");
+        },
+      },
+    ]);
+    render(<Stub initialEntries={["/speak/pitch?talk=t1"]} />);
+    await screen.findByRole("heading", { level: 1 });
+    fireEvent.change(field(/Talk title/), { target: { value: "Half" } });
+    press("Materials");
+    expect(await screen.findByRole("heading", { name: "Add your materials" })).toBeDefined();
+    expect([form?.get("intent"), form?.get("title")]).toEqual(["go:materials", "Half"]);
+  });
+
+  it.each([
+    ["content", {}, "continue"],
+    ["panel", { format: "PANEL" }, "search"],
+    ["materials", { status: sent }, "save"],
+  ] as const)("pressing Enter on %s does what the step is for", async (step, draft, intent) => {
+    await openStep(step, draft);
+    // Browsers use the first submit button that belongs to the form.
+    const { elements } = document.querySelector<HTMLFormElement>("main form, form")!;
+    const first = [...elements].find((it) => (it as HTMLButtonElement).type === "submit");
+    expect((first as HTMLButtonElement).value).toBe(intent);
+  });
+
+  it("edits a sent talk without turning it into a panel", async () => {
+    await openStep("pitch", { status: sent });
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Cancel editing" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Save draft" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: /^Panel/ })).toBeNull();
   });
 });
 
@@ -191,7 +232,7 @@ describe("My talks", () => {
     expect(links).toContainEqual(["Ktor in angerIn review · Full session", "/speak/talks?talk=s1"]);
     expect(links).toContainEqual(["Untitled talkDraft · Full session", "/speak/talks?talk=d2"]);
     expect(links).toContainEqual(["New talk", "/speak/pitch?talk=n1"]);
-    expect(links).toContainEqual(["Continue your draft", "/speak/pitch?talk=d1"]);
+    expect(links).toContainEqual(["Continue your draft", "/speak/content?talk=d1"]);
     const tags = within(screen.getByRole("list", { name: "Tracks and level" }));
     expect(tags.getAllByRole("listitem").map((it) => it.textContent)).toEqual(["Ktor", "Advanced"]);
   });
@@ -208,6 +249,25 @@ describe("My talks", () => {
     // Nairobi is three hours ahead, so it's already the next day there.
     expect(screen.getByText("12 Jan 2027")).toBeDefined();
     expect(screen.queryByRole("link", { name: "Continue your draft" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Edit" }).getAttribute("href")).toBe(
+      "/speak/pitch?talk=s1",
+    );
+  });
+
+  it("says when a sent talk was edited", () => {
+    show([talk({ status: { ...sent, editedAt: "2027-01-13T09:00:00Z" } })]);
+    expect(screen.getByText("12 Jan 2027, edited 13 Jan 2027")).toBeDefined();
+  });
+
+  it("asks before deleting, and never offers it for an accepted talk", () => {
+    show([submitted]);
+    const question = within(document.querySelector<HTMLElement>("[popover]")!);
+    expect(question.getByText("Delete this talk?")).toBeDefined();
+    expect(question.getByRole("button", { name: "Delete talk", hidden: true })).toBeDefined();
+    cleanup();
+    show([talk({ status: { type: "ACCEPTED", submittedAt: sent.at } })]);
+    expect(document.querySelector("[popover]")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Edit" })).toBeNull();
   });
 
   it.each<[string, Partial<Talk>, string, string]>([
