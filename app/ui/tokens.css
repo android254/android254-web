@@ -47,6 +47,11 @@
   --on-warning-container: light-dark(#2f1500, #ffdcc3);
   --surface-card: light-dark(#ffffff, #1a1b22);
 
+  /* Only on the website: the roles on the sign-in page's badge. */
+  --badge-speaker: light-dark(#b30fcb, #f2afff);
+  --badge-sponsor: light-dark(#b84a00, #ffb77d);
+  --badge-supporter: light-dark(#cf3548, #ffb3b5);
+
   --font-display: "Space Grotesk Variable", system-ui, sans-serif;
   --font-body: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;

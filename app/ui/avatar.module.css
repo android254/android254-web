@@ -1,4 +1,6 @@
 .avatar {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -9,4 +11,12 @@
   background: var(--primary-container);
   color: var(--on-primary-container);
   font: 600 0.75rem/1.3333 var(--font-body);
+}
+
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

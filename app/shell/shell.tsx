@@ -11,10 +11,26 @@ type ShellProps = {
   year: number;
   theme: ThemeChoice;
   onThemeChange: (theme: ThemeChoice) => void;
+  // A page about one task, such as signing in, shows without the top bar and footer.
+  standalone?: boolean;
   children: ReactNode;
 };
 
-export function Shell({ viewer, playStoreUrl, year, theme, onThemeChange, children }: ShellProps) {
+export function Shell({
+  viewer,
+  playStoreUrl,
+  year,
+  theme,
+  onThemeChange,
+  standalone = false,
+  children,
+}: ShellProps) {
+  const main = (
+    <main id="main" tabIndex={-1}>
+      {children}
+    </main>
+  );
+  if (standalone) return main;
   return (
     <>
       <a className={styles.skipLink} href="#main">
@@ -26,9 +42,7 @@ export function Shell({ viewer, playStoreUrl, year, theme, onThemeChange, childr
         theme={theme}
         onThemeChange={onThemeChange}
       />
-      <main id="main" tabIndex={-1}>
-        {children}
-      </main>
+      {main}
       <Footer playStoreUrl={playStoreUrl} year={year} />
     </>
   );

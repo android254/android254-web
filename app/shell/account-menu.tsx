@@ -11,7 +11,7 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
   return (
     <>
       <button type="button" className={styles.trigger} popoverTarget={MENU_ID}>
-        <Avatar initials={initialsOf(viewer.name)} />
+        <Avatar initials={initialsOf(viewer.name)} photoUrl={viewer.photoUrl} />
         <span className="visually-hidden">{`Signed in as ${firstName}`}</span>
         <span className={styles.name} aria-hidden="true">
           {firstName}
@@ -19,9 +19,16 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
       </button>
       <div id={MENU_ID} popover="auto" className={styles.menu}>
         <SignOutForm>
-          <button type="submit" className={styles.item}>
-            Sign out
-          </button>
+          {(sending) => (
+            <>
+              <button type="submit" className={styles.item} aria-disabled={sending || undefined}>
+                {sending ? "Signing out…" : "Sign out"}
+              </button>
+              <span className="visually-hidden" role="status">
+                {sending && "Please wait"}
+              </span>
+            </>
+          )}
         </SignOutForm>
       </div>
     </>

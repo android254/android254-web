@@ -2,7 +2,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { Link } from "react-router";
 import styles from "./button.module.css";
 
-type Emphasis = "filled" | "outlined";
+type Emphasis = "filled" | "outlined" | "text";
 
 type ButtonLinkProps = {
   to: string;
@@ -22,6 +22,8 @@ export function ButtonLink({ to, emphasis = "filled", onClick, children }: Butto
 type ButtonProps = {
   type?: "button" | "submit";
   emphasis?: Emphasis;
+  // For a page with one main action.
+  large?: boolean;
   disabled?: boolean;
   busy?: boolean;
   onClick?: () => void;
@@ -31,6 +33,7 @@ type ButtonProps = {
 export function Button({
   type = "button",
   emphasis = "filled",
+  large = false,
   disabled = false,
   busy = false,
   onClick,
@@ -46,7 +49,7 @@ export function Button({
     <>
       <button
         type={type}
-        className={`${styles.button} ${styles[emphasis]}`}
+        className={`${styles.button} ${styles[emphasis]} ${large ? styles.large : ""}`}
         disabled={disabled}
         aria-disabled={busy || undefined}
         onClick={press}

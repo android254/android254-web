@@ -2,6 +2,7 @@ import { isbot } from "isbot";
 import { renderToReadableStream } from "react-dom/server";
 import { ServerRouter, type EntryContext, type RouterContextProvider } from "react-router";
 import { configContext } from "./core/config.server";
+import { PHOTO_ORIGIN } from "~/core/viewer";
 
 const RENDER_TIMEOUT_MILLIS = 6_000;
 
@@ -15,7 +16,7 @@ function contentSecurityPolicy(nonce: string, supabaseUrl: string | undefined) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}'`,
     "style-src 'self'",
-    "img-src 'self' data:",
+    `img-src 'self' data: ${PHOTO_ORIGIN}`,
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",
