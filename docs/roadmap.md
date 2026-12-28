@@ -2,11 +2,11 @@
 
 What we're building, in what order, and what each task is waiting for. This file is the source of truth for the plan; GitHub issues track the work.
 
-The app comes first until its release, so only milestone 1 has a date.
+The app comes first until its release around 17 January 2027. The website's feature tracks start the day after.
 
 ## How to pick a task
 
-1. Choose a **Ready** task from the earliest open milestone. Its issue has the scope, design links and what counts as done.
+1. Choose a **Ready** task from your [track](#tracks). If you don't have a track, take one from the earliest open milestone. Its issue has the scope, design links and what counts as done.
 2. Assign yourself. One task is one pull request.
 3. Follow [CONTRIBUTING.md](../CONTRIBUTING.md).
 
@@ -22,16 +22,67 @@ Tasks marked **App repo** change `backend/` in [android254-app](https://github.c
 
 ## Milestones
 
-| Milestone                        | Done when                                                            | Due        |
-| -------------------------------- | -------------------------------------------------------------------- | ---------- |
-| 1. Store-ready                   | Every page the app and the store listings link to is final           | 8 Jan 2027 |
-| 2. Public pages                  | A visitor can learn who we are and how to sponsor, on our own domain | Not set    |
-| 3. Sign-in and Call for Speakers | A speaker can submit a talk without the app                          | Not set    |
-| 4. Sponsors and donations        | A company or donor can send a request                                | Not set    |
-| 5. Organiser dashboard           | Organisers review everything in one place                            | Not set    |
-| 6. Q&A room display              | A venue screen follows a live panel                                  | Not set    |
+| Milestone                        | Done when                                                            | Due         |
+| -------------------------------- | -------------------------------------------------------------------- | ----------- |
+| 1. Store-ready                   | Every page the app and the store listings link to is final           | 8 Jan 2027  |
+| 2. Public pages                  | A visitor can learn who we are and how to sponsor, on our own domain | 7 Feb 2027  |
+| 3. Sign-in and Call for Speakers | A speaker can submit a talk without the app                          | 7 Feb 2027  |
+| 4. Sponsors and donations        | A company or donor can send a request                                | 7 Feb 2027  |
+| 5. Organiser dashboard           | Organisers review everything in one place                            | 21 Feb 2027 |
+| 6. Q&A room display              | A venue screen follows a live panel                                  | 21 Feb 2027 |
 
-Milestones 2 and 3 don't depend on each other, so people can work on both at the same time. The first screens of 6 can start early too, using sample data.
+## Tracks
+
+Each developer owns one track, as in the [app's roadmap](https://github.com/android254/android254-app/blob/main/docs/roadmap.md). Each bar is an epic.
+
+```mermaid
+gantt
+    title Website features, Jan 18 – Feb 21
+    dateFormat YYYY-MM-DD
+    axisFormat %b %d
+    tickInterval 1week
+
+    section Track 1 · Member journey
+    Sign-in                 :t1a, 2027-01-18, 7d
+    Speaker CFP             :t1b, after t1a, 14d
+    Buffer                  :t1c, after t1b, 14d
+
+    section Track 2 · Public site
+    About us                :t2a, 2027-01-18, 7d
+    Sponsor pages           :t2b, after t2a, 7d
+    Home page and launch    :t2c, after t2b, 7d
+    Q&A room display        :t2d, after t2c, 14d
+
+    section Track 3 · Sponsors and organisers
+    Form components         :t3a, 2027-01-18, 7d
+    Sponsors and donations  :t3b, after t3a, 14d
+    Organiser dashboard     :t3c, after t3b, 14d
+
+    section Milestones
+    Talk form ready         :milestone, 2027-02-08, 0d
+    CFP closes              :milestone, 2027-02-10, 0d
+```
+
+| Week of | Track 1 · Member journey | Track 2 · Public site | Track 3 · Sponsors and organisers |
+| ------- | ------------------------ | --------------------- | --------------------------------- |
+| Jan 18  | Sign-in                  | About us              | Form components                   |
+| Jan 25  | Call for Speakers        | Sponsor pages         | Sponsors and donations            |
+| Feb 1   | Call for Speakers        | Home page and launch  | Sponsors and donations            |
+| Feb 8   | Buffer                   | Q&A room display      | Organiser dashboard               |
+| Feb 15  | Buffer                   | Q&A room display      | Organiser dashboard               |
+
+| Track                       | Owner                                            | Epics                                                                                                                                                                                                                                                                                                                   |
+| --------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 · Member journey          | [@Jeremy-Gitau](https://github.com/Jeremy-Gitau) | [#20](https://github.com/android254/android254-web/issues/20) Sign-in, [#21](https://github.com/android254/android254-web/issues/21) Call for Speakers                                                                                                                                                                  |
+| 2 · Public site             | Open                                             | [#16](https://github.com/android254/android254-web/issues/16) About us, [#17](https://github.com/android254/android254-web/issues/17) Sponsor pages, [#18](https://github.com/android254/android254-web/issues/18) Home page and launch, [#24](https://github.com/android254/android254-web/issues/24) Q&A room display |
+| 3 · Sponsors and organisers | Open                                             | [#19](https://github.com/android254/android254-web/issues/19) Form components, [#22](https://github.com/android254/android254-web/issues/22) Sponsors and donations, [#23](https://github.com/android254/android254-web/issues/23) Organiser dashboard                                                                  |
+
+**What the dates depend on:**
+
+- **Form components come first.** Tracks 1 and 3 both use them. The button ([#41](https://github.com/android254/android254-web/issues/41)) is needed for the sign-in page, so build it first.
+- **Designs:** the home page ([#6](https://github.com/android254/android254-web/issues/6)), Our sponsors ([#7](https://github.com/android254/android254-web/issues/7)) and the rest of the dashboard ([#9](https://github.com/android254/android254-web/issues/9)) are needed before their weeks start.
+- **Decisions:** the sponsor tiers ([#34](https://github.com/android254/android254-web/issues/34)) and where money is paid ([#57](https://github.com/android254/android254-web/issues/57)) are needed by January 25, and the domain ([#38](https://github.com/android254/android254-web/issues/38)) by February 1.
+- **The current call for speakers closes on February 10.** If the talk form is late, it opens with the next call.
 
 ## 1. Store-ready
 
@@ -189,4 +240,4 @@ A read-only page for the venue screen. Nobody operates it: it follows the modera
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | The domain changes after the stores have our links   | Settle [#38](https://github.com/android254/android254-web/issues/38) early. Until then, keep the `workers.dev` address working |
 | The privacy policy falls behind what the site stores | Tasks that store something new update the policy in the same pull request, or before it                                        |
-| The app release needs everyone's time                | Milestones 2 to 6 have no dates, and each task is small enough to pause between pull requests                                  |
+| The app release needs everyone's time                | The tracks start after the release, and each task is small enough to pause between pull requests                               |
