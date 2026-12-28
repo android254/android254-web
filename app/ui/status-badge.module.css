@@ -1,0 +1,7 @@
+.badge {
+  padding: 4px 12px 4px 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-highest);
+  color: var(--on-surface-variant);
+  font: 600 0.75rem/1.333 var(--font-body);
+}

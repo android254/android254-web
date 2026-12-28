@@ -27,6 +27,8 @@ export function meta() {
 
 export default function SignInRoute({ loaderData: { returnTo } }: Route.ComponentProps) {
   // A form that isn't built yet can't keep its promises, so it gets the general page.
-  const isPlanned = (returnTo.split(/[?#]/)[0] ?? "") in plannedPages;
-  return <SignIn content={signInContentFor(isPlanned ? "/" : returnTo)} returnTo={returnTo} />;
+  // The sponsor pitch is built, but it takes emails until its form exists.
+  const page = returnTo.split(/[?#]/)[0] ?? "";
+  const hasNoForm = page === "/sponsor" || page in plannedPages;
+  return <SignIn content={signInContentFor(hasNoForm ? "/" : returnTo)} returnTo={returnTo} />;
 }

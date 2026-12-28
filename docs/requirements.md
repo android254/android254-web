@@ -32,10 +32,17 @@ What the website does today. Update this file in the same pull request as any ch
 - It links to the Android app once `PLAY_STORE_URL` is set. Until then both apps say "Coming soon".
 - "Join the next meetup" from the design is left out until it has somewhere to go ([#87](https://github.com/android254/android254-web/issues/87)).
 
+## Sponsor a meetup
+
+- `/sponsor` says what sponsors pay for, four ways they benefit and what we never share about members.
+- "Become a sponsor" opens an email to our contact address until the sponsor form is built.
+- Benefits we can't offer yet say "Coming later": sponsored challenges, booth check-ins and the impact report.
+- The design's link to the tiers waits for that page ([#34](https://github.com/android254/android254-web/issues/34)). Its list of current sponsors is left out until there are real ones who agreed to be listed.
+
 ## Sign-in
 
 - Members sign in with GitHub, on the same account as in the app. `/sign-in` welcomes people and has one button, "Continue with GitHub". Someone already signed in skips it.
-- "Sign in" in the top bar and menu remembers the page it was clicked on. The sign-in page has no top bar or footer, only the logo, which goes home. When that page is the talk, sponsor or donation form, `/sign-in` says so in its title and text. Until a form is built, its page gets the general welcome.
+- "Sign in" in the top bar and menu remembers the page it was clicked on. The sign-in page has no top bar or footer, only the logo, which goes home. When that page is the talk, sponsor or donation form, `/sign-in` says so in its title and text. Until a form is built, its page gets the general welcome, and so does the sponsor pitch.
 - A meetup badge hangs beside the text, above it on small screens. It turns once through Member, Speaker, Sponsor and Supporter, starting with the role that matches the form, and turns again when clicked. The general welcome keeps swapping between "Karibu Android254" and "Karibu KotlinKenya". With animations turned off, both stay still.
 - While GitHub opens, the button says "Opening GitHub…" and can't be pressed again.
 - A form sent to `/auth/github` starts sign-in, and one sent to `/auth/sign-out` signs out. Both take the page to return to as `returnTo`, and refuse forms sent from another site.
