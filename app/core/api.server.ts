@@ -1,4 +1,7 @@
 import { FunctionsHttpError, type SupabaseClient } from "@supabase/supabase-js";
+import type { SiteConfig } from "./config.server";
+import { createSupabase } from "./supabase.server";
+import { hasSession } from "./viewer.server";
 
 const TIMEOUT_MILLIS = 10_000;
 
@@ -16,6 +19,21 @@ const failures: Record<number, Failure> = {
 };
 
 type ApiRequest = { method?: "GET" | "PUT" | "POST" | "DELETE"; body?: Record<string, unknown> };
+
+const SIGNED_OUT: ApiFailure = { ok: false, reason: "signedOut", field: null };
+
+// The API as the signed-in member. Return `headers` with the response, or refreshed sessions are
+// lost.
+export function openApi(request: Request, config: SiteConfig) {
+  const supabase = config.supabase && hasSession(request) ? createSupabase(request, config) : null;
+  return {
+    headers: supabase?.headers ?? new Headers(),
+    call: <T>(path: string, options?: ApiRequest) =>
+      supabase
+        ? callApi<T>(supabase.client, path, options)
+        : Promise.resolve<ApiResult<T>>(SIGNED_OUT),
+  };
+}
 
 // The same API as the app: docs/api/contract.md in the android254-app repo.
 export async function callApi<T>(

@@ -85,10 +85,19 @@ What the website does today. Update this file in the same pull request as any ch
 - The session is kept in cookies that scripts can't read, and are only sent over HTTPS on the live site. Signing out ends it on this browser only, so the app stays signed in.
 - The live address and `http://localhost:5173` are the only ones staging returns to. Another port won't work.
 
-- Signed in, the top bar shows the member's GitHub photo, and their first name on wide screens, from their profile in the app. Without a photo it shows their initials. "Sign in" and "Get the Android app" leave the bar. The app button stays in the mobile menu.
+- Signed in, the top bar shows the member's GitHub photo, and their first name on wide screens, from their profile in the app. It opens a menu with Your profile, My talks and Sign out. Without a photo it shows their initials. "Sign in" and "Get the Android app" leave the bar. The app button stays in the mobile menu.
 - The theme button is only in the wide bar. On small screens the menu has the theme setting.
 - Clicking the name or photo opens a small menu with "Sign out", which works without JavaScript. The mobile menu has "Sign out" too.
 - If Supabase can't be reached, pages still load, and show the signed-out bar.
+
+## Your profile
+
+- `/profile` shows the member their photo, name, role, location, badges, links, topics, latest three talks and how others see them. It's the same profile as in the app, so a change on either side shows on the other. A signed-out visitor signs in first.
+- "Edit profile" has the app's fields, limits and messages, and a website link and "Open to work", which the app has no field for. Saving loads the latest profile first and sends back whatever the form doesn't ask for, such as the bio, because the API replaces the whole profile.
+- "Edit topics" follows up to 50 topics. Up to 10 can be the member's own, and one they untick is deleted when they save. A name that's already listed picks that topic.
+- Leaving either form with changes asks first.
+- The photo comes from GitHub. Deleting the account is explained on its own page.
+- Connections, the QR code, saved jobs, notifications, RSVPs and other members' profiles are only in the app.
 
 ## Legal pages
 

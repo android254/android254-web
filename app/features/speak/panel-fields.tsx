@@ -146,7 +146,7 @@ function Person({ member, details, children }: PersonProps) {
       <Avatar
         initials={initialsOf(member.displayName)}
         photoUrl={photoUrlOf(member.avatarUrl)}
-        large
+        size="large"
       />
       <div className={styles.about}>
         <p className={styles.name}>{member.displayName}</p>

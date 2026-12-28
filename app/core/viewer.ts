@@ -2,14 +2,14 @@ export type Viewer = { name: string; photoUrl: string | null };
 
 // The only other site that pages may load pictures from.
 export const PHOTO_ORIGIN = "https://avatars.githubusercontent.com";
-const PHOTO_PIXELS = "96";
+const PHOTO_PIXELS = 96;
 
 // GitHub's photo of the member, in a small size. Anything from another site is ignored.
-export function photoUrlOf(address: string | null): string | null {
+export function photoUrlOf(address: string | null, pixels = PHOTO_PIXELS): string | null {
   if (!address || !URL.canParse(address)) return null;
   const url = new URL(address);
   if (url.origin !== PHOTO_ORIGIN) return null;
-  url.searchParams.set("s", PHOTO_PIXELS);
+  url.searchParams.set("s", String(pixels));
   return url.href;
 }
 

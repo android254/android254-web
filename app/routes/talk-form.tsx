@@ -2,15 +2,13 @@ import { data, redirect } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { SpeakPage } from "~/features/speak/speak-page";
-import { isPanelComplete, isSent, newTalk, type Topic } from "~/features/speak/talk";
+import { isPanelComplete, isSent, newTalk } from "~/features/speak/talk";
 import {
   findErrors,
   findMonthError,
   firstUnfinishedStep,
-  OWN_TOPICS_MAX,
   readAnswers,
   stepOf,
-  topicNamed,
   TRACKS_MAX,
   type TalkAnswers,
 } from "~/features/speak/talk-answers";
@@ -25,7 +23,6 @@ import {
   type StepName,
   type TalkStep,
 } from "~/features/speak/talk-steps";
-import { TalkUnavailable } from "~/features/speak/talk-unavailable";
 import {
   changeDraft,
   draftOf,
@@ -38,7 +35,9 @@ import {
   type Draft,
 } from "~/features/speak/talk-draft";
 import { openTalks, talkIdIn, type Talks } from "~/features/speak/talks.server";
+import { OWN_TOPICS_MAX, topicNamed, type Topic } from "~/features/topics/topics";
 import type { PageHandle } from "~/shell/page-handle";
+import { Unavailable } from "~/ui/unavailable";
 import type { Route } from "./+types/talk-form";
 
 export const handle: PageHandle = { hideFooter: true };
@@ -406,7 +405,7 @@ export default function TalkFormRoute({ params, loaderData, actionData }: Route.
   const step = stepAt(params.step);
   if (!step) return null;
   if (!loaderData.talk) {
-    return <TalkUnavailable title="Couldn’t open your talk" retry={loaderData.retry} />;
+    return <Unavailable title="Couldn’t open your talk" retry={loaderData.retry} />;
   }
   const { talk, topics, months, errors, problem } = loaderData;
   return (

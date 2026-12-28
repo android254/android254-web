@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
+import type { Topic } from "~/features/topics/topics";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
 import { StatusBadge } from "~/ui/status-badge";
 import { DeleteTalk, type DeleteProblem } from "./delete-talk";
-import { formats, levels, type Talk, type Topic } from "./talk";
+import { formats, levels, type Talk } from "./talk";
 import { firstUnfinishedStep } from "./talk-answers";
 import styles from "./talk-details.module.css";
 import { monthLabel } from "./talk-months";

@@ -9,6 +9,12 @@ export const primaryLinks: NavItem[] = [
   { label: "Donate", to: "/donate", icon: "star" },
 ];
 
+// In the menu under the member's name.
+export const memberLinks: { label: string; to: string }[] = [
+  { label: "Your profile", to: "/profile" },
+  { label: "My talks", to: "/speak/talks" },
+];
+
 export const legalLinks: NavItem[] = [
   { label: "Privacy policy", to: "/privacy", icon: "visibility" },
   { label: "Terms of service", to: "/terms", icon: "article" },

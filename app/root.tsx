@@ -15,6 +15,7 @@ import {
   ScrollRestoration,
   useMatches,
   useRouteLoaderData,
+  type ShouldRevalidateFunctionArgs,
 } from "react-router";
 import type { Route } from "./+types/root";
 import { configContext } from "./core/config.server";
@@ -90,9 +91,9 @@ function SiteShell({ page, children }: { page?: PageHandle; children: ReactNode 
 }
 
 // The theme is set on <html> directly, and signing in or out loads a new page, so the root loader
-// has nothing new to say after a navigation.
-export function shouldRevalidate() {
-  return false;
+// only has something new to say after a member saves their profile.
+export function shouldRevalidate({ formAction }: ShouldRevalidateFunctionArgs) {
+  return formAction?.startsWith("/profile") ?? false;
 }
 
 export default function App() {

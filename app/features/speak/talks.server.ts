@@ -1,12 +1,11 @@
-import { callApi, type ApiFailure, type ApiResult } from "~/core/api.server";
+import { openApi, type ApiResult } from "~/core/api.server";
 import type { SiteConfig } from "~/core/config.server";
-import { createSupabase } from "~/core/supabase.server";
-import { hasSession } from "~/core/viewer.server";
-import type { PanelInvite, PanelMember, PanelRole, Talk, Topic } from "./talk";
+import type { Topic } from "~/features/topics/topics";
+import { sharedTopics } from "~/features/topics/topics.server";
+import type { PanelInvite, PanelMember, PanelRole, Talk } from "./talk";
 import type { TalkAnswers } from "./talk-answers";
 
 const TALK_ID = /^[\w-]{1,64}$/;
-const SIGNED_OUT: ApiFailure = { ok: false, reason: "signedOut", field: null };
 
 export function talkIdIn(request: Request): string | null {
   const id = new URL(request.url).searchParams.get("talk");
@@ -15,12 +14,10 @@ export function talkIdIn(request: Request): string | null {
 
 // Return `headers` with the response, or refreshed sessions are lost.
 export function openTalks(request: Request, config: SiteConfig) {
-  const supabase = config.supabase && hasSession(request) ? createSupabase(request, config) : null;
-  const call = <T>(...args: [path: string, options?: Parameters<typeof callApi>[2]]) =>
-    supabase ? callApi<T>(supabase.client, ...args) : Promise.resolve<ApiResult<T>>(SIGNED_OUT);
+  const { headers, call } = openApi(request, config);
 
   return {
-    headers: supabase?.headers ?? new Headers(),
+    headers,
     list: () => call<{ items: Talk[] }>("me/talk-submissions?limit=50"),
     load: (id: string) => call<Talk>(`me/talk-submissions/${id}`),
     // Answers that are left out keep their saved value.
@@ -84,17 +81,3 @@ export function openTalks(request: Request, config: SiteConfig) {
 export type Talks = ReturnType<typeof openTalks>;
 
 const isCustom = (topic: Topic) => topic.isCustom === true;
-
-const TEN_MINUTES_MILLIS = 600_000;
-let topicsCache: { topics: Topic[]; until: number } | null = null;
-
-// The same for everyone and rarely changed, so the form doesn't wait for them each time.
-async function sharedTopics(
-  load: () => Promise<ApiResult<{ items: Topic[] }>>,
-): Promise<ApiResult<Topic[]>> {
-  if (topicsCache && topicsCache.until > Date.now()) return { ok: true, value: topicsCache.topics };
-  const loaded = await load();
-  if (!loaded.ok) return loaded;
-  topicsCache = { topics: loaded.value.items, until: Date.now() + TEN_MINUTES_MILLIS };
-  return { ok: true, value: topicsCache.topics };
-}

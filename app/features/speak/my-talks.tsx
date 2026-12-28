@@ -1,10 +1,11 @@
 import { Link } from "react-router";
+import type { Topic } from "~/features/topics/topics";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import type { DeleteProblem } from "./delete-talk";
 import styles from "./my-talks.module.css";
-import { formats, type Talk, type Topic } from "./talk";
+import { formats, type Talk } from "./talk";
 import { TalkDetails } from "./talk-details";
 import { progressOf } from "./talk-progress";
 import { stepPath, talkPath, talksPath } from "./talk-steps";

@@ -1,0 +1,24 @@
+import { redirect } from "react-router";
+import { openApi, type ApiResult } from "~/core/api.server";
+import type { SiteConfig } from "~/core/config.server";
+import type { Talk } from "~/features/speak/talk";
+import type { Topic } from "~/features/topics/topics";
+import { sharedTopics } from "~/features/topics/topics.server";
+import type { Profile, ProfileUpdate } from "./profile";
+
+// Return `headers` with the response, or refreshed sessions are lost.
+export function openProfile(request: Request, config: SiteConfig) {
+  const { headers, call } = openApi(request, config);
+  return {
+    headers,
+    load: () => call<Profile>("me"),
+    save: (update: ProfileUpdate) => call<Profile>("me", { method: "PUT", body: update }),
+    saveTopics: (body: { topicIds: string[]; newTopics: string[] }) =>
+      call<Profile>("me/topics", { method: "PUT", body }),
+    topics: (): Promise<ApiResult<Topic[]>> =>
+      sharedTopics(() => call<{ items: Topic[] }>("topics")),
+    talks: () => call<{ items: Talk[] }>("me/talk-submissions?limit=50"),
+    signIn: (returnTo: string) =>
+      redirect(`/sign-in?${new URLSearchParams({ returnTo })}`, { headers }),
+  };
+}

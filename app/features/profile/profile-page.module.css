@@ -1,0 +1,154 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  padding: 24px var(--page-margin) 48px;
+  overflow-wrap: anywhere;
+}
+
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: start;
+  gap: 20px;
+}
+
+.title {
+  font: 700 2.25rem/1.1 var(--font-display);
+  letter-spacing: -1px;
+}
+
+.title + p {
+  margin-top: 8px;
+}
+
+/* Above both columns, so it is the first thing people see on a phone too. */
+.updated {
+  grid-column: 1 / -1;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+
+.links svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--on-surface-variant);
+}
+
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 40px;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 48px;
+}
+
+.heading h2 {
+  font: 700 1.25rem/1.4 var(--font-display);
+}
+
+/* The text of the button ends where the rows below it do. */
+.action {
+  margin-inline-end: -9px;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding-block: 12px;
+}
+
+.rows li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.rows a {
+  font-weight: 600;
+}
+
+.state {
+  flex: none;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.on {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.account {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.account a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+@media (min-width: 900px) {
+  .columns {
+    grid-template-columns: min(20rem, 36%) minmax(0, 1fr);
+    gap: 40px 72px;
+    width: 100%;
+    max-width: calc(var(--page-max) + 2 * var(--page-margin));
+    min-height: calc(100dvh - var(--top-bar-height));
+    margin-inline: auto;
+    padding-block: 48px 64px;
+  }
+
+  .side {
+    position: sticky;
+    top: calc(var(--top-bar-height) + 48px);
+    align-self: start;
+  }
+}

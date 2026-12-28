@@ -1,7 +1,7 @@
-import { ButtonLink } from "~/ui/button";
-import styles from "./talk-unavailable.module.css";
+import { ButtonLink } from "./button";
+import styles from "./unavailable.module.css";
 
-export function TalkUnavailable({ title, retry }: { title: string; retry: string }) {
+export function Unavailable({ title, retry }: { title: string; retry: string }) {
   return (
     <section className={`page ${styles.message}`}>
       <h1 className={styles.title}>{title}</h1>
