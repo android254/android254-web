@@ -8,9 +8,8 @@ import type { TalkFormResult } from "./talk-form";
 // scripts, the form's action saves each step instead. Never call this on the server, where the
 // draft would be shared between visitors.
 
-export type SentTalk = { firstName: string; playStoreUrl: string | null };
 export type SaveRequest = { answers: TalkAnswers; submit: boolean };
-export type SaveResult = { ok: true; sent?: SentTalk } | ApiFailure;
+export type SaveResult = { ok: true } | ApiFailure;
 export type SaveStatus = "idle" | "saving" | "saved" | "failed" | "signedOut";
 
 export type Draft = {
@@ -29,7 +28,7 @@ const SAVED: SaveResult = { ok: true };
 let draft: Draft | null = null;
 let queue: Promise<SaveResult> = Promise.resolve(SAVED);
 let status: SaveStatus = "idle";
-let sentTalk: ({ id: string } & SentTalk) | null = null;
+let sentTalk: Talk | null = null;
 const listeners = new Set<() => void>();
 
 function show(next: SaveStatus) {
@@ -102,8 +101,8 @@ export function saveDraft(open: Draft, { submit = false } = {}): Promise<SaveRes
         ),
       );
     }
-    if (result.ok && result.sent) {
-      sentTalk = { id: open.talk.id, ...result.sent };
+    if (result.ok && submit) {
+      sentTalk = { ...open.talk, status: { type: "SUBMITTED", at: new Date().toISOString() } };
       draft = null;
     }
     const failed = !result.ok && Object.keys(open.unsaved).length > 0;
@@ -118,7 +117,7 @@ export async function finishSaving(): Promise<void> {
   await queue;
 }
 
-export function sentTalkOf(id: string | null): SentTalk | null {
+export function sentTalkOf(id: string | null): Talk | null {
   return sentTalk?.id === id ? sentTalk : null;
 }
 

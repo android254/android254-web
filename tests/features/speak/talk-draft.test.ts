@@ -89,7 +89,6 @@ describe("the draft in the browser", () => {
 
   it("submits in one request", async () => {
     const { send } = await openForm(talk(), "materials");
-    answer = () => ({ ok: true, sent: { firstName: "Zawadi", playStoreUrl: null } });
     expect((await send("materials", { intent: "continue" })).to).toBe("/speak/submitted?talk=t1");
     expect(saves).toEqual([{ answers: {}, submit: true }]);
   });

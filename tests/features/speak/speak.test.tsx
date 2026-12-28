@@ -12,6 +12,8 @@ import { panelist, talk } from "./talk-api";
 Element.prototype.scrollIntoView = () => {};
 afterEach(cleanup);
 
+const viewer = { name: "Zawadi Ochieng", photoUrl: null };
+const sent = { type: "SUBMITTED", at: "2027-01-11T21:30:00Z" } as const;
 const topics = ["Compose", "Kotlin", "Ktor", "Testing"].map((name) => ({ id: name, name }));
 
 async function openStep(step: string, draft: Partial<Talk> = {}, action?: () => unknown) {
@@ -137,7 +139,7 @@ describe("talk form", () => {
     press("Add track");
     const chip = await screen.findByRole<HTMLInputElement>("checkbox", { name: "Ktor plugins" });
     expect(chip.checked).toBe(true);
-    expect(document.activeElement).toBe(chip);
+    await waitFor(() => expect(document.activeElement).toBe(chip));
   });
 
   it("sends once however often a button is pressed", async () => {
@@ -180,7 +182,7 @@ describe("My talks", () => {
         status: { type: "ACCEPTED", submittedAt: "2027-01-05T09:00:00Z" },
       }),
     ];
-    open(<MyTalks talks={talks} newTalkId="n1" />);
+    open(<MyTalks viewer={viewer} talks={talks} newTalkId="n1" />);
     const link = (name: RegExp) => screen.getByRole("link", { name }).getAttribute("href");
     expect(link(/^Continue\s*Draft one$/)).toBe("/speak/pitch?talk=d1");
     expect(link(/^Continue\s*Untitled talk$/)).toBe("/speak/pitch?talk=d2");
@@ -195,21 +197,42 @@ describe("My talks", () => {
   });
 
   it("offers another try when the talks can't be loaded", () => {
-    open(<MyTalks talks={null} newTalkId="" />);
+    open(<MyTalks viewer={viewer} talks={null} newTalkId="" />);
     expect(screen.getByRole("heading", { name: "Couldn’t load your talks" })).toBeDefined();
     expect(screen.getByRole("link", { name: "Try again" })).toBeDefined();
     expect(screen.queryByRole("link", { name: "Start a new talk" })).toBeNull();
   });
 
+  it.each<[string, Partial<Talk>, string, string | RegExp]>([
+    ["a sent talk", { status: sent }, "Blind review", /without seeing your name/],
+    [
+      "a panel that waits for its speakers",
+      { status: sent, format: "PANEL", panelists: [panelist(), panelist({ status: "ACCEPTED" })] },
+      "Speakers accept",
+      "It goes to review once 1 invited speaker has accepted.",
+    ],
+    [
+      "an accepted talk",
+      { status: { type: "ACCEPTED", submittedAt: sent.at } },
+      "On stage",
+      /^You’re in/,
+    ],
+  ])("shows where %s is and what's next", (_, changes, stage, note) => {
+    open(<MyTalks viewer={viewer} talks={[talk(changes)]} newTalkId="n1" />);
+    expect(document.querySelector("[aria-current=step]")?.textContent).toBe(stage);
+    expect(screen.getByText(note)).toBeDefined();
+  });
+
   it("invites people without talks to start one", () => {
-    open(<MyTalks talks={[]} newTalkId="n1" />);
+    open(<MyTalks viewer={viewer} talks={[]} newTalkId="n1" />);
     expect(screen.getByRole("heading", { name: "No talks yet" })).toBeDefined();
   });
 });
 
 it("thanks the speaker and leads to their talks", () => {
-  open(<TalkSubmitted firstName="Zawadi" />);
+  open(<TalkSubmitted viewer={viewer} talk={talk({ title: "Ktor in anger", status: sent })} />);
   expect(screen.getByText(/^Thanks, Zawadi\./)).toBeDefined();
+  expect(screen.getByRole("heading", { name: "Ktor in anger" })).toBeDefined();
   expect(screen.getByRole("link", { name: "View my talks" }).getAttribute("href")).toBe(
     "/speak/talks",
   );

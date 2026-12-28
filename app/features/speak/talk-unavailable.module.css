@@ -1,0 +1,16 @@
+.message {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-top: 48px;
+  text-align: center;
+}
+
+.title {
+  font: 700 1.25rem/1.4 var(--font-display);
+}
+
+.text {
+  max-width: 28rem;
+  color: var(--on-surface-variant);
+}

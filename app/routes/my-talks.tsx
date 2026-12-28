@@ -1,10 +1,11 @@
-import { data, redirect } from "react-router";
+import { data, redirect, useRouteLoaderData } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { MyTalks } from "~/features/speak/my-talks";
 import { talksPath } from "~/features/speak/talk-steps";
 import { openTalks } from "~/features/speak/talks.server";
 import { finishSaving } from "~/features/speak/talk-draft";
+import type { loader as rootLoader } from "~/root";
 import type { PageHandle } from "~/shell/page-handle";
 import type { Route } from "./+types/my-talks";
 
@@ -36,5 +37,6 @@ export function meta() {
 }
 
 export default function MyTalksRoute({ loaderData: { talks, newTalkId } }: Route.ComponentProps) {
-  return <MyTalks talks={talks} newTalkId={newTalkId} />;
+  const viewer = useRouteLoaderData<typeof rootLoader>("root")?.viewer ?? null;
+  return <MyTalks viewer={viewer} talks={talks} newTalkId={newTalkId} />;
 }

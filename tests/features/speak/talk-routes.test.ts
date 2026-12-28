@@ -370,7 +370,7 @@ describe("saving from the browser", () => {
 
   it("submits a talk that's already saved without saving it again", async () => {
     const requests = fakeApi({ [`POST ${TALK}/submit`]: { status: 200, body: talk() } });
-    expect(await save({ answers: {}, submit: true })).toMatchObject({ ok: true, sent: {} });
+    expect(await save({ answers: {}, submit: true })).toEqual({ ok: true });
     expect(requests.map(({ name }) => name)).not.toContain(`PUT ${TALK}`);
   });
 });

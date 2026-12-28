@@ -1,34 +1,30 @@
-import { data, redirect } from "react-router";
+import { data, redirect, useRouteLoaderData } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
-import { firstNameOf } from "~/core/viewer";
-import { loadViewer } from "~/core/viewer.server";
-import { SpeakPage } from "~/features/speak/speak-page";
-import { talksPath } from "~/features/speak/talk-steps";
 import { sentTalkOf } from "~/features/speak/talk-draft";
+import { talksPath } from "~/features/speak/talk-steps";
 import { TalkSubmitted } from "~/features/speak/talk-submitted";
 import { openTalks, talkIdIn } from "~/features/speak/talks.server";
-import { BothApps } from "~/shell/get-app";
+import type { loader as rootLoader } from "~/root";
+import type { PageHandle } from "~/shell/page-handle";
 import type { Route } from "./+types/talk-submitted";
 
+export const handle: PageHandle = { standalone: true };
+
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const config = context.get(configContext);
-  const talks = openTalks(request, config);
+  const talks = openTalks(request, context.get(configContext));
+  const { headers } = talks;
   const id = talkIdIn(request);
   const found = id ? await talks.load(id) : null;
-  if (!found?.ok || found.value.status.type !== "SUBMITTED") {
-    return redirect(talksPath, { headers: talks.headers });
-  }
-  const { viewer } = await loadViewer(request, config);
-  return data(
-    { firstName: firstNameOf(viewer?.name ?? ""), playStoreUrl: config.playStoreUrl },
-    { headers: talks.headers },
-  );
+  if (!found?.ok || found.value.status.type !== "SUBMITTED")
+    return redirect(talksPath, { headers });
+  return data({ talk: found.value }, { headers });
 }
 
-// Submitting already answered with everything this page shows.
+// The browser still has the talk it just sent.
 export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
-  return sentTalkOf(new URL(request.url).searchParams.get("talk")) ?? serverLoader();
+  const talk = sentTalkOf(new URL(request.url).searchParams.get("talk"));
+  return talk ? { talk } : serverLoader();
 }
 
 export function meta() {
@@ -38,10 +34,7 @@ export function meta() {
   ];
 }
 
-export default function TalkSubmittedRoute({ loaderData }: Route.ComponentProps) {
-  return (
-    <SpeakPage stage={1} apps={<BothApps playStoreUrl={loaderData.playStoreUrl} />}>
-      <TalkSubmitted firstName={loaderData.firstName} />
-    </SpeakPage>
-  );
+export default function TalkSubmittedRoute({ loaderData: { talk } }: Route.ComponentProps) {
+  const viewer = useRouteLoaderData<typeof rootLoader>("root")?.viewer ?? null;
+  return <TalkSubmitted viewer={viewer} talk={talk} />;
 }
