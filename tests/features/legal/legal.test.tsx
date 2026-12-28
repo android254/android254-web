@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { createRoutesStub } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
+import { CodeOfConduct } from "~/features/legal/code-of-conduct";
 import { ContactEmail } from "~/features/legal/contact-email";
 import { DeleteAccount } from "~/features/legal/delete-account";
 import { effectiveNote, isDraft } from "~/features/legal/details";
@@ -27,6 +28,7 @@ describe("legal pages", () => {
     ["Privacy policy", PrivacyPolicy],
     ["Terms of service", TermsOfService],
     ["Delete your Android254 account", DeleteAccount],
+    ["Code of conduct", CodeOfConduct],
   ])("%s has a title and working contents links", (title, Page) => {
     renderPage(Page);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(title);
@@ -36,6 +38,15 @@ describe("legal pages", () => {
     expect(targets.length).toBeGreaterThan(0);
     expect(targets.filter((id) => !document.getElementById(id))).toEqual([]);
     expect(new Set(targets).size).toBe(targets.length);
+  });
+
+  it("says how to report a problem by email", () => {
+    renderPage(CodeOfConduct);
+    expect(screen.getByRole("heading", { name: "Report a problem" })).toBeTruthy();
+    const report = document.getElementById("report-a-problem");
+    expect(report?.parentElement?.querySelector('a[href^="mailto:"]')?.textContent).toBe(
+      "droiddevelopers254@gmail.com",
+    );
   });
 
   it("links the delete page to a section that exists in the privacy policy", () => {
