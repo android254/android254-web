@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { AppLogo } from "~/ui/brand";
 import styles from "./meetup-badge.module.css";
 
-const ROLES = ["Member", "Speaker", "Sponsor", "Supporter"] as const;
-export type BadgeRole = (typeof ROLES)[number];
+export type BadgeRole = "Member" | "Speaker" | "Sponsor" | "Supporter";
 
 const INVITES: Record<BadgeRole, string> = {
   Member: "Meet · Learn · Connect",
@@ -30,23 +29,23 @@ function Face({ role, back = false }: FaceProps) {
   );
 }
 
-// Decoration only, so it's hidden from screen readers and keyboards. It turns through every role
+// Decoration only, so it's hidden from screen readers and keyboards. It turns through its roles
 // once, back to the first, and then only when clicked, so it never keeps moving beside the button.
-export function MeetupBadge({ firstRole }: { firstRole: BadgeRole }) {
+// With one role it only turns when clicked.
+export function MeetupBadge({ roles }: { roles: readonly [BadgeRole, ...BadgeRole[]] }) {
   const [turns, setTurns] = useState(0);
   const [held, setHeld] = useState(false);
 
   useEffect(() => {
-    if (held || turns >= ROLES.length) return;
+    if (held || roles.length === 1 || turns >= roles.length) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const wait = turns === 0 ? FIRST_TURN_MILLIS : NEXT_TURN_MILLIS;
     const timer = setTimeout(() => setTurns(turns + 1), wait);
     return () => clearTimeout(timer);
-  }, [held, turns]);
+  }, [held, roles, turns]);
 
   // The side facing away gets its next role just before it turns into view.
-  const roleAt = (turn: number) =>
-    ROLES[(ROLES.indexOf(firstRole) + turn) % ROLES.length] ?? firstRole;
+  const roleAt = (turn: number) => roles[turn % roles.length] ?? roles[0];
   const isBackShowing = turns % 2 === 1;
   const front = isBackShowing ? turns - 1 : turns;
   const back = isBackShowing ? turns : Math.max(turns - 1, 1);

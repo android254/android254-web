@@ -5,7 +5,7 @@ What the website does today. Update this file in the same pull request as any ch
 ## Every page
 
 - The server sends the finished page, so its content shows with JavaScript turned off.
-- Works from 320px wide without sideways scrolling, also with text alone at 200%. The top bar then shows the menu button instead of its links, and takes a second row when it has to.
+- Works from 320px wide without sideways scrolling, also with text alone at 200%. The top bar then shows the menu button instead of its links, and takes a second row when it has to. The footer stays stacked until its columns fit.
 - Has one `h1`, a page title, a description and a link preview.
 - The first stop for the keyboard is "Skip to content".
 - Unknown addresses return a 404 page in the site's layout.
@@ -41,11 +41,21 @@ What the website does today. Update this file in the same pull request as any ch
 - Benefits we can't offer yet say "Coming later": sponsored challenges, booth check-ins and the impact report.
 - The design's link to the tiers waits for that page ([#34](https://github.com/android254/android254-web/issues/34)). Its list of current sponsors is left out until there are real ones who agreed to be listed.
 
+## Call for Speakers
+
+- `/speak` is open to everyone. It invites people to speak, and shows the formats, how it works and what speakers get. It isn't in Figma yet ([#109](https://github.com/android254/android254-web/issues/109)).
+- "Submit a talk" opens the form. Until talks can be sent ([#56](https://github.com/android254/android254-web/issues/56)), the live site says "Submissions open soon" instead, and the button only shows in development.
+- The form has four steps, each with its own address: `/speak/pitch`, `/speak/content`, `/speak/experience` and `/speak/materials`. They show the progress, "Continue" and "Back", and have no fields yet. Search engines are asked not to list them.
+- Signed-out visitors who open a step go to `/sign-in`, then come back to the same step.
+- On wide screens, a panel beside the form explains how it works and links to the apps. On small screens it's left out, as in the design, and the buttons stay at the bottom of the screen.
+- Moving to another step puts the keyboard at its title.
+- The call is open all year, so the design's closing and reply dates are left out.
+
 ## Sign-in
 
 - Members sign in with GitHub, on the same account as in the app. `/sign-in` welcomes people and has one button, "Continue with GitHub". Someone already signed in skips it.
 - "Sign in" in the top bar and menu remembers the page it was clicked on. The sign-in page has no top bar or footer, only the logo, which goes home. When that page is the talk, sponsor or donation form, `/sign-in` says so in its title and text. Until a form is built, its page gets the general welcome, and so does the sponsor pitch.
-- A meetup badge hangs beside the text, above it on small screens. It turns once through Member, Speaker, Sponsor and Supporter, starting with the role that matches the form, and turns again when clicked. The general welcome keeps swapping between "Karibu Android254" and "Karibu KotlinKenya". With animations turned off, both stay still.
+- A meetup badge hangs beside the text, above it on small screens. On the general welcome it turns once through Member, Speaker, Sponsor and Supporter. For a form it only shows the role that matches, such as Speaker for a talk. It turns when clicked. The general welcome keeps swapping between "Karibu Android254" and "Karibu KotlinKenya". With animations turned off, both stay still.
 - While GitHub opens, the button says "Opening GitHub…" and can't be pressed again.
 - A form sent to `/auth/github` starts sign-in, and one sent to `/auth/sign-out` signs out. Both take the page to return to as `returnTo`, and refuse forms sent from another site.
 - GitHub returns people to `/auth/callback`, then they go back to the page they came from. An address on another site is ignored, and they go to the home page.
