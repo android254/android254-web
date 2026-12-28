@@ -6,7 +6,7 @@ const ROLES = ["Member", "Speaker", "Sponsor", "Supporter"] as const;
 export type BadgeRole = (typeof ROLES)[number];
 
 const INVITES: Record<BadgeRole, string> = {
-  Member: "Meet and learn",
+  Member: "Meet.Learn.Connect",
   Speaker: "Share the stage",
   Sponsor: "Back a meetup",
   Supporter: "Keep it going",
