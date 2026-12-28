@@ -1,4 +1,8 @@
 .header {
   display: grid;
-  gap: 8px;
+  gap: 6px;
+}
+
+.text {
+  color: var(--on-surface-variant);
 }

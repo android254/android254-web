@@ -1,4 +1,5 @@
-import { Icon, type IconName } from "~/ui/icon";
+import type { IconName } from "~/ui/icon";
+import { IconTile } from "~/ui/icon-tile";
 import { SectionHeader } from "./section-header";
 import styles from "./what-we-do.module.css";
 
@@ -31,9 +32,7 @@ export function WhatWeDo() {
       <ul className={styles.cards}>
         {activities.map(({ icon, title, text }) => (
           <li key={title}>
-            <span className={styles.icon}>
-              <Icon name={icon} />
-            </span>
+            <IconTile icon={icon} />
             <h3 className="title-large">{title}</h3>
             <p className={styles.text}>{text}</p>
           </li>
