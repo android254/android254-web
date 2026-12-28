@@ -1,6 +1,6 @@
 import type { SiteConfig } from "./config.server";
 import { createSupabase } from "./supabase.server";
-import type { Viewer } from "./viewer";
+import { photoUrlOf, type Viewer } from "./viewer";
 
 const PROFILE_TIMEOUT_MILLIS = 3_000;
 const SESSION_COOKIE = /(?:^|; )sb-[^=]*-auth-token(?:\.\d+)?=/;
@@ -20,12 +20,16 @@ export async function loadViewer(request: Request, config: SiteConfig): Promise<
 
     const { data: member, error } = await client
       .from("members")
-      .select("display_name")
+      .select("display_name, avatar_url")
       .eq("id", session.claims.sub)
       .abortSignal(AbortSignal.timeout(PROFILE_TIMEOUT_MILLIS))
-      .maybeSingle<{ display_name: string }>();
+      .maybeSingle<{ display_name: string; avatar_url: string | null }>();
     if (error) throw new Error(error.message);
-    return { viewer: member && { name: member.display_name }, headers };
+    const viewer = member && {
+      name: member.display_name,
+      photoUrl: photoUrlOf(member.avatar_url),
+    };
+    return { viewer, headers };
   } catch (error) {
     console.error(JSON.stringify({ message: "Couldn't load the viewer", error: String(error) }));
     return { viewer: null, headers };

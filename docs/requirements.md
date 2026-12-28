@@ -24,16 +24,19 @@ What the website does today. Update this file in the same pull request as any ch
 
 ## Sign-in
 
-- Members sign in with GitHub, on the same account as in the app. The sign-in page isn't built yet ([#48](https://github.com/android254/android254-web/issues/48)), so nothing on the site starts a sign-in.
+- Members sign in with GitHub, on the same account as in the app. `/sign-in` welcomes people and has one button, "Continue with GitHub". Someone already signed in skips it.
+- "Sign in" in the top bar and menu remembers the page it was clicked on. The sign-in page has no top bar or footer, only the logo, which goes home. When that page is the talk, sponsor or donation form, `/sign-in` says so in its title and text. Until a form is built, its page gets the general welcome.
+- A meetup badge hangs beside the text, above it on small screens. It turns once through Member, Speaker, Sponsor and Supporter, starting with the role that matches the form, and turns again when clicked. The general welcome keeps swapping between "Karibu Android254" and "Karibu KotlinKenya". With animations turned off, both stay still.
+- While GitHub opens, the button says "Opening GitHub…" and can't be pressed again.
 - A form sent to `/auth/github` starts sign-in, and one sent to `/auth/sign-out` signs out. Both take the page to return to as `returnTo`, and refuse forms sent from another site.
 - GitHub returns people to `/auth/callback`, then they go back to the page they came from. An address on another site is ignored, and they go to the home page.
 - Cancelling on GitHub goes back to the page they came from. If sign-in fails, a page says so.
 - The session is kept in cookies that scripts can't read, and are only sent over HTTPS on the live site. Signing out ends it on this browser only, so the app stays signed in.
 - The live address and `http://localhost:5173` are the only ones staging returns to. Another port won't work.
 
-- Signed in, the top bar shows the member's initials, and their first name on wide screens, from their profile in the app. "Sign in" and "Get the Android app" leave the bar. The app button stays in the mobile menu.
+- Signed in, the top bar shows the member's GitHub photo, and their first name on wide screens, from their profile in the app. Without a photo it shows their initials. "Sign in" and "Get the Android app" leave the bar. The app button stays in the mobile menu.
 - Below 344px wide, the theme button leaves the signed-in bar. The menu still has the theme setting.
-- Clicking the name or initials opens a small menu with "Sign out", which works without JavaScript. The mobile menu has "Sign out" too.
+- Clicking the name or photo opens a small menu with "Sign out", which works without JavaScript. The mobile menu has "Sign out" too.
 - If Supabase can't be reached, pages still load, and show the signed-out bar.
 
 ## Legal pages
@@ -46,5 +49,5 @@ What the website does today. Update this file in the same pull request as any ch
 
 ## Data
 
-- Only sign-in, sign-out and the member's name in the top bar use Supabase. Visitors who aren't signed in never cause a call to it.
+- Only sign-in, sign-out and the member's name and photo in the top bar use Supabase. The photo itself loads from GitHub. Visitors who aren't signed in never cause a call to it.
 - The live site is built with staging values.

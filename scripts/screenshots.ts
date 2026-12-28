@@ -96,6 +96,7 @@ async function capture(debuggerHost: string, page: string) {
         features: [
           { name: "prefers-color-scheme", value: theme },
           { name: "prefers-reduced-motion", value: "reduce" },
+          { name: "prefers-reduced-motion", value: "reduce" },
         ],
       });
       const loaded = tab.event("Page.loadEventFired");

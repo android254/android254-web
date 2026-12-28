@@ -18,6 +18,18 @@
   height: 20px;
 }
 
+.large {
+  min-height: 64px;
+  gap: 12px;
+  padding-inline: 32px;
+  font-size: 1.125rem;
+}
+
+.large svg {
+  width: 28px;
+  height: 28px;
+}
+
 .filled {
   background: var(--primary);
   color: var(--on-primary);
@@ -34,6 +46,16 @@
 }
 
 .outlined:hover:not(:disabled, [aria-disabled]) {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.text {
+  padding-inline: 8px;
+  background: none;
+  color: var(--primary);
+}
+
+.text:hover:not(:disabled, [aria-disabled]) {
   background: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 

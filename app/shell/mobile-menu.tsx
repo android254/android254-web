@@ -7,6 +7,7 @@ import { IconButton } from "~/ui/icon-button";
 import { AndroidApp, IosApp } from "./get-app";
 import styles from "./mobile-menu.module.css";
 import { legalLinks, primaryLinks, type NavItem } from "./navigation";
+import { useSignInPath } from "./sign-in-path";
 import { SignOutForm } from "./sign-out-form";
 
 type MobileMenuProps = {
@@ -18,6 +19,7 @@ type MobileMenuProps = {
 
 export function MobileMenu({ signedIn, playStoreUrl, theme, onThemeChange }: MobileMenuProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const signInPath = useSignInPath();
   const close = () => dialog.current?.close();
 
   const row = (item: NavItem) => (
@@ -69,12 +71,14 @@ export function MobileMenu({ signedIn, playStoreUrl, theme, onThemeChange }: Mob
           <IosApp />
           {signedIn ? (
             <SignOutForm>
-              <Button type="submit" emphasis="outlined">
-                Sign out
-              </Button>
+              {(sending) => (
+                <Button type="submit" emphasis="outlined" busy={sending}>
+                  {sending ? "Signing out…" : "Sign out"}
+                </Button>
+              )}
             </SignOutForm>
           ) : (
-            <ButtonLink to="/sign-in" emphasis="outlined" onClick={close}>
+            <ButtonLink to={signInPath} emphasis="outlined" onClick={close}>
               Sign in
             </ButtonLink>
           )}
