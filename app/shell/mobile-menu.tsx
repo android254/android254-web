@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { NavLink } from "react-router";
 import type { ThemeChoice } from "~/core/theme";
-import { ButtonLink, SubmitButton } from "~/ui/button";
+import { Button, ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import { IconButton } from "~/ui/icon-button";
 import { AndroidApp, IosApp } from "./get-app";
@@ -69,7 +69,9 @@ export function MobileMenu({ signedIn, playStoreUrl, theme, onThemeChange }: Mob
           <IosApp />
           {signedIn ? (
             <SignOutForm>
-              <SubmitButton emphasis="outlined">Sign out</SubmitButton>
+              <Button type="submit" emphasis="outlined">
+                Sign out
+              </Button>
             </SignOutForm>
           ) : (
             <ButtonLink to="/sign-in" emphasis="outlined" onClick={close}>
