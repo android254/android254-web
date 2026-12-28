@@ -1,29 +1,27 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { initialsOf, photoUrlOf } from "~/core/viewer";
 import type { Talk } from "~/features/speak/talk";
 import { progressOf } from "~/features/speak/talk-progress";
 import { talkPath, talksPath } from "~/features/speak/talk-steps";
 import type { Topic } from "~/features/topics/topics";
-import { Avatar } from "~/ui/avatar";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
 import { Icon, type IconName } from "~/ui/icon";
 import { InlineNote } from "~/ui/inline-note";
 import { StatusBadge } from "~/ui/status-badge";
+import { EditPhoto } from "./edit-photo";
 import {
+  badgesOf,
   editProfilePath,
   editTopicsPath,
   topicsOf,
-  visibilities,
-  VISIBILITY_ID,
   type Profile,
   type ProfileLink,
 } from "./profile";
 import { linkText } from "./profile-links";
 import styles from "./profile-page.module.css";
+import { VisibilitySettings, type VisibilityResult } from "./visibility-settings";
 
-const PHOTO_PIXELS = 192;
 const TALKS_SHOWN = 3;
 
 export type Updated = "profile" | "topics";
@@ -35,11 +33,20 @@ type ProfilePageProps = {
   talks: readonly Talk[] | null;
   // What was just saved.
   updated?: Updated;
+  // What came of saving the switches, on a page without scripts.
+  result?: VisibilityResult;
   // The sign-out button, which belongs to the shell.
   signOut: ReactNode;
 };
 
-export function ProfilePage({ profile, topics, talks, updated, signOut }: ProfilePageProps) {
+export function ProfilePage({
+  profile,
+  topics,
+  talks,
+  updated,
+  result,
+  signOut,
+}: ProfilePageProps) {
   const followed = topicsOf(profile, topics);
   return (
     <div className={styles.columns}>
@@ -65,24 +72,10 @@ export function ProfilePage({ profile, topics, talks, updated, signOut }: Profil
             <p className={styles.quiet}>Pick the ones you want to follow or speak about.</p>
           )}
         </Section>
-        <Section title="Your talks" action={{ to: talksPath, label: "My talks" }}>
+        <Section title="Your talks" action={{ to: talksPath, label: "All talks" }}>
           <Talks talks={talks} />
         </Section>
-        <Section
-          title="How others see you"
-          action={{ to: `${editProfilePath}#${VISIBILITY_ID}`, label: "Change" }}
-        >
-          <ul className={styles.rows}>
-            {visibilities.map(({ name, title }) => (
-              <li key={name}>
-                {title}
-                <span className={`${styles.state} ${profile[name] ? styles.on : ""}`}>
-                  {profile[name] ? "On" : "Off"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Section>
+        <VisibilitySettings profile={profile} result={result} />
         <Section title="Account">
           <p className={styles.quiet}>
             You sign in with GitHub, as {profile.githubHandle}. It’s the same account as in the app.
@@ -98,15 +91,12 @@ export function ProfilePage({ profile, topics, talks, updated, signOut }: Profil
 }
 
 function Identity({ profile }: { profile: Profile }) {
-  const { displayName, headline, location, tags, links } = profile;
+  const { displayName, headline, location, links } = profile;
+  const badges = badgesOf(profile);
   return (
     <div className={styles.side}>
       <BackLink to="/">Home</BackLink>
-      <Avatar
-        initials={initialsOf(displayName)}
-        photoUrl={photoUrlOf(profile.avatarUrl, PHOTO_PIXELS)}
-        size="extraLarge"
-      />
+      <EditPhoto profile={profile} />
       <header>
         <h1 className={styles.title}>{displayName}</h1>
         <p className={styles.quiet}>
@@ -114,9 +104,9 @@ function Identity({ profile }: { profile: Profile }) {
             "Add your role and city, so people know who they’re meeting."}
         </p>
       </header>
-      {tags.length > 0 && (
+      {badges.length > 0 && (
         <ul className={styles.badges} aria-label="Badges">
-          {tags.map(({ id, label }) => (
+          {badges.map(({ id, label }) => (
             <li key={id}>
               <StatusBadge label={label} tone="primary" />
             </li>

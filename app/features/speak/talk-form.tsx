@@ -1,5 +1,6 @@
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Form, useNavigation } from "react-router";
+import { useHasScripts } from "~/core/has-scripts";
 import type { Topic } from "~/features/topics/topics";
 import { Button } from "~/ui/button";
 import { Icon } from "~/ui/icon";
@@ -262,13 +263,3 @@ const problems: Record<Problem, ReactNode> = {
     </InlineNote>
   ),
 };
-
-const noSubscription = () => () => {};
-
-function useHasScripts() {
-  return useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
-}

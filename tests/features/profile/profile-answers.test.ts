@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { answersOf, readProfile, toUpdate } from "~/features/profile/profile-answers";
+import {
+  answersOf,
+  isChanged,
+  readProfile,
+  readVisibility,
+  toUpdate,
+  toVisibilityUpdate,
+} from "~/features/profile/profile-answers";
 import { linkText, linkUrls } from "~/features/profile/profile-links";
-import { addTopic, newTopicsIn, toTopicsUpdate } from "~/features/profile/topic-answers";
+import {
+  addTopic,
+  isTopicsChanged,
+  newTopicsIn,
+  toTopicsUpdate,
+} from "~/features/profile/topic-answers";
 import { profile, topics } from "./profile-data";
 
 describe("saving a profile", () => {
@@ -42,18 +54,50 @@ describe("saving a profile", () => {
     });
   });
 
-  it("reads a switch that's off as off, and empty text as nothing", () => {
+  it("reads empty text as nothing, and leaves the switches alone", () => {
     const form = new FormData();
     form.set("displayName", " Zawadi ");
-    form.set("openToWork", "on");
-    const { update } = toUpdate(profile, readProfile(form));
-    expect(update).toMatchObject({
+    expect(toUpdate(profile, readProfile(form)).update).toMatchObject({
       displayName: "Zawadi",
       headline: null,
       location: null,
-      openToWork: true,
-      showInNetwork: false,
+      showInNetwork: true,
+      acceptsMentees: true,
     });
+  });
+
+  it("changes only the switches, and reads one that's missing as off", () => {
+    const form = new FormData();
+    form.set("openToWork", "on");
+    const update = toVisibilityUpdate(profile, readVisibility(form));
+    expect(update).toEqual({
+      displayName: profile.displayName,
+      headline: profile.headline,
+      bio: profile.bio,
+      location: profile.location,
+      links: profile.links,
+      showInNetwork: false,
+      openToWork: true,
+      openToCollaborate: false,
+      acceptsMentees: false,
+    });
+  });
+
+  it("knows when nothing really changed", () => {
+    const saved = answersOf(profile);
+    expect(isChanged(saved, { ...saved })).toBe(false);
+    expect(isChanged(saved, { ...saved, location: "Mombasa" })).toBe(true);
+  });
+
+  it("knows when the topics really changed", () => {
+    const form = new FormData();
+    form.append("topic", "top_kmp");
+    form.append("topic", "top_compose");
+    form.set("newTopic", " ");
+    expect(isTopicsChanged(["top_compose", "top_kmp"], form)).toBe(false);
+    expect(isTopicsChanged(["top_compose"], form)).toBe(true);
+    form.set("newTopic", "Wear tiles");
+    expect(isTopicsChanged(["top_compose", "top_kmp"], form)).toBe(true);
   });
 });
 

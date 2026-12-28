@@ -36,6 +36,8 @@
   justify-content: flex-end;
   gap: 8px;
   margin-inline: calc(-1 * var(--page-margin));
+  /* Ends the page, without a gap below it. */
+  margin-bottom: -48px;
   padding: 16px var(--page-margin);
   background: var(--surface-container);
 }
@@ -70,14 +72,20 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 12px;
   margin-top: 24px;
 }
 
 @media (min-width: 900px) {
+  /* The first heading lines up with the back link beside it. */
+  .form {
+    padding-top: 10px;
+  }
+
   .actions {
-    margin-inline: 0;
+    bottom: 16px;
+    margin: 0;
     padding-inline: 16px;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-lg);
   }
 }

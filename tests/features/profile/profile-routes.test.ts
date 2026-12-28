@@ -1,7 +1,9 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as editProfile from "~/routes/edit-profile";
 import * as editTopics from "~/routes/edit-topics";
 import * as page from "~/routes/profile";
+import * as photo from "~/routes/profile-photo";
 import { fakeApi, outcome, routeArgs, talk } from "../speak/talk-api";
 import { profile, topics } from "./profile-data";
 
@@ -95,5 +97,66 @@ describe("saving", () => {
     const topicForm = { intent: "save", newTopic: "evil.example" };
     const result = await outcome(editTopics.action(routeArgs("/profile/topics", topicForm)));
     expect(result.data).toMatchObject({ errors: { newTopic: expect.any(String) as string } });
+  });
+});
+
+describe("the switches", () => {
+  it("save on their own and stay on the page", async () => {
+    const requests = fakeApi(answers);
+    const result = await outcome(page.action(routeArgs("/profile", { openToWork: "on" })));
+    expect(result).toMatchObject({ status: 200, data: { saved: true } });
+    expect(requests.at(-1)).toMatchObject({
+      name: "PUT me",
+      body: { displayName: "Zawadi Ochieng", openToWork: true, showInNetwork: false },
+    });
+  });
+
+  it("load the page again without scripts", async () => {
+    fakeApi(answers);
+    const { to } = await outcome(page.action(routeArgs("/profile", { intent: "save" })));
+    expect(to).toBe("/profile?updated=profile");
+  });
+
+  it.each([
+    [401, "signedOut"],
+    [500, "failed"],
+  ])("explain a %i", async (status, problem) => {
+    fakeApi({ ...answers, "PUT me": { status } });
+    expect(await outcome(page.action(routeArgs("/profile", {})))).toMatchObject({
+      status: 503,
+      data: { problem },
+    });
+  });
+});
+
+describe("the photo", () => {
+  const send = (name: string, value: string | Blob) => {
+    const form = new FormData();
+    form.set(name, value);
+    return outcome(photo.action(routeArgs("/profile/photo", form)));
+  };
+
+  it("sends the picture", async () => {
+    const requests = fakeApi({ "PUT me/photo": { status: 200, body: profile } });
+    const result = await send("photo", new Blob(["picture"], { type: "image/jpeg" }));
+    expect(result.data).toEqual({ saved: true });
+    expect(requests).toMatchObject([{ name: "PUT me/photo", body: expect.any(Blob) as Blob }]);
+  });
+
+  it("goes back to the one from GitHub", async () => {
+    const requests = fakeApi({ "DELETE me/photo": { status: 200, body: profile } });
+    expect((await send("intent", "github")).data).toEqual({ saved: true });
+    expect(requests.map(({ name }) => name)).toEqual(["DELETE me/photo"]);
+  });
+
+  it("sends nothing when there's no picture", async () => {
+    const requests = fakeApi({});
+    expect(await send("photo", "text")).toMatchObject({ status: 422, data: { problem: "failed" } });
+    expect(requests).toEqual([]);
+  });
+
+  it("explains when it can't be saved", async () => {
+    fakeApi({ "PUT me/photo": { status: 500 } });
+    expect((await send("photo", new Blob(["x"]))).data).toEqual({ problem: "failed" });
   });
 });

@@ -12,6 +12,13 @@ export function readTopics(form: FormData): string[] {
   return [...new Set(form.getAll("topic").filter((value) => typeof value === "string"))];
 }
 
+// A name that's typed but not added yet is saved too, so it counts.
+export function isTopicsChanged(saved: readonly string[], form: FormData): boolean {
+  const picked = readTopics(form);
+  const typed = String(form.get("newTopic") ?? "").trim();
+  return typed !== "" || picked.length !== saved.length || picked.some((id) => !saved.includes(id));
+}
+
 export function newTopicsIn(ids: readonly string[]): Topic[] {
   return ids
     .filter((id) => id.startsWith(NEW))

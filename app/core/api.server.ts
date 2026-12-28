@@ -18,7 +18,10 @@ const failures: Record<number, Failure> = {
   422: "invalid",
 };
 
-type ApiRequest = { method?: "GET" | "PUT" | "POST" | "DELETE"; body?: Record<string, unknown> };
+type ApiRequest = {
+  method?: "GET" | "PUT" | "POST" | "DELETE";
+  body?: Record<string, unknown> | Blob;
+};
 
 const SIGNED_OUT: ApiFailure = { ok: false, reason: "signedOut", field: null };
 

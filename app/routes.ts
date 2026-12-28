@@ -12,6 +12,7 @@ export default [
   route("speak/:step", "routes/talk-form.tsx"),
   route("profile", "routes/profile.tsx"),
   route("profile/edit", "routes/edit-profile.tsx"),
+  route("profile/photo", "routes/profile-photo.ts"),
   route("profile/topics", "routes/edit-topics.tsx"),
   route("privacy", "routes/privacy.tsx"),
   route("terms", "routes/terms.tsx"),

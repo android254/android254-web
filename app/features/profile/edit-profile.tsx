@@ -1,14 +1,16 @@
-import { Switches } from "~/ui/switches";
 import { TextField } from "~/ui/text-field";
-import { editProfilePath, visibilities, VISIBILITY_ID } from "./profile";
+import { editProfilePath } from "./profile";
 import {
+  isChanged,
   LOCATION_MAX,
   NAME_MAX,
+  readProfile,
   ROLE_MAX,
   type ProfileAnswers,
   type ProfileErrors,
 } from "./profile-answers";
-import { ProfileForm, type Problem } from "./profile-form";
+import type { Problem } from "./problems";
+import { ProfileForm } from "./profile-form";
 import styles from "./profile-form.module.css";
 
 export type EditProfileResult = {
@@ -26,9 +28,10 @@ export function EditProfile({ answers: saved, result }: EditProfileProps) {
   return (
     <ProfileForm
       title="Edit profile"
-      intro="Your photo comes from GitHub, so change it there."
+      intro="Members see this in the app too."
       action={editProfilePath}
       save="Save changes"
+      isChanged={(form) => isChanged(saved, readProfile(form))}
       result={result}
     >
       <section className={styles.group}>
@@ -79,15 +82,6 @@ export function EditProfile({ answers: saved, result }: EditProfileProps) {
           error={errors.website}
         />
       </section>
-      <div className={styles.group} id={VISIBILITY_ID}>
-        <Switches
-          label="How others see you"
-          options={visibilities.map((option) => ({
-            ...option,
-            defaultChecked: answers[option.name],
-          }))}
-        />
-      </div>
     </ProfileForm>
   );
 }

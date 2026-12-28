@@ -91,9 +91,9 @@ function SiteShell({ page, children }: { page?: PageHandle; children: ReactNode 
 }
 
 // The theme is set on <html> directly, and signing in or out loads a new page, so the root loader
-// only has something new to say after a member saves their profile.
+// only has something new to say after a member saves their name or photo.
 export function shouldRevalidate({ formAction }: ShouldRevalidateFunctionArgs) {
-  return formAction?.startsWith("/profile") ?? false;
+  return formAction?.startsWith("/profile/") ?? false;
 }
 
 export default function App() {

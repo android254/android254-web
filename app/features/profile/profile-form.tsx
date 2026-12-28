@@ -1,30 +1,46 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Form, useBlocker, useNavigation } from "react-router";
+import { useHasScripts } from "~/core/has-scripts";
 import { BackLink } from "~/ui/back-link";
 import { Button, ButtonLink } from "~/ui/button";
-import { InlineNote } from "~/ui/inline-note";
+import { problems, type Problem } from "./problems";
 import { profilePath } from "./profile";
 import styles from "./profile-form.module.css";
 import page from "./profile-page.module.css";
-
-export type Problem = "failed" | "signedOut";
 
 type ProfileFormProps = {
   title: string;
   intro: string;
   action: string;
   save: string;
+  // Whether the form differs from what's saved.
+  isChanged: (form: FormData) => boolean;
   // Changes with every answer from the server.
   result?: { errors?: object; problem?: Problem };
   children: ReactNode;
 };
 
 // The page and buttons that both profile forms share.
-export function ProfileForm({ title, intro, action, save, result, children }: ProfileFormProps) {
+export function ProfileForm({
+  title,
+  intro,
+  action,
+  save,
+  isChanged,
+  result,
+  children,
+}: ProfileFormProps) {
+  const hasScripts = useHasScripts();
   const form = useRef<HTMLFormElement>(null);
   const problem = useRef<HTMLDivElement>(null);
   const [changed, setChanged] = useState(false);
   const sending = useNavigation().formData?.get("intent") === "save";
+
+  const check = () => {
+    if (form.current) setChanged(isChanged(new FormData(form.current)));
+  };
+  // Adding a topic changes the form without the browser saying so.
+  useEffect(check);
 
   // Moves the keyboard and screen readers to the first problem.
   useEffect(() => {
@@ -49,7 +65,7 @@ export function ProfileForm({ title, intro, action, save, result, children }: Pr
         action={action}
         noValidate
         preventScrollReset
-        onChange={() => setChanged(true)}
+        onChange={check}
         onSubmit={(event) => {
           if (sending) event.preventDefault();
         }}
@@ -62,7 +78,13 @@ export function ProfileForm({ title, intro, action, save, result, children }: Pr
           <ButtonLink to={profilePath} emphasis="text">
             Cancel
           </ButtonLink>
-          <Button type="submit" name="intent" value="save" busy={sending}>
+          <Button
+            type="submit"
+            name="intent"
+            value="save"
+            busy={sending}
+            disabled={hasScripts && !changed && !sending}
+          >
             {save}
           </Button>
         </div>
@@ -71,23 +93,6 @@ export function ProfileForm({ title, intro, action, save, result, children }: Pr
     </div>
   );
 }
-
-const problems: Record<Problem, ReactNode> = {
-  failed: (
-    <InlineNote tone="error" title="Couldn’t save your changes">
-      They’re still here. Check your connection and try again.
-    </InlineNote>
-  ),
-  signedOut: (
-    <InlineNote tone="error" title="You’re signed out">
-      Your changes are still here.{" "}
-      <a href="/sign-in" target="_blank">
-        Sign in in a new tab
-      </a>
-      , then come back and try again.
-    </InlineNote>
-  ),
-};
 
 // Asks before leaving with changes that aren't saved, as the app does.
 function DiscardChanges({ changed }: { changed: boolean }) {

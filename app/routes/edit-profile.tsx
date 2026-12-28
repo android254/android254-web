@@ -2,6 +2,8 @@ import { data, redirect } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { EditProfile, type EditProfileResult } from "~/features/profile/edit-profile";
+import { orFailed } from "~/features/profile/or-failed";
+import { problemOf } from "~/features/profile/problems";
 import { editProfilePath, profilePath } from "~/features/profile/profile";
 import { answersOf, readProfile, toUpdate } from "~/features/profile/profile-answers";
 import { openProfile } from "~/features/profile/profile.server";
@@ -27,13 +29,15 @@ export async function action({ request, context }: Route.ActionArgs) {
 
   // The latest one, so a change made in the app since this page opened isn't lost.
   const me = await profile.load();
-  if (!me.ok) return stay({ problem: me.reason === "signedOut" ? "signedOut" : "failed" }, 503);
+  if (!me.ok) return stay({ problem: problemOf(me.reason) }, 503);
   const { update, errors } = toUpdate(me.value, answers);
   if (Object.keys(errors).length > 0) return stay({ errors }, 422);
   const saved = await profile.save(update);
   if (saved.ok) return redirect(`${profilePath}?updated=profile`, { headers });
-  return stay({ problem: saved.reason === "signedOut" ? "signedOut" : "failed" }, 503);
+  return stay({ problem: problemOf(saved.reason) }, 503);
 }
+
+export const clientAction = ({ serverAction }: Route.ClientActionArgs) => orFailed(serverAction());
 
 export function meta() {
   return [

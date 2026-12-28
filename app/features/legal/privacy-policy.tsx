@@ -7,7 +7,7 @@ const collected: Fact[] = [
   {
     term: "Name, GitHub username, photo and email address",
     detail: "To create your account and profile.",
-    note: "From GitHub, when you sign in",
+    note: "From GitHub, when you sign in. You can change your name and photo",
   },
   {
     term: "Profile details",

@@ -52,11 +52,20 @@ export const visibilities: readonly { name: Visibility; title: string; descripti
   },
 ];
 
+// "Open to work" isn't one of the API's tags, because the app has its own label for it.
+export function badgesOf({ tags, openToWork }: Profile): Profile["tags"] {
+  return openToWork ? [...tags, { id: "work", label: "Open to work" }] : tags;
+}
+
 export const profilePath = "/profile";
 export const editProfilePath = "/profile/edit";
 export const editTopicsPath = "/profile/topics";
-// Where the settings for other members start on the edit page.
-export const VISIBILITY_ID = "visibility";
+export const photoPath = "/profile/photo";
+
+export function visibilityOf(profile: Record<Visibility, boolean>): Record<Visibility, boolean> {
+  const { showInNetwork, openToWork, openToCollaborate, acceptsMentees } = profile;
+  return { showInNetwork, openToWork, openToCollaborate, acceptsMentees };
+}
 
 export function topicsOf({ topicIds, customTopics }: Profile, shared: readonly Topic[]): Topic[] {
   return [...shared, ...customTopics].filter(({ id }) => topicIds.includes(id));

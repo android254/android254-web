@@ -11,7 +11,10 @@ export function fakeApi(answers: Record<string, Answer | (() => Answer)>) {
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : input);
     const name = `${init?.method ?? "GET"} ${url.pathname.replace("/functions/v1/", "")}`;
-    requests.push({ name, body: init?.body ? JSON.parse(init.body as string) : undefined });
+    requests.push({
+      name,
+      body: typeof init?.body === "string" ? JSON.parse(init.body) : init?.body,
+    });
     const found = answers[name];
     const { status, body } = (typeof found === "function" ? found() : found) ?? { status: 404 };
     if (status === 204) return new Response(null, { status });
@@ -35,14 +38,17 @@ const session = encodeURIComponent(
   JSON.stringify({ access_token: "token", refresh_token: "refresh", expires_at: 4_000_000_000 }),
 );
 
-export function routeArgs(path: string, form?: Record<string, string>, signedIn = true) {
+export function routeArgs(path: string, form?: Record<string, string> | FormData, signedIn = true) {
   const context = new RouterContextProvider();
   context.set(configContext, {
     supabase: { url: "https://api.test", publishableKey: "key" },
     playStoreUrl: null,
   });
   const url = new URL(path, "https://site.test");
-  const request = new Request(url, form && { method: "POST", body: new URLSearchParams(form) });
+  const request = new Request(
+    url,
+    form && { method: "POST", body: form instanceof FormData ? form : new URLSearchParams(form) },
+  );
   if (signedIn) request.headers.set("Cookie", `sb-api-auth-token=${session}`);
   const step = url.pathname.split("/")[2];
   return { request, url, pattern: "/speak/:step", context, params: { step } } as never;

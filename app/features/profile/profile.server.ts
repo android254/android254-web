@@ -15,6 +15,8 @@ export function openProfile(request: Request, config: SiteConfig) {
     save: (update: ProfileUpdate) => call<Profile>("me", { method: "PUT", body: update }),
     saveTopics: (body: { topicIds: string[]; newTopics: string[] }) =>
       call<Profile>("me/topics", { method: "PUT", body }),
+    savePhoto: (photo: Blob) => call<Profile>("me/photo", { method: "PUT", body: photo }),
+    githubPhoto: () => call<Profile>("me/photo", { method: "DELETE" }),
     topics: (): Promise<ApiResult<Topic[]>> =>
       sharedTopics(() => call<{ items: Topic[] }>("topics")),
     talks: () => call<{ items: Talk[] }>("me/talk-submissions?limit=50"),

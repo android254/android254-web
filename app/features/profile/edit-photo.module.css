@@ -1,0 +1,58 @@
+.photo {
+  position: relative;
+  display: inline-flex;
+}
+
+/* The circle is small, and the area to press is 48px. */
+.edit {
+  position: absolute;
+  right: -14px;
+  bottom: -14px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--on-primary);
+  cursor: pointer;
+}
+
+.edit::before {
+  position: absolute;
+  inset: 7px;
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  content: "";
+}
+
+.edit:hover::before {
+  background: color-mix(in srgb, var(--primary) 92%, var(--on-primary));
+}
+
+.edit svg {
+  position: relative;
+  width: 18px;
+  height: 18px;
+}
+
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-block: 20px;
+}
+
+.error {
+  color: var(--error);
+}
+
+/* Pictures are made smaller in the browser before they're sent. */
+@media (scripting: none) {
+  .edit {
+    display: none;
+  }
+}

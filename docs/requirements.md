@@ -93,10 +93,12 @@ What the website does today. Update this file in the same pull request as any ch
 ## Your profile
 
 - `/profile` shows the member their photo, name, role, location, badges, links, topics, latest three talks and how others see them. It's the same profile as in the app, so a change on either side shows on the other. A signed-out visitor signs in first.
-- "Edit profile" has the app's fields, limits and messages, and a website link and "Open to work", which the app has no field for. Saving loads the latest profile first and sends back whatever the form doesn't ask for, such as the bio, because the API replaces the whole profile.
+- "How others see you" has a switch for each setting, and each one saves as soon as it's flipped. Quick flips are saved one after the other. A switch that couldn't be saved goes back, with a message. Without JavaScript there's a Save button.
+- The photo comes from GitHub until the member chooses their own. The browser crops it to a square and makes it 512 pixels wide before sending it, which also removes where it was taken. "Use my GitHub photo" goes back. Changing the photo needs JavaScript.
+- "Edit profile" has the name, role, location and links, with the app's limits and messages, and a website link, which the app has no field for. Every save loads the latest profile first and sends back whatever wasn't asked for, such as the bio, because the API replaces the whole profile.
 - "Edit topics" follows up to 50 topics. Up to 10 can be the member's own, and one they untick is deleted when they save. A name that's already listed picks that topic.
-- Leaving either form with changes asks first.
-- The photo comes from GitHub. Deleting the account is explained on its own page.
+- Save is only active while something differs from what's saved. Leaving either form with changes asks first.
+- Deleting the account is explained on its own page.
 - Connections, the QR code, saved jobs, notifications, RSVPs and other members' profiles are only in the app.
 
 ## Legal pages

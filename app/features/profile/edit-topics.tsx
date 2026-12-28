@@ -5,9 +5,10 @@ import { Chips } from "~/ui/chips";
 import { Icon } from "~/ui/icon";
 import { TextField } from "~/ui/text-field";
 import { editTopicsPath } from "./profile";
-import { ProfileForm, type Problem } from "./profile-form";
+import type { Problem } from "./problems";
+import { ProfileForm } from "./profile-form";
 import styles from "./profile-form.module.css";
-import { addTopic, newTopicsIn, readTopics } from "./topic-answers";
+import { addTopic, isTopicsChanged, newTopicsIn, readTopics } from "./topic-answers";
 
 export type EditTopicsResult = {
   // What was ticked, for a page that loads again without scripts.
@@ -82,6 +83,7 @@ export function EditTopics({ topics, picked: saved, result }: EditTopicsProps) {
       intro="Pick the technologies you want to follow, speak about or get alerts for."
       action={editTopicsPath}
       save="Save topics"
+      isChanged={(form) => isTopicsChanged(saved, form)}
       result={result}
     >
       <div className={styles.group}>

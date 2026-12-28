@@ -2,6 +2,8 @@ import { data, redirect } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { EditTopics, type EditTopicsResult } from "~/features/profile/edit-topics";
+import { orFailed } from "~/features/profile/or-failed";
+import { problemOf } from "~/features/profile/problems";
 import { editTopicsPath, profilePath } from "~/features/profile/profile";
 import { openProfile } from "~/features/profile/profile.server";
 import {
@@ -42,8 +44,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   if (typed || isAdding) {
     const [me, topics] = await Promise.all([profile.load(), profile.topics()]);
     if (!me.ok || !topics.ok) {
-      const isSignedOut = !me.ok && me.reason === "signedOut";
-      return stay({ problem: isSignedOut ? "signedOut" : "failed" }, 503);
+      return stay({ problem: me.ok ? "failed" : problemOf(me.reason) }, 503);
     }
     const listed = [...topics.value, ...me.value.customTopics, ...newTopicsIn(picked)];
     const added = addTopic(typed, picked, listed);
@@ -61,8 +62,10 @@ export async function action({ request, context }: Route.ActionArgs) {
   if (saved.reason === "invalid" && saved.field === "newTopics") {
     return stay({ errors: { newTopic: NAME_INVALID } }, 422);
   }
-  return stay({ problem: saved.reason === "signedOut" ? "signedOut" : "failed" }, 503);
+  return stay({ problem: problemOf(saved.reason) }, 503);
 }
+
+export const clientAction = ({ serverAction }: Route.ClientActionArgs) => orFailed(serverAction());
 
 export function meta() {
   return [
