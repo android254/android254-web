@@ -33,9 +33,14 @@ function signedInRequest() {
   });
 }
 
-function stubSupabase(members: () => Response, user = () => Response.json({ id: "member" })) {
+function stubSupabase(
+  members: () => Response,
+  user = () => Response.json({ id: "member" }),
+  unread = () => new Response(null, { headers: { "Content-Range": "*/3" } }),
+) {
   vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
     const url = new URL(input instanceof Request ? input.url : input);
+    if (url.pathname.endsWith("/notifications")) return unread();
     return url.pathname.startsWith("/auth/") ? user() : members();
   });
 }
@@ -85,7 +90,19 @@ describe("viewer", () => {
     expect((await loadViewer(signedInRequest(), config)).viewer).toEqual({
       name: "Zawadi Otieno",
       photoUrl: "https://avatars.githubusercontent.com/u/1?v=4&s=96",
+      unreadCount: 3,
     });
+  });
+
+  it("is still signed in when the unread ones can't be counted", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    stubSupabase(
+      () => Response.json([{ display_name: "Zawadi", avatar_url: null }]),
+      undefined,
+      () => new Response(null, { status: 500 }),
+    );
+    const { viewer } = await loadViewer(signedInRequest(), config);
+    expect(viewer).toEqual({ name: "Zawadi", photoUrl: null, unreadCount: 0 });
   });
 
   it("is nobody without a session, and doesn't call Supabase", async () => {

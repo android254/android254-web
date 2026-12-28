@@ -11,11 +11,13 @@ type SummaryRow = {
   capacity: number | null;
   status: "SCHEDULED" | "CANCELLED";
   venue: { name: string; address: string } | null;
+  sessions: { format: string }[];
 };
-type NextRow = SummaryRow & {
+type NextRow = Omit<SummaryRow, "sessions"> & {
   sessions: {
     id: string;
     title: string;
+    format: string;
     starts_at: string;
     speakers: { speaker: { name: string } }[];
   }[];
@@ -32,7 +34,7 @@ type SessionRow = {
     speaker: { id: string; name: string; headline: string | null; company: string | null };
   }[];
 };
-type DetailsRow = Omit<SummaryRow, "venue"> & {
+type DetailsRow = Omit<SummaryRow, "venue" | "sessions"> & {
   description: string;
   doors_open_at: string;
   join_url: string | null;
@@ -68,7 +70,7 @@ export async function loadNextMeetup(config: SiteConfig): Promise<Meetup | null>
     const { data: event, error } = await client
       .from("events")
       .select(
-        `${SUMMARY}, sessions(id, title, starts_at,
+        `${SUMMARY}, sessions(id, title, format, starts_at,
         speakers:session_speakers(speaker:speakers(name)))`,
       )
       .neq("sessions.format", "BREAK")
@@ -103,7 +105,7 @@ export type MeetupLists = { upcoming: MeetupSummary[]; past: MeetupSummary[] };
 export async function loadMeetups(config: SiteConfig): Promise<MeetupLists | null> {
   const lists = await attempt(config, "Couldn't load the meetups", async (client, signal) => {
     const now = new Date().toISOString();
-    const events = () => client.from("events").select(SUMMARY);
+    const events = () => client.from("events").select(`${SUMMARY}, sessions(format)`);
     const [upcoming, past] = await Promise.all([
       events()
         .gt("ends_at", now)
@@ -208,6 +210,7 @@ function toSummary(event: SummaryRow, counts: Map<string, CountsRow>): MeetupSum
     seatsLeft: capacity === null ? null : Math.max(0, capacity - goingCount),
     goingCount,
     sessionCount,
+    isWorkshop: event.sessions.some(({ format }) => format === "WORKSHOP"),
     isCancelled: status === "CANCELLED",
     isOver: new Date(ends_at).getTime() <= Date.now(),
   };

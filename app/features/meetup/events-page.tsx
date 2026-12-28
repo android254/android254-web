@@ -1,21 +1,29 @@
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { BackLink } from "~/ui/back-link";
 import { InlineNote } from "~/ui/inline-note";
 import { Section, Sections } from "~/ui/section";
 import { StatusBadge } from "~/ui/status-badge";
 import { TwoColumns } from "~/ui/two-columns";
+import { calendarOf, dayLabel, leadUpTo } from "./calendar";
 import { DateTile } from "./date-tile";
+import { EventCalendar } from "./event-calendar";
 import styles from "./events-page.module.css";
-import { eventPath, goingLabel, sessionsLabel, type MeetupSummary } from "./meetup";
+import { eventPath, eventsPath, goingLabel, sessionsLabel, type MeetupSummary } from "./meetup";
 
 type EventsPageProps = {
   // Null when they couldn't be loaded.
   meetups: { upcoming: readonly MeetupSummary[]; past: readonly MeetupSummary[] } | null;
   // The IDs of the ones the member is going to.
   goingTo: readonly string[];
+  // The date in Nairobi, such as "2027-01-24".
+  today: string;
 };
 
-export function EventsPage({ meetups, goingTo }: EventsPageProps) {
+export function EventsPage({ meetups, goingTo, today }: EventsPageProps) {
+  const [search] = useSearchParams();
+  const all = meetups ? [...meetups.upcoming, ...meetups.past] : [];
+  const calendar = calendarOf(all, search, today);
+  const { selected } = calendar;
   return (
     <TwoColumns
       side={
@@ -27,6 +35,7 @@ export function EventsPage({ meetups, goingTo }: EventsPageProps) {
               Every meetup is free. RSVP, so there’s a seat for you. Times are in East Africa Time.
             </p>
           </header>
+          {all.length > 0 && <EventCalendar calendar={calendar} goingTo={goingTo} today={today} />}
         </>
       }
     >
@@ -36,8 +45,21 @@ export function EventsPage({ meetups, goingTo }: EventsPageProps) {
             Try again later.
           </InlineNote>
         )}
-        {meetups && (
-          <Section title="Upcoming">
+        {selected && (
+          <Section
+            title={dayLabel(selected.date)}
+            action={{ to: eventsPath, label: "Show all events" }}
+          >
+            <List meetups={selected.events} goingTo={goingTo} />
+          </Section>
+        )}
+        {meetups && !selected && (
+          <Section
+            title="Upcoming"
+            note={
+              calendar.nextEvent ? `Next one ${leadUpTo(calendar.nextEvent, today)}` : undefined
+            }
+          >
             {meetups.upcoming.length > 0 ? (
               <List meetups={meetups.upcoming} goingTo={goingTo} />
             ) : (
@@ -45,7 +67,7 @@ export function EventsPage({ meetups, goingTo }: EventsPageProps) {
             )}
           </Section>
         )}
-        {meetups && meetups.past.length > 0 && (
+        {meetups && !selected && meetups.past.length > 0 && (
           <Section title="Past">
             <List meetups={meetups.past} goingTo={goingTo} />
           </Section>
@@ -66,6 +88,7 @@ function List({ meetups, goingTo }: ListProps) {
           <div className={styles.event}>
             <Link to={eventPath(meetup.id)}>{meetup.title}</Link>
             <p className={styles.note}>
+              {meetup.isWorkshop && "Workshop · "}
               {meetup.venue ?? "Online"} · {meetup.time.replace(" EAT", "")}
             </p>
             <p className={styles.note}>{countsLabel(meetup)}</p>

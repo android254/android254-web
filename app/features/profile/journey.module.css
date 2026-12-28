@@ -36,16 +36,14 @@
   gap: 12px;
 }
 
-/* A dashed ring until it's earned. */
 .icon {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
   width: 48px;
   height: 48px;
-  border: 1px dashed var(--outline);
   border-radius: var(--radius-full);
-  color: var(--on-surface-variant);
 }
 
 .icon svg {
@@ -54,9 +52,36 @@
 }
 
 .earned .icon {
-  border: 0;
   background: var(--primary-container);
   color: var(--on-primary-container);
+}
+
+.locked .icon {
+  background: var(--surface-container-high);
+  color: var(--outline);
+}
+
+.lock {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-full);
+  background: var(--on-surface-variant);
+  color: var(--surface);
+}
+
+.icon .lock svg {
+  width: 12px;
+  height: 12px;
+}
+
+.locked .name {
+  color: var(--on-surface-variant);
 }
 
 .name,

@@ -7,6 +7,7 @@ import { AccountMenu } from "./account-menu";
 import { AndroidApp } from "./get-app";
 import { MobileMenu } from "./mobile-menu";
 import { primaryLinks } from "./navigation";
+import { NotificationBell } from "./notification-bell";
 import { useSignInPath } from "./sign-in-path";
 import { ThemeToggle } from "./theme-toggle";
 import styles from "./top-bar.module.css";
@@ -48,7 +49,10 @@ export function TopBar({ viewer, playStoreUrl, theme, onThemeChange }: TopBarPro
             <ThemeToggle onToggle={toggle} />
           </div>
           {viewer ? (
-            <AccountMenu viewer={viewer} />
+            <>
+              <NotificationBell unreadCount={viewer.unreadCount} />
+              <AccountMenu viewer={viewer} />
+            </>
           ) : (
             <>
               <div className={styles.wideOnly}>

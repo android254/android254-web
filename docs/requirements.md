@@ -33,9 +33,21 @@ What the website does today. Update this file in the same pull request as any ch
 ## Events
 
 - `/events` lists what's coming in every chapter, then the last 20 past events. Cancelled ones stay listed until their date has passed. A member sees which ones they're going to.
+- A calendar beside the list marks the days with events: green when the member is going, grey when it's past or cancelled, and square for a workshop. It opens on the month of the next event that isn't cancelled.
+- It goes from the first event listed to a year from now. Pressing the month's name shows the whole year. A month without events says so and links to the next event.
+- Picking a day shows only its events. Days without one can't be picked, unlike in the app.
 - `/events/:id` has the date, place, directions, how many are going, seats left, what it's about, the sessions with their speakers, and the sponsors.
 - Members RSVP on the event or on the home page's card, and cancel on the event. It's the same RSVP as in the app. A full event has a waitlist. A signed-out visitor signs in first and comes back to the event.
 - The link to an online event is only shown to members who are going. The venue's Wi-Fi details are never loaded.
+- Everything works without JavaScript.
+
+## Notifications
+
+- `/notifications` has the same ones as the app, 30 at a time and newest first, under Today, Earlier this week and Earlier. "Older" shows the next 30. A signed-out visitor signs in first.
+- Opening an unread one marks it as read, here and in the app, then goes to its event or talk. One about something only the app has says so, and can be marked as read. "Mark all as read" covers every page of the list.
+- If marking one fails, it still opens and stays unread.
+- A bell in the top bar has a dot while something is unread, and screen readers hear how many. It's counted when a page loads, not while it's open. If counting takes over a second, there's no dot.
+- The app's filters are left out, because nearly everything sent today is about events.
 - Everything works without JavaScript.
 
 ## About us
@@ -110,7 +122,7 @@ What the website does today. Update this file in the same pull request as any ch
 - "Edit topics" follows up to 50 topics. Up to 10 can be the member's own, and one they untick is deleted when they save. A name that's already listed picks that topic.
 - Save is only active while something differs from what's saved. Leaving either form with changes asks first.
 - Deleting the account is explained on its own page.
-- Connections, the QR code, saved jobs, notifications and other members' profiles are only in the app.
+- Connections, the QR code, saved jobs and other members' profiles are only in the app.
 
 ## Legal pages
 

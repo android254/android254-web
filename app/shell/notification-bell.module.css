@@ -1,0 +1,16 @@
+.bell {
+  position: relative;
+  display: flex;
+}
+
+.unread::after {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  content: "";
+}

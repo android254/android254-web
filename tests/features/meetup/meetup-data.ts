@@ -11,6 +11,7 @@ export const summary: MeetupSummary = {
   seatsLeft: 38,
   goingCount: 42,
   sessionCount: 4,
+  isWorkshop: false,
   isCancelled: false,
   isOver: false,
 };

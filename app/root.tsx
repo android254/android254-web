@@ -22,6 +22,7 @@ import { configContext } from "./core/config.server";
 import { parseTheme, themeCookie, type ThemeChoice } from "./core/theme";
 import { loadViewer } from "./core/viewer.server";
 import { ThemeContext } from "./core/theme-context";
+import { notificationsPath } from "./features/notifications/notifications";
 import { editProfilePath, photoPath } from "./features/profile/profile";
 import type { PageHandle } from "./shell/page-handle";
 import { Shell } from "./shell/shell";
@@ -93,9 +94,12 @@ function SiteShell({ page, children }: { page?: PageHandle; children: ReactNode 
 }
 
 // The theme is set on <html> directly, and signing in or out loads a new page, so the root loader
-// only has something new to say after a member saves their name or photo.
-export function shouldRevalidate({ formAction }: ShouldRevalidateFunctionArgs) {
-  return formAction === editProfilePath || formAction === photoPath;
+// only has something new to say after a member saves their name or photo, or about what's unread.
+export function shouldRevalidate({ formAction, nextUrl }: ShouldRevalidateFunctionArgs) {
+  return (
+    [editProfilePath, photoPath, notificationsPath].includes(formAction ?? "") ||
+    nextUrl.pathname === notificationsPath
+  );
 }
 
 export default function App() {
