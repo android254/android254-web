@@ -1,0 +1,73 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+
+/* Taller than the chip, so it's easy to tap. */
+.touch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 15px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-full);
+  color: var(--on-surface-variant);
+  font: 600 0.875rem/1.4286 var(--font-body);
+}
+
+.check {
+  display: none;
+}
+
+.check svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.touch:hover .chip {
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+}
+
+.input:checked + .chip {
+  padding-left: 11px;
+  border-color: transparent;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.input:checked + .chip .check {
+  display: block;
+}
+
+.input:focus-visible + .chip {
+  outline: 3px solid var(--on-surface);
+  outline-offset: 2px;
+}
+
+.touch:has(:disabled) {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
