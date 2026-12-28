@@ -68,8 +68,8 @@ const sections: ArticleSection[] = [
         </p>
         <p>Post only what you have the right to share.</p>
         <p>
-          You’re responsible for what you post. If someone claims it breaks their rights or the
-          law, that’s between you and them, not us.
+          You’re responsible for what you post. If someone claims it breaks their rights or the law,
+          that’s between you and them, not us.
         </p>
       </>
     ),
@@ -79,8 +79,8 @@ const sections: ArticleSection[] = [
     title: "Copyright and other rights",
     body: (
       <p>
-        If you think something posted on Android254 breaks your copyright or other rights, write
-        to <ContactEmail /> with what it is and why, and we’ll look into removing it.
+        If you think something posted on Android254 breaks your copyright or other rights, write to{" "}
+        <ContactEmail /> with what it is and why, and we’ll look into removing it.
       </p>
     ),
   },
