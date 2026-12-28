@@ -1,7 +1,9 @@
 import { createContext } from "react-router";
 
+export type SupabaseConfig = { url: string; publishableKey: string };
+
 export type SiteConfig = {
-  supabase: { url: string; publishableKey: string } | null;
+  supabase: SupabaseConfig | null;
   playStoreUrl: string | null;
 };
 

@@ -1,0 +1,69 @@
+import type { SiteConfig } from "~/core/config.server";
+import { createPublicSupabase } from "~/core/supabase.server";
+import type { Meetup } from "./meetup";
+
+type EventRow = {
+  id: string;
+  title: string;
+  starts_at: string;
+  capacity: number | null;
+  venue: { name: string; address: string } | null;
+};
+type CountsRow = { going_count: number; session_count: number };
+
+const TIMEOUT_MILLIS = 3_000;
+const timeZone = "Africa/Nairobi";
+const dateFormat = new Intl.DateTimeFormat("en-US", { timeZone, dateStyle: "medium" });
+const timeFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone,
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+// The earliest one in any chapter. The page still works without it, so a problem isn't an error.
+export async function loadNextMeetup({ supabase }: SiteConfig): Promise<Meetup | null> {
+  if (!supabase) return null;
+  const client = createPublicSupabase(supabase);
+  const signal = AbortSignal.timeout(TIMEOUT_MILLIS);
+  try {
+    const { data: event, error } = await client
+      .from("events")
+      .select("id, title, starts_at, capacity, venue:venues(name, address)")
+      .eq("status", "SCHEDULED")
+      .gt("starts_at", new Date().toISOString())
+      .order("starts_at")
+      .order("id")
+      .limit(1)
+      .abortSignal(signal)
+      .maybeSingle<EventRow>();
+    if (error) throw new Error(error.message);
+    if (!event) return null;
+
+    const { data: counts, error: countsError } = await client
+      .rpc("event_counts", { p_event_ids: [event.id] })
+      .abortSignal(signal)
+      .single<CountsRow>();
+    if (countsError) throw new Error(countsError.message);
+    return toMeetup(event, counts);
+  } catch (error) {
+    console.error(
+      JSON.stringify({ message: "Couldn't load the next meetup", error: String(error) }),
+    );
+    return null;
+  }
+}
+
+// Dates are written here because a browser can format them differently from the server.
+function toMeetup({ title, starts_at, capacity, venue }: EventRow, counts: CountsRow): Meetup {
+  const start = new Date(starts_at);
+  return {
+    title,
+    startsAt: start.toISOString(),
+    date: dateFormat.format(start),
+    time: `${timeFormat.format(start)} EAT`,
+    venue: venue && `${venue.name}, ${venue.address}`,
+    seatsLeft: capacity === null ? null : Math.max(0, capacity - counts.going_count),
+    goingCount: counts.going_count,
+    sessionCount: counts.session_count,
+  };
+}
