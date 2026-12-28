@@ -14,6 +14,7 @@ export type MeetupSummary = {
   seatsLeft: number | null;
   goingCount: number;
   sessionCount: number;
+  isWorkshop: boolean;
   isCancelled: boolean;
   isOver: boolean;
 };

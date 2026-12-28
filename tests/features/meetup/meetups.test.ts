@@ -58,6 +58,7 @@ describe("loadNextMeetup", () => {
       seatsLeft: 38,
       goingCount: 42,
       sessionCount: 4,
+      isWorkshop: false,
       day: { month: "Jan", date: "24", weekday: "Sun" },
       talks: [
         {

@@ -14,6 +14,7 @@ function open(page: ReactNode, answer: RsvpResult = { done: true }) {
   const sent: unknown[] = [];
   const Stub = createRoutesStub([
     { path: "/", Component: () => page },
+    { path: "/events", Component: () => page },
     {
       path: "/events/:id",
       action: async ({ request, params }) => {
@@ -79,7 +80,13 @@ describe("Events", () => {
   it("lists what's coming and what's past, and marks the ones the member is going to", () => {
     const past = { ...summary, id: "old", title: "December meetup", isOver: true };
     const online = { ...summary, id: "online", title: "KMP hour", venue: null, goingCount: 0 };
-    open(<EventsPage meetups={{ upcoming: [summary, online], past: [past] }} goingTo={["evt"]} />);
+    open(
+      <EventsPage
+        meetups={{ upcoming: [summary, online], past: [past] }}
+        goingTo={["evt"]}
+        today="2027-01-10"
+      />,
+    );
     const row = (title: string) => screen.getByText(title).closest("li")?.textContent;
     expect(row("January meetup")).toContain("42 going · 4 sessions");
     expect(row("January meetup")).toContain("You’re going");
@@ -90,12 +97,83 @@ describe("Events", () => {
   });
 
   it("says when there's nothing planned, and when it couldn't be loaded", () => {
-    open(<EventsPage meetups={{ upcoming: [], past: [] }} goingTo={[]} />);
+    open(<EventsPage meetups={{ upcoming: [], past: [] }} goingTo={[]} today="2027-01-10" />);
     expect(screen.getByText(/next date isn’t set/)).toBeTruthy();
     expect(screen.queryByText("Past")).toBeNull();
     cleanup();
-    open(<EventsPage meetups={null} goingTo={[]} />);
+    open(<EventsPage meetups={null} goingTo={[]} today="2027-01-10" />);
     expect(screen.getByText("Couldn’t load the events")).toBeTruthy();
+  });
+});
+
+describe("The calendar", () => {
+  const february = {
+    ...summary,
+    id: "feb",
+    title: "February meetup",
+    startsAt: "2027-02-27T06:30:00.000Z",
+  };
+  const page = (
+    <EventsPage
+      meetups={{ upcoming: [summary, february], past: [] }}
+      goingTo={[]}
+      today="2027-01-10"
+    />
+  );
+  const january24 = () => screen.getByRole("link", { name: "Sunday, January 24, 1 event" });
+
+  it("shows only the picked day's events, then all of them again", async () => {
+    open(page);
+    fireEvent.click(january24());
+    expect(await screen.findByRole("heading", { name: "Sunday, January 24" })).toBeTruthy();
+    expect(screen.getByText("January meetup")).toBeTruthy();
+    expect(screen.queryByText("February meetup")).toBeNull();
+    fireEvent.click(january24());
+    expect(await screen.findByText("February meetup")).toBeTruthy();
+  });
+
+  it("goes to other months, and back from one without events", async () => {
+    open(page);
+    fireEvent.click(screen.getByText("Next month"));
+    expect(await screen.findByText("February 2027")).toBeTruthy();
+    fireEvent.click(screen.getByText("Next month"));
+    expect(await screen.findByText(/No events in March 2027 yet/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("link", { name: "See the next one" }));
+    expect(await screen.findByRole("heading", { name: "Sunday, January 24" })).toBeTruthy();
+  });
+
+  it("puts the 1st under its weekday without an inline style, which the live site blocks", () => {
+    open(page);
+    expect(screen.getByText("1").closest("ol")?.dataset.blanks).toBe("5");
+    expect(document.querySelector("[style]")).toBeNull();
+  });
+
+  it("shows the whole year to pick a month from", async () => {
+    open(page);
+    fireEvent.click(screen.getByText("January 2027"));
+    fireEvent.click(await screen.findByRole("link", { name: "Feb1 event" }));
+    expect(
+      await screen.findByRole("link", { name: "Saturday, February 27, 1 event" }),
+    ).toBeTruthy();
+    expect(document.activeElement?.textContent).toContain("February 2027");
+  });
+
+  it("says which days the member is going to, and which are over", () => {
+    const past = { ...summary, id: "old", startsAt: "2027-01-05T06:30:00.000Z", isOver: true };
+    open(
+      <EventsPage
+        meetups={{ upcoming: [summary], past: [past] }}
+        goingTo={["evt"]}
+        today="2027-01-10"
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: "Sunday, January 24, 1 event, you’re going" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Tuesday, January 5, 1 event, past or cancelled" }),
+    ).toBeTruthy();
+    expect(screen.getByText("Next one in 14 days")).toBeTruthy();
   });
 });
 
