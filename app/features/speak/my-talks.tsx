@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import type { DeleteProblem } from "./delete-talk";
@@ -25,6 +26,7 @@ export function MyTalks({ talks, topics, newTalkId, openId, deleteProblem }: MyT
   return (
     <div className={`${styles.columns} ${picked ? styles.picked : ""}`}>
       <div className={styles.list}>
+        <Back />
         <header className={styles.header}>
           <h1 className={styles.title}>My talks</h1>
           <ButtonLink to={stepPath("pitch", newTalkId)} emphasis="tonal">
@@ -40,6 +42,8 @@ export function MyTalks({ talks, topics, newTalkId, openId, deleteProblem }: MyT
               <li key={talk.id}>
                 <Link
                   to={talkPath(talk.id)}
+                  // The browser's Back button leaves the page, not each talk that was opened.
+                  replace={Boolean(picked)}
                   className={talk === open ? styles.open : undefined}
                   aria-current={talk === picked ? "true" : undefined}
                 >
@@ -61,9 +65,18 @@ export function MyTalks({ talks, topics, newTalkId, openId, deleteProblem }: MyT
   );
 }
 
+function Back() {
+  return (
+    <div>
+      <BackLink to="/speak">Call for Speakers</BackLink>
+    </div>
+  );
+}
+
 function NoTalks({ failed, newTalkId }: { failed: boolean; newTalkId: string }) {
   return (
     <div className={`page ${styles.message}`}>
+      <Back />
       <h1 className={styles.title}>My talks</h1>
       <h2>{failed ? "Couldn’t load your talks" : "No talks yet"}</h2>
       <p>

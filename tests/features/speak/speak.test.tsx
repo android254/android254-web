@@ -232,6 +232,7 @@ describe("My talks", () => {
     expect(links).toContainEqual(["Ktor in angerIn review · Full session", "/speak/talks?talk=s1"]);
     expect(links).toContainEqual(["Untitled talkDraft · Full session", "/speak/talks?talk=d2"]);
     expect(links).toContainEqual(["New talk", "/speak/pitch?talk=n1"]);
+    expect(links).toContainEqual(["Back to Call for Speakers", "/speak"]);
     expect(links).toContainEqual(["Continue your draft", "/speak/content?talk=d1"]);
     const tags = within(screen.getByRole("list", { name: "Tracks and level" }));
     expect(tags.getAllByRole("listitem").map((it) => it.textContent)).toEqual(["Ktor", "Advanced"]);
