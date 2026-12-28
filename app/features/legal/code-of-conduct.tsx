@@ -87,6 +87,10 @@ const sections: ArticleSection[] = [
           part in deciding what to do.
         </p>
         <p>
+          We try to confirm we have received your report within 48 hours, even when looking into it
+          takes longer.
+        </p>
+        <p>
           We won’t tell the person you report who reported them, unless you agree or the law
           requires it. Sometimes they may be able to guess from what happened.
         </p>
