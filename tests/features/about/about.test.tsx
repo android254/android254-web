@@ -34,6 +34,20 @@ describe("About us", () => {
     ]);
   });
 
+  it("says what we do", async () => {
+    await renderAbout();
+    const section = screen.getByRole("region", { name: "Learn, build and share the stage" });
+    const titles = within(section).getAllByRole("heading", { level: 3 });
+    expect(titles.map((title) => title.textContent)).toEqual([
+      "Monthly meetups",
+      "Workshops & codelabs",
+      "DevFest Nairobi",
+    ]);
+    expect(within(section).getByText(/Last Saturday of every month in Nairobi/)).toBeTruthy();
+    expect(within(section).getByText(/Hands-on Compose, KMP and testing labs/)).toBeTruthy();
+    expect(within(section).getByText(/a hackathon every November/)).toBeTruthy();
+  });
+
   it("links to the Android app once it's in the store", async () => {
     await renderAbout("https://example.com/app");
     const link = screen.getByRole("link", { name: "Get the Android app" });
