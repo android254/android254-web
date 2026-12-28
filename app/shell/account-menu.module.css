@@ -1,0 +1,63 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--on-surface);
+  font: 600 0.875rem/1.4286 var(--font-body);
+  cursor: pointer;
+}
+
+.trigger:hover {
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+}
+
+.name {
+  display: none;
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 1100px) {
+  .name {
+    display: block;
+  }
+}
+
+.menu {
+  position: fixed;
+  inset: calc(var(--top-bar-height) + 8px) max(var(--page-margin), calc(50% - var(--page-max) / 2))
+    auto auto;
+  min-width: 160px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+}
+
+.item {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: 600 0.875rem/1.4286 var(--font-body);
+  text-align: start;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+}

@@ -1,7 +1,9 @@
 import { NavLink } from "react-router";
 import { oppositeTheme, type ThemeChoice } from "~/core/theme";
+import type { Viewer } from "~/core/viewer";
 import { Brand } from "~/ui/brand";
 import { ButtonLink } from "~/ui/button";
+import { AccountMenu } from "./account-menu";
 import { AndroidApp } from "./get-app";
 import { MobileMenu } from "./mobile-menu";
 import { primaryLinks } from "./navigation";
@@ -9,12 +11,13 @@ import { ThemeToggle } from "./theme-toggle";
 import styles from "./top-bar.module.css";
 
 type TopBarProps = {
+  viewer: Viewer | null;
   playStoreUrl: string | null;
   theme: ThemeChoice;
   onThemeChange: (theme: ThemeChoice) => void;
 };
 
-export function TopBar({ playStoreUrl, theme, onThemeChange }: TopBarProps) {
+export function TopBar({ viewer, playStoreUrl, theme, onThemeChange }: TopBarProps) {
   const toggle = () =>
     onThemeChange(oppositeTheme(theme, window.matchMedia("(prefers-color-scheme: dark)").matches));
 
@@ -32,16 +35,31 @@ export function TopBar({ playStoreUrl, theme, onThemeChange }: TopBarProps) {
           </ul>
         </nav>
         <div className={styles.actions}>
-          <ThemeToggle onToggle={toggle} />
-          <div className={styles.wideOnly}>
-            <ButtonLink to="/sign-in" emphasis="outlined">
-              Sign in
-            </ButtonLink>
+          <div className={viewer ? styles.besideAccount : undefined}>
+            <ThemeToggle onToggle={toggle} />
           </div>
-          <div className={styles.wideOnly}>
-            <AndroidApp playStoreUrl={playStoreUrl} emphasis="filled" />
-          </div>
-          <MobileMenu playStoreUrl={playStoreUrl} theme={theme} onThemeChange={onThemeChange} />
+          {viewer ? (
+            <div className={styles.account}>
+              <AccountMenu viewer={viewer} />
+            </div>
+          ) : (
+            <>
+              <div className={styles.wideOnly}>
+                <ButtonLink to="/sign-in" emphasis="outlined">
+                  Sign in
+                </ButtonLink>
+              </div>
+              <div className={styles.wideOnly}>
+                <AndroidApp playStoreUrl={playStoreUrl} emphasis="filled" />
+              </div>
+            </>
+          )}
+          <MobileMenu
+            signedIn={viewer !== null}
+            playStoreUrl={playStoreUrl}
+            theme={theme}
+            onThemeChange={onThemeChange}
+          />
         </div>
       </div>
     </header>

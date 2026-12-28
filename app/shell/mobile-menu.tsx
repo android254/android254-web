@@ -1,20 +1,22 @@
 import { useRef } from "react";
 import { NavLink } from "react-router";
 import type { ThemeChoice } from "~/core/theme";
-import { ButtonLink } from "~/ui/button";
+import { ButtonLink, SubmitButton } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import { IconButton } from "~/ui/icon-button";
 import { AndroidApp, IosApp } from "./get-app";
 import styles from "./mobile-menu.module.css";
 import { legalLinks, primaryLinks, type NavItem } from "./navigation";
+import { SignOutForm } from "./sign-out-form";
 
 type MobileMenuProps = {
+  signedIn: boolean;
   playStoreUrl: string | null;
   theme: ThemeChoice;
   onThemeChange: (theme: ThemeChoice) => void;
 };
 
-export function MobileMenu({ playStoreUrl, theme, onThemeChange }: MobileMenuProps) {
+export function MobileMenu({ signedIn, playStoreUrl, theme, onThemeChange }: MobileMenuProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
 
@@ -65,9 +67,15 @@ export function MobileMenu({ playStoreUrl, theme, onThemeChange }: MobileMenuPro
         <div className={styles.actions}>
           <AndroidApp playStoreUrl={playStoreUrl} emphasis="filled" />
           <IosApp />
-          <ButtonLink to="/sign-in" emphasis="outlined" onClick={close}>
-            Sign in
-          </ButtonLink>
+          {signedIn ? (
+            <SignOutForm>
+              <SubmitButton emphasis="outlined">Sign out</SubmitButton>
+            </SignOutForm>
+          ) : (
+            <ButtonLink to="/sign-in" emphasis="outlined" onClick={close}>
+              Sign in
+            </ButtonLink>
+          )}
         </div>
       </dialog>
     </>

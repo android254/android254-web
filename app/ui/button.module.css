@@ -10,6 +10,7 @@
   font: 600 0.875rem/1.4286 var(--font-body);
   text-align: center;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .button svg {
@@ -27,6 +28,7 @@
 }
 
 .outlined {
+  background: none;
   border-color: var(--outline);
   color: var(--primary);
 }

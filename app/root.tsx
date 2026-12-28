@@ -6,6 +6,7 @@ import "./ui/tokens.css";
 import "./ui/base.css";
 import { useState, type ReactNode } from "react";
 import {
+  data,
   isRouteErrorResponse,
   Links,
   Meta,
@@ -17,6 +18,7 @@ import {
 import type { Route } from "./+types/root";
 import { configContext } from "./core/config.server";
 import { parseTheme, themeCookie, type ThemeChoice } from "./core/theme";
+import { loadViewer } from "./core/viewer.server";
 import { Shell } from "./shell/shell";
 import { Message, NotFoundMessage } from "./ui/message";
 
@@ -24,13 +26,19 @@ export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
 ];
 
-export function loader({ request, context }: Route.LoaderArgs) {
-  return {
-    theme: parseTheme(request.headers.get("Cookie")),
-    playStoreUrl: context.get(configContext).playStoreUrl,
-    origin: new URL(request.url).origin,
-    year: new Date().getFullYear(),
-  };
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const config = context.get(configContext);
+  const { viewer, headers } = await loadViewer(request, config);
+  return data(
+    {
+      viewer,
+      theme: parseTheme(request.headers.get("Cookie")),
+      playStoreUrl: config.playStoreUrl,
+      origin: new URL(request.url).origin,
+      year: new Date().getFullYear(),
+    },
+    { headers },
+  );
 }
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -66,6 +74,7 @@ function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <Shell
+      viewer={root?.viewer ?? null}
       playStoreUrl={root?.playStoreUrl ?? null}
       year={root?.year ?? new Date().getFullYear()}
       theme={theme}
@@ -76,7 +85,8 @@ function SiteShell({ children }: { children: ReactNode }) {
   );
 }
 
-// The theme is set on <html> directly, so the root loader has nothing new to say after a navigation.
+// The theme is set on <html> directly, and signing in or out loads a new page, so the root loader
+// has nothing new to say after a navigation.
 export function shouldRevalidate() {
   return false;
 }
