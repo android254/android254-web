@@ -1,0 +1,88 @@
+.title {
+  margin-top: 4px;
+  font: 700 2rem/1.15 var(--font-display);
+  letter-spacing: -0.5px;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.going {
+  font-weight: 600;
+}
+
+.facts,
+.sessions,
+.sponsors,
+.speakers {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts {
+  gap: 16px;
+}
+
+.facts li {
+  display: flex;
+  gap: 12px;
+}
+
+.facts svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.facts div {
+  min-width: 0;
+}
+
+.sessions > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding-block: 20px;
+}
+
+.sessions > li:first-child {
+  padding-top: 8px;
+}
+
+.sessions > li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.time {
+  flex: none;
+  width: min(11.5rem, 100%);
+  color: var(--primary);
+  font: 500 0.875rem/1.75rem var(--font-mono);
+}
+
+.session {
+  display: grid;
+  flex: 1 1 min(16rem, 100%);
+  gap: 4px;
+  min-width: 0;
+}
+
+.session h3 {
+  font: 600 1.125rem/1.75rem var(--font-body);
+}
+
+.speakers {
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.break .time,
+.break h3 {
+  color: var(--on-surface-variant);
+}
+
+.sponsors {
+  gap: 8px;
+}

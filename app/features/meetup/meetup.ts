@@ -1,6 +1,8 @@
-export type MeetupTalk = { id: string; title: string; time: string; speakers: string[] };
+export const eventsPath = "/events";
+export const eventPath = (id: string) => `${eventsPath}/${encodeURIComponent(id)}`;
 
-export type Meetup = {
+export type MeetupSummary = {
+  id: string;
   title: string;
   startsAt: string;
   date: string;
@@ -12,5 +14,53 @@ export type Meetup = {
   seatsLeft: number | null;
   goingCount: number;
   sessionCount: number;
-  talks: MeetupTalk[];
+  isCancelled: boolean;
+  isOver: boolean;
 };
+
+export type MeetupTalk = { id: string; title: string; time: string; speakers: string[] };
+
+// The next one, with what's on.
+export type Meetup = MeetupSummary & { talks: MeetupTalk[] };
+
+export type Speaker = { id: string; name: string; about: string };
+
+export type Session = {
+  id: string;
+  title: string;
+  description: string;
+  isBreak: boolean;
+  // Such as "Panel". Null for a talk.
+  format: string | null;
+  time: string;
+  room: string | null;
+  speakers: Speaker[];
+};
+
+export type MeetupDetails = MeetupSummary & {
+  chapter: string;
+  description: string;
+  doorsOpen: string;
+  ends: string;
+  directions: string | null;
+  mapUrl: string | null;
+  // Only for members who are going.
+  joinUrl: string | null;
+  sessions: Session[];
+  sponsors: { name: string; url: string | null; isHost: boolean }[];
+};
+
+// "none" is a member who hasn't answered, or who cancelled.
+export type Rsvp =
+  { status: "none" } | { status: "going" } | { status: "waitlisted"; position: number };
+
+export function seatsLabel(seatsLeft: number | null): string {
+  if (seatsLeft === null) return "Free";
+  if (seatsLeft === 0) return "Full";
+  return `Free · ${seatsLeft} ${seatsLeft === 1 ? "seat" : "seats"} left`;
+}
+
+export const sessionsLabel = (count: number) => `${count} ${count === 1 ? "session" : "sessions"}`;
+
+export const goingLabel = (count: number) =>
+  count === 0 ? "Be the first to go" : `${count} going`;

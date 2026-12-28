@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { Talk } from "~/features/speak/talk";
 import { progressOf } from "~/features/speak/talk-progress";
@@ -8,6 +7,8 @@ import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
 import { Icon, type IconName } from "~/ui/icon";
 import { InlineNote } from "~/ui/inline-note";
+import { Section, Sections } from "~/ui/section";
+import { TwoColumns } from "~/ui/two-columns";
 import { StatusBadge } from "~/ui/status-badge";
 import { EditPhoto } from "./edit-photo";
 import {
@@ -51,16 +52,17 @@ export function ProfilePage(props: ProfilePageProps) {
   const chapter = chapters.find(({ id }) => id === profile.homeChapterId);
   const followed = topicsOf(profile, topics);
   return (
-    <div className={styles.columns}>
-      {updated && (
-        <div className={styles.updated} role="status">
+    <TwoColumns
+      notice={
+        updated && (
           <InlineNote title={updated === "profile" ? "Profile updated" : "Topics updated"}>
             The app shows it too, the next time it loads your profile.
           </InlineNote>
-        </div>
-      )}
-      <Identity profile={profile} city={chapter?.city ?? null} />
-      <div className={styles.sections}>
+        )
+      }
+      side={<Identity profile={profile} city={chapter?.city ?? null} />}
+    >
+      <Sections>
         {activity ? (
           <Section title="Your community journey" note={`${activity.season} season`}>
             <Journey activity={activity} />
@@ -109,8 +111,8 @@ export function ProfilePage(props: ProfilePageProps) {
           saved={visibilityOf(profile)}
           result={result}
         />
-      </div>
-    </div>
+      </Sections>
+    </TwoColumns>
   );
 }
 
@@ -118,7 +120,7 @@ function Identity({ profile, city }: { profile: Profile; city: string | null }) 
   const { displayName, headline, location, links } = profile;
   const badges = badgesOf(profile);
   return (
-    <div className={styles.side}>
+    <>
       <BackLink to="/">Home</BackLink>
       <EditPhoto profile={profile} />
       <header>
@@ -146,7 +148,7 @@ function Identity({ profile, city }: { profile: Profile; city: string | null }) 
         </ButtonLink>
       </div>
       <Links links={links} />
-    </div>
+    </>
   );
 }
 
@@ -179,32 +181,6 @@ function Links({ links }: { links: readonly ProfileLink[] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-type SectionProps = {
-  title: string;
-  action?: { to: string; label: string };
-  note?: string;
-  children: ReactNode;
-};
-
-function Section({ title, action, note, children }: SectionProps) {
-  return (
-    <section>
-      <div className={styles.heading}>
-        <h2>{title}</h2>
-        {note && <span className={styles.state}>{note}</span>}
-        {action && (
-          <div className={styles.action}>
-            <ButtonLink to={action.to} emphasis="text">
-              {action.label}
-            </ButtonLink>
-          </div>
-        )}
-      </div>
-      {children}
-    </section>
   );
 }
 

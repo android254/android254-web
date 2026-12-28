@@ -1,13 +1,7 @@
 import { Icon } from "~/ui/icon";
 import { StatusBadge } from "~/ui/status-badge";
 import styles from "./event-card-featured.module.css";
-import type { Meetup } from "~/features/meetup/meetup";
-
-function seatsLabel(seatsLeft: number | null) {
-  if (seatsLeft === null) return "Free";
-  if (seatsLeft === 0) return "Full";
-  return `Free · ${seatsLeft} ${seatsLeft === 1 ? "seat" : "seats"} left`;
-}
+import { seatsLabel, type Meetup } from "~/features/meetup/meetup";
 
 export function EventCardFeatured({ meetup }: { meetup: Meetup | null }) {
   return (

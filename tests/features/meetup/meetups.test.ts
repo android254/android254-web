@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readConfig } from "~/core/config.server";
-import { loadNextMeetup } from "~/features/meetup/next-meetup.server";
+import { loadMeetups, loadNextMeetup } from "~/features/meetup/meetups.server";
 
 const config = readConfig({
   SUPABASE_URL: "https://project.supabase.test",
@@ -12,7 +12,9 @@ const event = {
   id: "evt",
   title: "January meetup",
   starts_at: "2027-01-24T06:30:00+00:00",
+  ends_at: "2100-01-24T10:00:00+00:00",
   capacity: 80,
+  status: "SCHEDULED",
   venue: { name: "iHub Nairobi", address: "Senteu Plaza" },
   sessions: [
     {
@@ -34,7 +36,9 @@ function stubBackend(events: () => Response, counts = { going_count: 42, session
   vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
     const url = new URL(input instanceof Request ? input.url : input);
     requests.push(url);
-    return url.pathname.endsWith("/event_counts") ? Response.json(counts) : events();
+    return url.pathname.endsWith("/event_counts")
+      ? Response.json([{ event_id: "evt", ...counts }])
+      : events();
   });
   return requests;
 }
@@ -43,6 +47,9 @@ describe("loadNextMeetup", () => {
   it("shows the date and time in Nairobi", async () => {
     stubBackend(() => Response.json([event]));
     expect(await loadNextMeetup(config)).toEqual({
+      id: "evt",
+      isCancelled: false,
+      isOver: false,
       title: "January meetup",
       startsAt: "2027-01-24T06:30:00.000Z",
       date: "Jan 24, 2027",
@@ -97,5 +104,21 @@ describe("loadNextMeetup", () => {
 
   it("is null when Supabase isn't configured", async () => {
     expect(await loadNextMeetup(readConfig({}))).toBeNull();
+  });
+});
+
+describe("loadMeetups", () => {
+  it("splits them by when they end", async () => {
+    const requests = stubBackend(() => Response.json([event]));
+    const meetups = await loadMeetups(config);
+    expect(meetups?.upcoming[0]).toMatchObject({ id: "evt", goingCount: 42, seatsLeft: 38 });
+    const ends = requests.map((request) => request.searchParams.get("ends_at")?.split(".")[0]);
+    expect(ends.slice(0, 2)).toEqual(["gt", "lte"]);
+  });
+
+  it("is null when the backend fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    stubBackend(() => Response.json({ message: "Down" }, { status: 400 }));
+    expect(await loadMeetups(config)).toBeNull();
   });
 });

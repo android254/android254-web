@@ -3,6 +3,8 @@ import { Link, useFetcher } from "react-router";
 import { BackLink } from "~/ui/back-link";
 import { Chips } from "~/ui/chips";
 import { InlineNote } from "~/ui/inline-note";
+import { Section, Sections } from "~/ui/section";
+import { TwoColumns } from "~/ui/two-columns";
 import { AutosaveSection, type SaveResult } from "./autosave-section";
 import { profilePath, type Profile } from "./profile";
 import page from "./profile-page.module.css";
@@ -32,18 +34,21 @@ export function SettingsPage(props: SettingsPageProps) {
   const { profile, chapters, notifications, result, theme, signOut } = props;
   const resultOf = (group: SettingsGroup) => (result?.group === group ? result : undefined);
   return (
-    <div className={page.columns}>
-      <div className={page.side}>
-        <BackLink to={profilePath}>Your profile</BackLink>
-        <header>
-          <h1 className={page.title}>Settings</h1>
-          <p className={page.quiet}>
-            Changes save by themselves. Who can find you is on{" "}
-            <Link to={profilePath}>your profile</Link>.
-          </p>
-        </header>
-      </div>
-      <div className={page.sections}>
+    <TwoColumns
+      side={
+        <>
+          <BackLink to={profilePath}>Your profile</BackLink>
+          <header>
+            <h1 className={page.title}>Settings</h1>
+            <p className={page.quiet}>
+              Changes save by themselves. Who can find you is on{" "}
+              <Link to={profilePath}>your profile</Link>.
+            </p>
+          </header>
+        </>
+      }
+    >
+      <Sections>
         {notifications ? (
           <SavedSwitches
             title="Notifications"
@@ -67,10 +72,7 @@ export function SettingsPage(props: SettingsPageProps) {
           />
         )}
         {theme}
-        <section>
-          <div className={page.heading}>
-            <h2>Account</h2>
-          </div>
+        <Section title="Account">
           <p className={page.quiet}>
             You sign in with GitHub, as {profile.githubHandle}. It’s the same account as in the app.
           </p>
@@ -78,9 +80,9 @@ export function SettingsPage(props: SettingsPageProps) {
             {signOut}
             <Link to="/delete-account">Delete your account</Link>
           </div>
-        </section>
-      </div>
-    </div>
+        </Section>
+      </Sections>
+    </TwoColumns>
   );
 }
 

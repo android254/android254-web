@@ -1,0 +1,30 @@
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 40px;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 48px;
+}
+
+.heading h2 {
+  font: 700 1.25rem/1.4 var(--font-display);
+}
+
+/* The text of the button ends where the rows below it do. */
+.action {
+  margin-inline-end: -9px;
+}
+
+.note {
+  flex: none;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}

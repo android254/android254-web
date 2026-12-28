@@ -1,7 +1,7 @@
 import { Form, useNavigation } from "react-router";
 import { Button } from "~/ui/button";
 import { InlineNote } from "~/ui/inline-note";
-import styles from "./delete-talk.module.css";
+import { PopoverDialog } from "~/ui/popover-dialog";
 import { isSent, type Talk } from "./talk";
 import { talkPath } from "./talk-steps";
 
@@ -13,7 +13,6 @@ const problems: Record<DeleteProblem, string> = {
   signedOut: "You’re signed out. Sign in and try again.",
 };
 
-// The browser opens and closes the popover itself, so this works before scripts load.
 export function DeleteTalk({ talk, problem }: { talk: Talk; problem?: DeleteProblem }) {
   const isDeleting = useNavigation().formData?.get("intent") === "delete";
   const id = `delete-${talk.id}`;
@@ -22,21 +21,25 @@ export function DeleteTalk({ talk, problem }: { talk: Talk; problem?: DeleteProb
       <Button emphasis="text" popoverTarget={id}>
         Delete
       </Button>
-      <div
-        className={styles.dialog}
+      <PopoverDialog
         id={id}
-        popover="auto"
-        role="dialog"
-        aria-labelledby={`${id}-title`}
+        title="Delete this talk?"
+        text={
+          <>
+            <strong>{talk.title || "Untitled talk"}</strong> will be gone for good
+            {isSent(talk) && ", and reviewers won’t see it any more"}.
+          </>
+        }
+        problem={
+          problem &&
+          !isDeleting && (
+            <InlineNote tone="error" title="Couldn’t delete your talk">
+              {problems[problem]}
+            </InlineNote>
+          )
+        }
       >
-        <h3 className={styles.title} id={`${id}-title`}>
-          Delete this talk?
-        </h3>
-        <p>
-          <strong>{talk.title || "Untitled talk"}</strong> will be gone for good
-          {isSent(talk) && ", and reviewers won’t see it any more"}.
-        </p>
-        <Form className={styles.actions} method="post" action={talkPath(talk.id)}>
+        <Form method="post" action={talkPath(talk.id)}>
           <Button emphasis="text" popoverTarget={id}>
             Keep it
           </Button>
@@ -44,14 +47,7 @@ export function DeleteTalk({ talk, problem }: { talk: Talk; problem?: DeleteProb
             Delete talk
           </Button>
         </Form>
-        <div role="alert">
-          {problem && !isDeleting && (
-            <InlineNote tone="error" title="Couldn’t delete your talk">
-              {problems[problem]}
-            </InlineNote>
-          )}
-        </div>
-      </div>
+      </PopoverDialog>
     </>
   );
 }

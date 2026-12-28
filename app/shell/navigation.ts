@@ -3,6 +3,7 @@ import type { IconName } from "~/ui/icon";
 export type NavItem = { label: string; to: string; icon: IconName };
 
 export const primaryLinks: NavItem[] = [
+  { label: "Events", to: "/events", icon: "event" },
   { label: "About", to: "/about", icon: "info" },
   { label: "Sponsors", to: "/sponsor", icon: "business" },
   { label: "Call for Speakers", to: "/speak", icon: "mic" },
@@ -26,6 +27,7 @@ export const footerGroups: { title: string; links: { label: string; to: string }
   {
     title: "Community",
     links: [
+      { label: "Events", to: "/events" },
       { label: "About us", to: "/about" },
       { label: "Code of conduct", to: "/code-of-conduct" },
       { label: "Our sponsors", to: "/sponsors" },

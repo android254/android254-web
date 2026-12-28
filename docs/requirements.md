@@ -25,11 +25,18 @@ What the website does today. Update this file in the same pull request as any ch
 ## Home page
 
 - `/` says what the community is, beside the next meetup in any chapter, drawn as a ticket: its date, place, seats left and first three talks with their speakers. Breaks are left out.
-- With no upcoming meetup, or when it can't be loaded within three seconds, the ticket says "Date to be confirmed".
-- The ticket ends with "Your talk", which opens the call for speakers.
-- "Join the community" opens sign-in. Members see "My talks" instead.
-- "Save your place in the app" shows once `PLAY_STORE_URL` is set, unless the meetup is full.
+- With no upcoming meetup, or when it can't be loaded within three seconds, the ticket says "Date to be confirmed". It ends with "Your talk", which opens the call for speakers.
+- "Join the community" opens sign-in. Members see "See all events" instead.
+- The card shows how many are going, the seats left, and the member's RSVP or a button to give one. "View event and sessions" opens the event.
 - Below it are links to About us, the sponsor page and the gift page.
+
+## Events
+
+- `/events` lists what's coming in every chapter, then the last 20 past events. Cancelled ones stay listed until their date has passed. A member sees which ones they're going to.
+- `/events/:id` has the date, place, directions, how many are going, seats left, what it's about, the sessions with their speakers, and the sponsors.
+- Members RSVP on the event or on the home page's card, and cancel on the event. It's the same RSVP as in the app. A full event has a waitlist. A signed-out visitor signs in first and comes back to the event.
+- The link to an online event is only shown to members who are going. The venue's Wi-Fi details are never loaded.
+- Everything works without JavaScript.
 
 ## About us
 
@@ -103,7 +110,7 @@ What the website does today. Update this file in the same pull request as any ch
 - "Edit topics" follows up to 50 topics. Up to 10 can be the member's own, and one they untick is deleted when they save. A name that's already listed picks that topic.
 - Save is only active while something differs from what's saved. Leaving either form with changes asks first.
 - Deleting the account is explained on its own page.
-- Connections, the QR code, saved jobs, notifications, RSVPs and other members' profiles are only in the app.
+- Connections, the QR code, saved jobs, notifications and other members' profiles are only in the app.
 
 ## Legal pages
 

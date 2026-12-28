@@ -19,7 +19,7 @@
   font: 700 1.5rem/1.3333 var(--font-display);
 }
 
-.actions {
+.actions form {
   display: flex;
   flex-wrap: wrap;
   justify-content: end;

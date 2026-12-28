@@ -1,0 +1,22 @@
+import { data } from "react-router";
+import { configContext } from "~/core/config.server";
+import { pageMeta } from "~/core/meta";
+import { EventsPage } from "~/features/meetup/events-page";
+import { loadMeetups } from "~/features/meetup/meetups.server";
+import { openRsvps } from "~/features/meetup/rsvps.server";
+import type { Route } from "./+types/events";
+
+export function meta() {
+  return pageMeta("Events", "Free Android and Kotlin meetups in Nairobi, Kampala and online.");
+}
+
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const config = context.get(configContext);
+  const rsvps = openRsvps(request, config);
+  const [meetups, goingTo] = await Promise.all([loadMeetups(config), rsvps.goingTo()]);
+  return data({ meetups, goingTo }, { status: meetups ? 200 : 503, headers: rsvps.headers });
+}
+
+export default function EventsRoute({ loaderData }: Route.ComponentProps) {
+  return <EventsPage {...loaderData} />;
+}
