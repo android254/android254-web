@@ -22,6 +22,12 @@ What the website does today. Update this file in the same pull request as any ch
 - "Get the Android app" links to Google Play once `PLAY_STORE_URL` is set. Until then it says "Coming soon".
 - Pages that are linked but not built show "Coming soon". They're listed in `plannedPages` in `app/shell/navigation.ts`.
 
+## About us
+
+- `/about` says who we are and shows the community's numbers: developers, meetups, talks and cities.
+- It links to the Android app once `PLAY_STORE_URL` is set. Until then both apps say "Coming soon".
+- "Join the next meetup" from the design is left out until it has somewhere to go ([#87](https://github.com/android254/android254-web/issues/87)).
+
 ## Sign-in
 
 - Members sign in with GitHub, on the same account as in the app. The sign-in page isn't built yet ([#48](https://github.com/android254/android254-web/issues/48)), so nothing on the site starts a sign-in.
