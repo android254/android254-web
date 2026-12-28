@@ -15,12 +15,14 @@ afterEach(cleanup);
 const sent = { type: "SUBMITTED", at: "2027-01-11T21:30:00Z" } as const;
 const topics = ["Compose", "Kotlin", "Ktor", "Testing"].map((name) => ({ id: name, name }));
 
+const months = ["2027-01", "2027-02"];
+
 async function openStep(step: string, draft: Partial<Talk> = {}, action?: () => unknown) {
   const Stub = createRoutesStub([
     {
       path: "/speak/:step",
       Component: TalkFormRoute as never,
-      loader: () => ({ talk: talk(draft), topics }),
+      loader: () => ({ talk: talk(draft), topics, months }),
       action,
     },
   ]);
@@ -54,6 +56,21 @@ describe("talk form", () => {
     expect(screen.getByRole<HTMLInputElement>("radio", { name: /^Workshop/ }).checked).toBe(true);
     const picked = screen.getAllByRole<HTMLInputElement>("checkbox").filter((it) => it.checked);
     expect(picked.map((it) => it.value)).toEqual(["Ktor"]);
+  });
+
+  const monthChoices = () =>
+    within(screen.getByRole("radiogroup", { name: "When would you like to speak?" }))
+      .getAllByRole<HTMLInputElement>("radio")
+      .map((it) => `${it.labels?.[0]?.textContent}${it.checked ? " (picked)" : ""}`);
+
+  it("offers any month first, then the open ones", async () => {
+    await openStep("pitch");
+    expect(monthChoices()).toEqual(["Any month (picked)", "Jan 2027", "Feb 2027"]);
+  });
+
+  it("keeps showing a saved month that isn't open any more", async () => {
+    await openStep("pitch", { preferredMonth: "2026-10" });
+    expect(monthChoices()).toEqual(["Any month", "Oct 2026 (picked)", "Jan 2027", "Feb 2027"]);
   });
 
   it("goes back from every step but the first, which leads to My talks", async () => {
@@ -174,7 +191,7 @@ describe("talk form", () => {
       {
         path: "/speak/:step",
         Component: TalkFormRoute as never,
-        loader: () => ({ talk: talk(), topics }),
+        loader: () => ({ talk: talk(), topics, months }),
         action: async ({ request }) => {
           form = await request.formData();
           return redirect("/speak/materials?talk=t1");

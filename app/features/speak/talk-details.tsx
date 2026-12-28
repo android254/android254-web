@@ -6,6 +6,7 @@ import { DeleteTalk, type DeleteProblem } from "./delete-talk";
 import { formats, levels, type Talk, type Topic } from "./talk";
 import { firstUnfinishedStep } from "./talk-answers";
 import styles from "./talk-details.module.css";
+import { monthLabel } from "./talk-months";
 import { progressOf } from "./talk-progress";
 import { TalkStages } from "./talk-stages";
 import { stepPath, talksPath } from "./talk-steps";
@@ -40,6 +41,7 @@ export function TalkDetails({ talk, topics, deleteProblem }: TalkDetailsProps) {
       <header>
         <p className={`overline ${styles.format}`}>
           {format && `${format.title} · ${format.minutes} min`}
+          {talk.preferredMonth && ` · ${monthLabel(talk.preferredMonth)}`}
         </p>
         <div className={styles.heading}>
           <h2 className={styles.title} ref={heading} tabIndex={-1}>

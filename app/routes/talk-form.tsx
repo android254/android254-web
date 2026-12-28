@@ -5,6 +5,7 @@ import { SpeakPage } from "~/features/speak/speak-page";
 import { isPanelComplete, isSent, newTalk, type Topic } from "~/features/speak/talk";
 import {
   findErrors,
+  findMonthError,
   firstUnfinishedStep,
   OWN_TOPICS_MAX,
   readAnswers,
@@ -57,7 +58,11 @@ export async function loader({ request, url, params, context }: Route.LoaderArgs
 
   const id = talkIdIn(request);
   if (!id) {
-    const [mine, topics] = await Promise.all([talks.list(), talks.topics()]);
+    const [mine, topics, months] = await Promise.all([
+      talks.list(),
+      talks.topics(),
+      talks.months(),
+    ]);
     if (!mine.ok) return mine.reason === "signedOut" ? signIn() : unavailable();
     if (mine.value.items.length > 0) return go(talksPath);
     if (step.name !== "pitch") return go("/speak/pitch");
@@ -66,13 +71,15 @@ export async function loader({ request, url, params, context }: Route.LoaderArgs
     const draft = {
       talk: newTalk(crypto.randomUUID()),
       topics: topics.value.items,
+      months,
     };
     return data(stepData(step, draft, false), { headers });
   }
 
-  const [found, topics] = await Promise.all([
+  const [found, topics, months] = await Promise.all([
     talks.load(id),
     step.name === "pitch" ? talks.topics() : null,
+    step.name === "pitch" ? talks.months() : null,
   ]);
   if (!found.ok && found.reason === "signedOut") return signIn();
   if (!found.ok && found.reason !== "notFound") return unavailable();
@@ -84,7 +91,7 @@ export async function loader({ request, url, params, context }: Route.LoaderArgs
 
   const talk = found.ok ? found.value : newTalk(id);
   if (!stepsFor(talk.format).includes(step)) return go(stepPath("pitch", id));
-  const draft = { talk, topics: topics?.value.items ?? null };
+  const draft = { talk, topics: topics?.value.items ?? null, months };
   return data(stepData(step, draft, url.searchParams.has("check")), { headers });
 }
 
@@ -255,21 +262,31 @@ export async function clientLoader({ request, params, serverLoader }: Route.Clie
   await finishSaving();
   const loaded = await serverLoader();
   if (!loaded.talk) return loaded;
-  const kept = keepDraft({ ...loaded, topics: step.name === "pitch" ? loaded.topics : null });
+  const kept = keepDraft({
+    ...loaded,
+    topics: step.name === "pitch" ? loaded.topics : null,
+    months: step.name === "pitch" ? loaded.months : null,
+  });
   // A new talk gets its own address, so the browser's Back button finds it.
   if (!id) throw redirect(stepPath("pitch", kept.talk.id));
   return { ...loaded, talk: kept.talk };
 }
 clientLoader.hydrate = true as const;
 
-type OpenDraft = Pick<Draft, "talk" | "topics">;
+type OpenDraft = Pick<Draft, "talk" | "topics" | "months">;
 
 // `check` means the backend sent the talk back to this step.
-function stepData(step: TalkStep, { talk, topics }: OpenDraft, check: boolean) {
+function stepData(step: TalkStep, { talk, topics, months }: OpenDraft, check: boolean) {
   return {
     talk,
     topics: topics ?? [],
-    errors: check ? findErrors(step.name, talk) : undefined,
+    months: months ?? [],
+    errors: check
+      ? {
+          ...findErrors(step.name, talk),
+          ...(step.name === "pitch" && findMonthError(talk, months ?? [])),
+        }
+      : undefined,
     problem: check && step.name === "panel" ? ("panel" as const) : undefined,
   };
 }
@@ -391,13 +408,14 @@ export default function TalkFormRoute({ params, loaderData, actionData }: Route.
   if (!loaderData.talk) {
     return <TalkUnavailable title="Couldn’t open your talk" retry={loaderData.retry} />;
   }
-  const { talk, topics, errors, problem } = loaderData;
+  const { talk, topics, months, errors, problem } = loaderData;
   return (
     <SpeakPage step={step.name} talk={talk}>
       <TalkForm
         step={step}
         talk={talk}
         topics={topics}
+        months={months}
         result={actionData ?? { errors, problem }}
       />
     </SpeakPage>

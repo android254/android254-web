@@ -50,6 +50,11 @@ export function openTalks(request: Request, config: SiteConfig) {
       }),
     findMembers: (name: string) =>
       call<{ items: PanelMember[] }>(`members?${new URLSearchParams({ q: name, limit: "10" })}`),
+    // The months a talk can be for. The form still works without them.
+    months: async (): Promise<string[]> => {
+      const loaded = await call<{ items: string[] }>("me/talk-months");
+      return loaded.ok ? loaded.value.items : [];
+    },
     // Everyone's topics, then the member's own. `followed` has the IDs of the ones on their profile.
     topics: async (): Promise<ApiResult<{ items: Topic[]; followed: string[] }>> => {
       const [shared, mine] = await Promise.all([

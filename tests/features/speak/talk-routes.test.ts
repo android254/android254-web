@@ -69,6 +69,14 @@ describe("opening a step", () => {
     });
   });
 
+  it("offers the open months, and still opens without them", async () => {
+    const items = ["2027-01", "2027-02"];
+    fakeApi({ ...topicAnswers, "GET me/talk-months": { status: 200, body: { items } } });
+    expect((await open("/speak/pitch?talk=t1")).data).toMatchObject({ months: items });
+    fakeApi(topicAnswers);
+    expect((await open("/speak/pitch?talk=t1")).data).toMatchObject({ months: [] });
+  });
+
   it("only asks a panel about its speakers", async () => {
     fakeApi({ [`GET ${TALK}`]: { status: 200, body: talk({ format: "PANEL" }) } });
     expect((await open("/speak/experience?talk=t1")).to).toBe("/speak/pitch?talk=t1");

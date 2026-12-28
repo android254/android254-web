@@ -36,6 +36,8 @@ export type Talk = {
   panelists: PanelInvite[];
   // The part the author plays on a panel.
   ownRole: PanelRole;
+  // Such as "2027-03", or null for any month.
+  preferredMonth: string | null;
   status: TalkStatus;
 };
 
@@ -93,6 +95,7 @@ export function newTalk(id: string): Talk {
     materialLinks: [],
     panelists: [],
     ownRole: "PANELIST",
+    preferredMonth: null,
     status: { type: "DRAFT", lastSavedAt: "" },
   };
 }

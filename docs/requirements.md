@@ -66,7 +66,8 @@ What the website does today. Update this file in the same pull request as any ch
 - "Continue" and "Back" open the next step at once, and the browser saves in the background. The form says when it's saving, saved or couldn't save, and sends a failed save again with the next one. Leaving the page before it's saved asks first. Without JavaScript, each step is saved before the next one opens.
 - A member can add their own track when none fits. It's created as a topic on their profile, with the app's rules: 2 to 30 characters, no links, and up to 10 of their own. A name that's already listed picks that track.
 - A panel has "Panel speakers" in place of "Experience", as in the app. The author picks their role, finds members by name and invites them as a panelist or moderator. It needs one moderator and 2 to 4 invited speakers before the next step.
-- The month and the live poll question aren't in the form, because the backend can't store them yet.
+- The pitch asks when someone would like to speak: any month, or one of the months the backend has open. Those are the next 12, without November and December. If they can't be loaded, the question is left out. A saved month that isn't open any more has to be changed before the talk is submitted. My talks shows the month.
+- The live poll question isn't in the form, because the backend can't store it yet.
 - Signed-out visitors who open a step go to `/sign-in`, then come back to the same step.
 - A list of the steps, with a tick on each finished one, opens any of them. It sits beside the form on wide screens and in a row above it on small ones, where the buttons stay at the bottom of the screen.
 - Moving to another step puts the keyboard at its title.

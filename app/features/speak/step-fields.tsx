@@ -18,6 +18,7 @@ import {
   TRACKS_MAX,
   type TalkErrors,
 } from "./talk-answers";
+import { monthLabel } from "./talk-months";
 import type { StepName } from "./talk-steps";
 
 type StepFieldsProps = {
@@ -25,6 +26,8 @@ type StepFieldsProps = {
   // The author's role before any change on this page.
   savedRole: PanelRole;
   topics: readonly Topic[];
+  // The months open for talks, or none when they couldn't be loaded.
+  months: readonly string[];
   errors: TalkErrors;
   search?: MemberSearch;
   // The track that was just added.
@@ -59,7 +62,18 @@ function optionsFor(talk: Talk) {
   return formatOptions.filter(({ value }) => (value === "PANEL") === (talk.format === "PANEL"));
 }
 
-function PitchFields({ talk, topics, errors, addedTopic }: StepFieldsProps) {
+const ANY_MONTH = "any";
+
+// Keeps the saved month in the list, even if it isn't open any more.
+function monthOptions({ preferredMonth }: Talk, months: readonly string[]) {
+  const listed = [...new Set(preferredMonth ? [...months, preferredMonth] : months)].sort();
+  return [
+    { value: ANY_MONTH, label: "Any month" },
+    ...listed.map((month) => ({ value: month, label: monthLabel(month, { short: true }) })),
+  ];
+}
+
+function PitchFields({ talk, topics, months, errors, addedTopic }: StepFieldsProps) {
   const sending = useNavigation().formData?.get("intent");
   // The loaded topics get the added one a moment later.
   const isListed = !addedTopic || topics.some(({ id }) => id === addedTopic.id);
@@ -82,6 +96,17 @@ function PitchFields({ talk, topics, errors, addedTopic }: StepFieldsProps) {
         options={optionsFor(talk)}
         defaultValue={talk.format}
       />
+      {months.length > 0 && (
+        <Chips
+          label="When would you like to speak?"
+          name="month"
+          pickOne
+          options={monthOptions(talk, months)}
+          defaultValues={[talk.preferredMonth ?? ANY_MONTH]}
+          hint="Keep “Any month” if you’re flexible"
+          error={errors.preferredMonth}
+        />
+      )}
       {/* A new key shows the tracks the server chose, including the added one. */}
       <div className={styles.tracks} key={addedTopic?.id}>
         <Chips

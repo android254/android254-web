@@ -53,10 +53,11 @@ type TalkFormProps = {
   step: TalkStep;
   talk: Talk;
   topics: readonly Topic[];
+  months: readonly string[];
   result: TalkFormResult;
 };
 
-export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
+export function TalkForm({ step, talk, topics, months, result }: TalkFormProps) {
   const steps = stepsFor(talk.format);
   const index = steps.indexOf(step);
   const sent = isSent(talk);
@@ -118,6 +119,7 @@ export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
         talk={{ ...talk, ...result.answers }}
         savedRole={talk.ownRole}
         topics={topics}
+        months={months}
         errors={result.errors ?? {}}
         search={result.search}
         addedTopic={result.addedTopic}
