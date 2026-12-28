@@ -25,6 +25,7 @@ What the website does today. Update this file in the same pull request as any ch
 ## About us
 
 - `/about` says who we are and shows the community's numbers: developers, meetups, talks and cities.
+- "What we do" covers monthly meetups, workshops and DevFest. The design's links from each one are left out until they have somewhere to go ([#87](https://github.com/android254/android254-web/issues/87)).
 - It links to the Android app once `PLAY_STORE_URL` is set. Until then both apps say "Coming soon".
 - "Join the next meetup" from the design is left out until it has somewhere to go ([#87](https://github.com/android254/android254-web/issues/87)).
 

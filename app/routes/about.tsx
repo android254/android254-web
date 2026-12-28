@@ -3,6 +3,7 @@ import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { AboutHero } from "~/features/about/about-hero";
 import { CommunityNumbers } from "~/features/about/community-numbers";
+import { WhatWeDo } from "~/features/about/what-we-do";
 import { AndroidApp, IosApp } from "~/shell/get-app";
 
 export function meta() {
@@ -28,6 +29,7 @@ export default function About({ loaderData: { playStoreUrl } }: Route.ComponentP
         }
       />
       <CommunityNumbers />
+      <WhatWeDo />
     </>
   );
 }
