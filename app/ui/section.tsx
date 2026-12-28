@@ -10,10 +10,12 @@ type SectionProps = {
   title: string;
   action?: { to: string; label: string };
   note?: string;
+  // In place of a link, such as a form.
+  control?: ReactNode;
   children: ReactNode;
 };
 
-export function Section({ title, action, note, children }: SectionProps) {
+export function Section({ title, action, note, control, children }: SectionProps) {
   return (
     <section>
       <div className={styles.heading}>
@@ -26,6 +28,7 @@ export function Section({ title, action, note, children }: SectionProps) {
             </ButtonLink>
           </div>
         )}
+        {control && <div className={styles.action}>{control}</div>}
       </div>
       {children}
     </section>

@@ -1,0 +1,133 @@
+.title {
+  font: 700 2.25rem/1.1 var(--font-display);
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.title + .quiet {
+  margin-top: 8px;
+}
+
+.content {
+  min-width: 0;
+}
+
+.content:focus {
+  outline: none;
+}
+
+.problem:empty {
+  display: none;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-block: 16px;
+}
+
+.list li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.unread .meta span:first-child {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.unread .meta time::after {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-start: 8px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  content: "";
+}
+
+.name {
+  font: 500 1rem/1.5 var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+.unread .name {
+  font-weight: 700;
+}
+
+.name a,
+.name button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The whole row can be pressed. */
+.name a::after,
+.name button::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.name a:focus-visible,
+.name button:focus-visible {
+  outline: none;
+}
+
+.name a:focus-visible::after,
+.name button:focus-visible::after {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--primary);
+}
+
+.list li:hover a,
+.list li:hover .name button {
+  color: var(--primary);
+}
+
+/* The text of the button starts where the text above it does. */
+.mark {
+  margin-block-end: -12px;
+  margin-inline-start: -9px;
+}
+
+.empty {
+  margin-top: 16px;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

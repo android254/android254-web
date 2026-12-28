@@ -1,4 +1,9 @@
-export type Viewer = { name: string; photoUrl: string | null };
+export type Viewer = {
+  name: string;
+  photoUrl: string | null;
+  // Of their notifications. 0 too when it couldn't be loaded.
+  unreadCount: number;
+};
 
 // Pages may load pictures from here and from our own storage. The security policy in
 // entry.server.tsx enforces it.

@@ -15,3 +15,8 @@
 .button:hover {
   background: color-mix(in srgb, var(--on-surface) 8%, transparent);
 }
+
+.button[aria-current="page"] {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}

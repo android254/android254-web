@@ -2,8 +2,16 @@
   display: grid;
   flex: none;
   place-items: center;
+}
+
+.primary {
   background: var(--primary-container);
   color: var(--on-primary-container);
+}
+
+.neutral {
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
 }
 
 .small {

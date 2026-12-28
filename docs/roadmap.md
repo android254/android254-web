@@ -243,17 +243,17 @@ It's the same RSVP as in the app. Tickets and check-in stay in the app.
 
 | Issue                                                           | Task                                            | Status                             | Design    |
 | --------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------- | --------- |
-| [#125](https://github.com/android254/android254-web/issues/125) | Events: list, event page and RSVP               | In review                          | Not drawn |
+| [#125](https://github.com/android254/android254-web/issues/125) | Events: list, event page and RSVP               | Done                               | Not drawn |
 | [#126](https://github.com/android254/android254-web/issues/126) | Events: show organisers that they're organising | Needs the backend, in the app repo | Not drawn |
 
 ### Notifications ([#127](https://github.com/android254/android254-web/issues/127))
 
 The same notifications as in the app.
 
-| Issue                                                           | Task                                   | Status                                                                | Design    |
-| --------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------- | --------- |
-| [#128](https://github.com/android254/android254-web/issues/128) | Notifications: the list                | **Ready**                                                             | Not drawn |
-| [#129](https://github.com/android254/android254-web/issues/129) | Notifications: the bell in the top bar | After [#128](https://github.com/android254/android254-web/issues/128) | Not drawn |
+| Issue                                                           | Task                                   | Status    | Design    |
+| --------------------------------------------------------------- | -------------------------------------- | --------- | --------- |
+| [#128](https://github.com/android254/android254-web/issues/128) | Notifications: the list                | In review | Not drawn |
+| [#129](https://github.com/android254/android254-web/issues/129) | Notifications: the bell in the top bar | In review | Not drawn |
 
 ### Community ([#130](https://github.com/android254/android254-web/issues/130))
 

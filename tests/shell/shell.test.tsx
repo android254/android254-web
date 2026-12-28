@@ -60,13 +60,13 @@ describe("Shell", () => {
     expect(screen.getAllByText("Sign in").length).toBeGreaterThan(0);
     expect(screen.queryByText("Sign out")).toBeNull();
     cleanup();
-    renderShell(null, { name: "Zawadi Otieno", photoUrl: null });
+    renderShell(null, { name: "Zawadi Otieno", photoUrl: null, unreadCount: 0 });
     expect(screen.queryByText("Sign in")).toBeNull();
     expect(screen.getByRole("button", { name: "Signed in as Zawadi" })).toBeTruthy();
   });
 
   it("signs out from both menus and comes back to the same page", () => {
-    renderShell(null, { name: "Zawadi Otieno", photoUrl: null });
+    renderShell(null, { name: "Zawadi Otieno", photoUrl: null, unreadCount: 0 });
     const forms = screen
       .getAllByText("Sign out")
       .map((button) => button.closest("form") as HTMLFormElement);
@@ -97,7 +97,7 @@ describe("Shell", () => {
   });
 
   it("shows that signing out has started", () => {
-    renderShell(null, { name: "Zawadi Otieno", photoUrl: null });
+    renderShell(null, { name: "Zawadi Otieno", photoUrl: null, unreadCount: 0 });
     for (const button of screen.getAllByText("Sign out")) {
       fireEvent.submit(button.closest("form") as HTMLFormElement);
       expect(button.textContent).toBe("Signing out…");
@@ -106,7 +106,16 @@ describe("Shell", () => {
 
   it("shows the member's photo over their initials", () => {
     const photoUrl = "https://avatars.githubusercontent.com/u/1?s=96";
-    renderShell(null, { name: "Zawadi Otieno", photoUrl });
+    renderShell(null, { name: "Zawadi Otieno", photoUrl, unreadCount: 0 });
     expect(screen.getByText("ZO").querySelector("img")?.src).toBe(photoUrl);
+  });
+
+  it("has a bell for members, which says how many are unread", () => {
+    renderShell(null);
+    expect(screen.queryByRole("link", { name: /Notifications/ })).toBeNull();
+    cleanup();
+    renderShell(null, { name: "Zawadi Otieno", photoUrl: null, unreadCount: 2 });
+    const bell = screen.getByRole("link", { name: "Notifications, 2 unread" });
+    expect(bell.getAttribute("href")).toBe("/notifications");
   });
 });
