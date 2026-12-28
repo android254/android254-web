@@ -6,6 +6,10 @@
   overflow-wrap: anywhere;
 }
 
+.back {
+  margin-bottom: -24px;
+}
+
 .format {
   color: var(--primary);
 }
@@ -59,10 +63,10 @@
 
 .now {
   display: none;
-  margin-top: 16px;
+  margin-top: 12px;
   color: var(--on-surface-variant);
-  text-align: center;
-  text-wrap: balance;
+  font-size: 0.875rem;
+  text-wrap: pretty;
 }
 
 /* The same widths as the row in talk-stages.module.css. */
