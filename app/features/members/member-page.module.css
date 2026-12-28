@@ -1,0 +1,86 @@
+.title {
+  font: 700 2.25rem/1.1 var(--font-display);
+  letter-spacing: -1px;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.title + .quiet {
+  margin-top: 8px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.talks li {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-block: 16px;
+}
+
+.talks li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.talks li > svg {
+  align-self: center;
+  color: var(--on-surface-variant);
+}
+
+.talks li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.note {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.talk {
+  font: 600 1rem/1.5 var(--font-body);
+}
+
+.talk a {
+  text-decoration: none;
+}
+
+/* The whole row can be pressed. */
+.talk a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.talk a:focus-visible {
+  outline: none;
+}
+
+.talk a:focus-visible::after {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--primary);
+}
+
+.talks li:hover a {
+  color: var(--primary);
+}
+
+.ask {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.ask:focus {
+  outline: none;
+}
+
+.ask [role="alert"]:empty {
+  display: none;
+}

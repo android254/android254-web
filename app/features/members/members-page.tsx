@@ -1,0 +1,172 @@
+import { useEffect, useRef, type FormEvent } from "react";
+import { Form, Link, useNavigation, useSubmit } from "react-router";
+import { editTopicsPath, profilePath } from "~/features/profile/profile";
+import { Button, ButtonLink } from "~/ui/button";
+import { Chips } from "~/ui/chips";
+import { Section, Sections } from "~/ui/section";
+import { TextField } from "~/ui/text-field";
+import { TwoColumns } from "~/ui/two-columns";
+import {
+  filters,
+  isSearching,
+  membersPath,
+  searchPath,
+  type MemberRow,
+  type MemberSearch,
+} from "./members";
+import { CommunityHeader } from "./community-header";
+import { MemberList } from "./member-list";
+import styles from "./members-page.module.css";
+import { BlockedNote } from "./safety-actions";
+
+type MembersPageProps = {
+  search: MemberSearch;
+  // Members to meet, before a search.
+  suggested: readonly MemberRow[];
+  members: readonly MemberRow[];
+  isFirstPage: boolean;
+  nextPath: string | null;
+  // Whether others can find the viewer here.
+  isListed: boolean;
+  hasTopics: boolean;
+  // Members waiting for the viewer's answer.
+  requestCount: number;
+  // Whether the viewer has just blocked someone.
+  hasBlocked?: boolean;
+};
+
+export function MembersPage(props: MembersPageProps) {
+  const { search, suggested, members, isFirstPage, nextPath, isListed, hasTopics } = props;
+  const { requestCount, hasBlocked } = props;
+  const isWhole = isFirstPage && !nextPath && members.length > 0;
+  const path = searchPath(search);
+  return (
+    <TwoColumns
+      notice={hasBlocked && <BlockedNote />}
+      side={
+        <>
+          <CommunityHeader current="people" requestCount={requestCount} />
+          {!isListed && (
+            <p className={styles.quiet}>
+              Others can’t find you here. <Link to={profilePath}>Change that</Link>
+            </p>
+          )}
+          <SearchForm search={search} />
+        </>
+      }
+    >
+      <Sections>
+        {suggested.length > 0 && (
+          <Section title="People you should meet" note="Based on your topics">
+            <MemberList members={suggested} from={path} />
+          </Section>
+        )}
+        {!hasTopics && isFirstPage && !isSearching(search) && (
+          <Section
+            title="People you should meet"
+            action={{ to: editTopicsPath, label: "Pick topics" }}
+          >
+            <p className={styles.quiet}>Follow a few topics to see who shares them.</p>
+          </Section>
+        )}
+        <Section
+          title={titleOf(search, suggested.length > 0)}
+          note={isWhole ? countLabel(members.length) : undefined}
+          action={isSearching(search) ? { to: membersPath, label: "Clear search" } : undefined}
+        >
+          {members.length > 0 ? (
+            <MemberList members={members} from={path} />
+          ) : (
+            <p className={styles.quiet}>{emptyText(search, isFirstPage)}</p>
+          )}
+        </Section>
+        {(!isFirstPage || nextPath) && (
+          <nav className={styles.pages} aria-label="More members">
+            {!isFirstPage && (
+              <ButtonLink to={path} emphasis="outlined">
+                First page
+              </ButtonLink>
+            )}
+            {nextPath && (
+              <ButtonLink to={nextPath} emphasis="outlined">
+                Next page
+              </ButtonLink>
+            )}
+          </nav>
+        )}
+      </Sections>
+    </TwoColumns>
+  );
+}
+
+function titleOf({ query, filter }: MemberSearch, hasSuggestions: boolean): string {
+  const label = filters.find(({ value }) => value === filter)?.label ?? "";
+  if (query) return filter === "everyone" ? `“${query}”` : `“${query}” · ${label}`;
+  if (filter !== "everyone") return label;
+  return hasSuggestions ? "More members" : "Members";
+}
+
+const countLabel = (count: number) => `${count} ${count === 1 ? "member" : "members"}`;
+
+function emptyText({ query, filter }: MemberSearch, isFirstPage: boolean): string {
+  if (!isFirstPage) return "You’ve reached the end.";
+  if (query && filter !== "everyone") return "Nobody matches yet. Try Everyone, or another word.";
+  if (query) return "Nobody matches yet. Try a related skill, such as Compose or KMP.";
+  if (filter !== "everyone") return "Nobody yet. Choose Everyone to see all members.";
+  return "Nobody else is here yet.";
+}
+
+function SearchForm({ search }: { search: MemberSearch }) {
+  const form = useRef<HTMLFormElement>(null);
+  const submit = useSubmit();
+  const { location } = useNavigation();
+  const { query, filter } = search;
+  const isBusy =
+    location?.pathname === membersPath && new URLSearchParams(location.search).has("q");
+
+  // The browser's Back button changes the search without touching the form.
+  useEffect(() => {
+    const fields = form.current?.elements;
+    const text = fields?.namedItem("q");
+    const chips = fields?.namedItem("show");
+    if (text instanceof HTMLInputElement) text.value = query;
+    if (chips instanceof RadioNodeList) chips.value = filter;
+  }, [query, filter]);
+
+  const change = (event: FormEvent<HTMLFormElement>) => {
+    if ((event.target as HTMLInputElement).name === "show") void submit(event.currentTarget);
+  };
+
+  return (
+    <Form
+      ref={form}
+      role="search"
+      action={membersPath}
+      className={styles.search}
+      preventScrollReset
+      onChange={change}
+    >
+      <div className={styles.field}>
+        <TextField
+          name="q"
+          label="Name, role or topic"
+          placeholder="Such as Compose"
+          defaultValue={query}
+          autoComplete="off"
+        />
+        <Button type="submit" emphasis="tonal" busy={isBusy}>
+          Search
+        </Button>
+      </div>
+      <Chips
+        label="Show"
+        hideLabel
+        name="show"
+        pickOne
+        oneRow
+        options={filters}
+        defaultValues={[filter]}
+      />
+    </Form>
+  );
+}

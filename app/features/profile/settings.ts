@@ -17,7 +17,9 @@ export const notificationOptions: readonly {
   { name: "events", title: "Events", description: "Waitlist spots and cancelled events." },
 ];
 
-export type SettingsGroup = "notifications" | "chapter";
+export type SettingsGroup = "notifications" | "chapter" | "blocked";
+
+export type BlockedMember = { id: string; displayName: string; avatarUrl: string | null };
 
 export const readNotifications = (form: FormData): NotificationSettings => ({
   meetupReminders: form.get("meetupReminders") === "on",

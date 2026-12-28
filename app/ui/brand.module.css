@@ -26,7 +26,7 @@
 }
 
 /* The compact lockup drops the tagline where there's no room for it. */
-@container (width < 68.75rem) {
+@container (width < 80rem) {
   .compact .tagline {
     display: none;
   }

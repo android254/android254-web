@@ -250,23 +250,23 @@ It's the same RSVP as in the app. Tickets and check-in stay in the app.
 
 The same notifications as in the app.
 
-| Issue                                                           | Task                                   | Status    | Design    |
-| --------------------------------------------------------------- | -------------------------------------- | --------- | --------- |
-| [#128](https://github.com/android254/android254-web/issues/128) | Notifications: the list                | In review | Not drawn |
-| [#129](https://github.com/android254/android254-web/issues/129) | Notifications: the bell in the top bar | In review | Not drawn |
+| Issue                                                           | Task                                   | Status | Design    |
+| --------------------------------------------------------------- | -------------------------------------- | ------ | --------- |
+| [#128](https://github.com/android254/android254-web/issues/128) | Notifications: the list                | Done   | Not drawn |
+| [#129](https://github.com/android254/android254-web/issues/129) | Notifications: the bell in the top bar | Done   | Not drawn |
 
 ### Community ([#130](https://github.com/android254/android254-web/issues/130))
 
 The app's People and Jobs. Scanning a member's code stays in the app.
 
-| Issue                                                           | Task                                 | Status                                                                | Design    |
-| --------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------- | --------- |
-| [#131](https://github.com/android254/android254-web/issues/131) | Community: find members              | **Ready**                                                             | Not drawn |
-| [#132](https://github.com/android254/android254-web/issues/132) | Community: a member's profile        | After [#131](https://github.com/android254/android254-web/issues/131) | Not drawn |
-| [#133](https://github.com/android254/android254-web/issues/133) | Community: connections               | After [#132](https://github.com/android254/android254-web/issues/132) | Not drawn |
-| [#134](https://github.com/android254/android254-web/issues/134) | Community: block and report a member | After [#132](https://github.com/android254/android254-web/issues/132) | Not drawn |
-| [#135](https://github.com/android254/android254-web/issues/135) | Community: jobs                      | **Ready**                                                             | Not drawn |
-| [#136](https://github.com/android254/android254-web/issues/136) | Community: saved jobs                | After [#135](https://github.com/android254/android254-web/issues/135) | Not drawn |
+| Issue                                                           | Task                                 | Status      | Design    |
+| --------------------------------------------------------------- | ------------------------------------ | ----------- | --------- |
+| [#131](https://github.com/android254/android254-web/issues/131) | Community: find members              | In progress | Not drawn |
+| [#132](https://github.com/android254/android254-web/issues/132) | Community: a member's profile        | In progress | Not drawn |
+| [#133](https://github.com/android254/android254-web/issues/133) | Community: connections               | In progress | Not drawn |
+| [#134](https://github.com/android254/android254-web/issues/134) | Community: block and report a member | In progress | Not drawn |
+| [#135](https://github.com/android254/android254-web/issues/135) | Community: jobs                      | In progress | Not drawn |
+| [#136](https://github.com/android254/android254-web/issues/136) | Community: saved jobs                | In progress | Not drawn |
 
 ## Working agreements
 

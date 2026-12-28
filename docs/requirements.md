@@ -44,11 +44,35 @@ What the website does today. Update this file in the same pull request as any ch
 ## Notifications
 
 - `/notifications` has the same ones as the app, 30 at a time and newest first, under Today, Earlier this week and Earlier. "Older" shows the next 30. A signed-out visitor signs in first.
-- Opening an unread one marks it as read, here and in the app, then goes to its event or talk. One about something only the app has says so, and can be marked as read. "Mark all as read" covers every page of the list.
+- Opening an unread one marks it as read, here and in the app, then goes to its event, talk or member. One about something only the app has says so, and can be marked as read. "Mark all as read" covers every page of the list.
 - If marking one fails, it still opens and stays unread.
 - A bell in the top bar has a dot while something is unread, and screen readers hear how many. It's counted when a page loads, not while it's open. If counting takes over a second, there's no dot.
 - The app's filters are left out, because nearly everything sent today is about events.
 - Everything works without JavaScript.
+
+## Members
+
+- `/members` lists the members who can be found, 20 at a time, with the most shared topics first. A signed-out visitor signs in first, and search engines are asked not to list it. For members, "Community" in the top bar and the mobile menu opens it. It has three tabs: People, Connections, with how many requests are waiting, and Jobs.
+- Before a search, "People you should meet" shows up to four members who share a topic and aren't connected yet. They aren't repeated in the list below it. Someone who follows no topics is asked to pick some instead.
+- A search matches names, GitHub names, roles and topics. "Show" narrows it to speakers, mentors, or people open to collaborate or to work, as soon as it's picked. Without JavaScript, "Search" does both. The search is in the address.
+- Members who turned off "Show me in the developer network" aren't listed. They see a note about it, with a link to the switch.
+- `/members/<id>` shows a member's photo, name, role, location, chips, links, topics and talks. The page only receives what it shows. Without a location it shows the city of their chapter.
+- A member who can't be found, or where either one blocked the other, gets "Page not found". A member's own address opens `/profile`.
+- "Connect" on a member's profile sends a request, with an optional note of up to 200 characters that only they see. For someone open to collaborate it asks for an idea. The request can be withdrawn, and a connection removed, after a confirmation.
+- `/members/connections` has the requests waiting for an answer, how many were sent, and the member's connections, 20 at a time. An ignored request can be undone until the member leaves the page, and the sender isn't told.
+- "Report" on a member's profile sends the organisers one of three reasons: spam, harassment or abuse, or something else. The member isn't told who sent it.
+- "Block" asks first. Afterwards neither one can find or open the other, and any connection or request between them is gone. The list opens with a note about it. Settings lists blocked members, and can unblock them.
+- Requests and connections are the same ones as in the app. Connecting by scanning a code stays in the app.
+- Members who mentor can be asked once. After that the page says so, also when it was done in the app.
+
+## Jobs
+
+- `/jobs` lists jobs, 20 at a time, with featured ones first. Anyone can read them. Members open them from "Community", and visitors from "Jobs" in the top bar and the mobile menu.
+- A search matches titles and companies. It can be narrowed by where, type and topic as soon as one is picked, and members can pick the topics they follow. Without JavaScript, "Search" does it. The search is in the address.
+- `/jobs/<id>` shows where the job is, its type, level, pay and closing date when they're given, what the work is, its topics and the company. "Apply" opens the company's own site, and says which one. Only secure addresses are linked.
+- A closed job says so and links to similar ones, instead of "Apply".
+- Members save jobs in the list or on the job, and "Saved" shows only those. They're the same saved jobs as in the app. A signed-out visitor signs in first and comes back to the job.
+- The jobs are the backend's. The live site must not show the sample ones.
 
 ## About us
 
@@ -104,7 +128,7 @@ What the website does today. Update this file in the same pull request as any ch
 - The session is kept in cookies that scripts can't read, and are only sent over HTTPS on the live site. Signing out ends it on this browser only, so the app stays signed in.
 - The live address and `http://localhost:5173` are the only ones staging returns to. Another port won't work.
 
-- Signed in, the top bar shows the member's GitHub photo, and their first name on wide screens, from their profile in the app. It opens a menu with Your profile, My talks and Sign out. Without a photo it shows their initials. "Sign in" and "Get the Android app" leave the bar. The app button stays in the mobile menu.
+- Signed in, the top bar shows the member's GitHub photo, and their first name on wide screens, from their profile in the app. It opens a menu with Your profile, My talks, Settings and Sign out. Without a photo it shows their initials. "Sign in" and "Get the Android app" leave the bar. The app button stays in the mobile menu.
 - The theme button is only in the wide bar. On small screens the menu has the theme setting.
 - Clicking the name or photo opens a small menu with "Sign out", which works without JavaScript. The mobile menu has "Sign out" too.
 - If Supabase can't be reached, pages still load, and show the signed-out bar.
@@ -114,7 +138,7 @@ What the website does today. Update this file in the same pull request as any ch
 - `/profile` shows the member their photo, name, role, location, chips, links, community journey, topics, badges, latest three talks, mentorships and how others see them. It's the same profile as in the app, so a change on either side shows on the other. A signed-out visitor signs in first.
 - Without a location it shows the city of their chapter. The chips are Organiser, the API's tags and Open to work.
 - The journey numbers and badges come from `GET /v1/me/activity`. When they can't be loaded the page says so, and never shows a made-up zero. The numbers are 0 and the badges locked for everyone until the backend records check-ins.
-- "Your mentorships" only shows how many there are. Mentors are found in the app.
+- "Your mentorships" shows how many there are, with a link to the members who mentor.
 - `/profile/settings` has the notifications sent to the member's phone, their chapter, the theme, signing out and deleting the account. Everything saves by itself. The theme stays in the browser.
 - "How others see you" has a switch for each setting, and each one saves as soon as it's flipped. Quick flips are saved one after the other. A switch that couldn't be saved goes back, with a message. Without JavaScript there's a Save button.
 - The photo comes from GitHub until the member chooses their own. The browser crops it to a square and makes it 512 pixels wide before sending it, which also removes where it was taken. "Use my GitHub photo" goes back. Changing the photo needs JavaScript.
@@ -122,7 +146,7 @@ What the website does today. Update this file in the same pull request as any ch
 - "Edit topics" follows up to 50 topics. Up to 10 can be the member's own, and one they untick is deleted when they save. A name that's already listed picks that topic.
 - Save is only active while something differs from what's saved. Leaving either form with changes asks first.
 - Deleting the account is explained on its own page.
-- Connections, the QR code, saved jobs and other members' profiles are only in the app.
+- The QR code is only in the app.
 
 ## Legal pages
 

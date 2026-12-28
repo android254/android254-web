@@ -20,7 +20,7 @@
 
 .name {
   display: none;
-  max-width: 10rem;
+  max-width: 6rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

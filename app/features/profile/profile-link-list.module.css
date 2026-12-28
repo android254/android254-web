@@ -1,0 +1,20 @@
+.links {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+
+.links svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--on-surface-variant);
+}

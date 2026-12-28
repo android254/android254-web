@@ -1,0 +1,72 @@
+.title {
+  font: 700 2rem/1.15 var(--font-display);
+  letter-spacing: -0.5px;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.title + .quiet {
+  margin-top: 8px;
+}
+
+.facts {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+
+.facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.facts dt {
+  width: 4rem;
+  color: var(--on-surface-variant);
+}
+
+.facts dd {
+  flex: 1 1 9rem;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.host {
+  margin-top: -8px;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.closed {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.text {
+  white-space: pre-line;
+}
+
+.duties {
+  display: grid;
+  gap: 16px;
+}
+
+.duties h3 {
+  font: 600 1rem/1.5 var(--font-body);
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

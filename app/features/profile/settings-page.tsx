@@ -6,12 +6,14 @@ import { InlineNote } from "~/ui/inline-note";
 import { Section, Sections } from "~/ui/section";
 import { TwoColumns } from "~/ui/two-columns";
 import { AutosaveSection, type SaveResult } from "./autosave-section";
+import { BlockedMembers } from "./blocked-members";
 import { profilePath, type Profile } from "./profile";
 import page from "./profile-page.module.css";
 import { SavedSwitches } from "./saved-switches";
 import {
   notificationOptions,
   settingsPath,
+  type BlockedMember,
   type Chapter,
   type NotificationSettings,
   type SettingsGroup,
@@ -24,6 +26,7 @@ type SettingsPageProps = {
   // Null when they couldn't be loaded.
   chapters: readonly Chapter[] | null;
   notifications: NotificationSettings | null;
+  blocked: readonly BlockedMember[] | null;
   result?: SettingsResult;
   // These belong to the shell.
   theme: ReactNode;
@@ -31,7 +34,7 @@ type SettingsPageProps = {
 };
 
 export function SettingsPage(props: SettingsPageProps) {
-  const { profile, chapters, notifications, result, theme, signOut } = props;
+  const { profile, chapters, notifications, blocked, result, theme, signOut } = props;
   const resultOf = (group: SettingsGroup) => (result?.group === group ? result : undefined);
   return (
     <TwoColumns
@@ -72,6 +75,7 @@ export function SettingsPage(props: SettingsPageProps) {
           />
         )}
         {theme}
+        <BlockedMembers blocked={blocked} result={resultOf("blocked")} />
         <Section title="Account">
           <p className={page.quiet}>
             You sign in with GitHub, as {profile.githubHandle}. It’s the same account as in the app.

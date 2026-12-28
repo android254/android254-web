@@ -1,7 +1,7 @@
 import { data, redirect, useSearchParams } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
-import { orFailed } from "~/features/profile/or-failed";
+import { orFailed } from "~/core/or-failed";
 import { problemOf } from "~/features/profile/problems";
 import { profilePath } from "~/features/profile/profile";
 import { readVisibility, toVisibilityUpdate } from "~/features/profile/profile-answers";

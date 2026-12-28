@@ -5,7 +5,6 @@ import { talkPath, talksPath } from "~/features/speak/talk-steps";
 import type { Topic } from "~/features/topics/topics";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
-import { Icon, type IconName } from "~/ui/icon";
 import { InlineNote } from "~/ui/inline-note";
 import { Section, Sections } from "~/ui/section";
 import { TwoColumns } from "~/ui/two-columns";
@@ -20,9 +19,8 @@ import {
   visibilities,
   visibilityOf,
   type Profile,
-  type ProfileLink,
 } from "./profile";
-import { linkText } from "./profile-links";
+import { ProfileLinks } from "./profile-link-list";
 import styles from "./profile-page.module.css";
 import type { SaveResult } from "./autosave-section";
 import { mentorshipSummary, type Activity } from "./activity";
@@ -99,7 +97,8 @@ export function ProfilePage(props: ProfilePageProps) {
         {activity && (
           <Section title="Your mentorships">
             <p className={styles.quiet}>
-              {mentorshipSummary(activity.mentorship)}. Find a mentor in the app, under Community.
+              {mentorshipSummary(activity.mentorship)}.{" "}
+              <Link to="/members?show=mentor">Find a mentor</Link>
             </p>
           </Section>
         )}
@@ -147,40 +146,8 @@ function Identity({ profile, city }: { profile: Profile; city: string | null }) 
           Settings
         </ButtonLink>
       </div>
-      <Links links={links} />
+      <ProfileLinks links={links} />
     </>
-  );
-}
-
-const linkIcons: Record<ProfileLink["type"], { icon: IconName; label: string }> = {
-  GITHUB: { icon: "github", label: "GitHub" },
-  LINKEDIN: { icon: "work", label: "LinkedIn" },
-  X: { icon: "link", label: "X" },
-  WEBSITE: { icon: "link", label: "Website" },
-  OTHER: { icon: "link", label: "Link" },
-};
-
-function Links({ links }: { links: readonly ProfileLink[] }) {
-  const order = Object.keys(linkIcons);
-  const safe = links
-    .filter(({ url }) => /^https?:\/\//i.test(url))
-    .sort((one, other) => order.indexOf(one.type) - order.indexOf(other.type));
-  if (safe.length === 0) return null;
-  return (
-    <ul className={styles.links} aria-label="Links">
-      {safe.map((link) => (
-        <li key={link.type + link.url}>
-          <a href={link.url} target="_blank" rel="noreferrer">
-            <Icon name={linkIcons[link.type].icon} />
-            <span>
-              <span className="visually-hidden">{linkIcons[link.type].label}: </span>
-              {linkText(link)}
-              <span className="visually-hidden"> (opens in a new tab)</span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }
 

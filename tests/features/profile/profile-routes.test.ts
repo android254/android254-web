@@ -189,9 +189,16 @@ describe("Settings", () => {
     expect(result).toMatchObject({ status: 503, data: { group: "chapter", problem: "failed" } });
   });
 
+  it.each([204, 404])("unblocks a member when the API says %i", async (status) => {
+    const requests = fakeApi({ "DELETE me/blocks/m1": { status } });
+    const result = await save({ group: "blocked", memberId: "m1" });
+    expect(result.data).toEqual({ group: "blocked", saved: true });
+    expect(requests.map(({ name }) => name)).toEqual(["DELETE me/blocks/m1"]);
+  });
+
   it("opens without the parts that couldn't be loaded", async () => {
     fakeApi({ "GET me": { status: 200, body: profile } });
     const { data } = await outcome(settings.loader(routeArgs("/profile/settings")));
-    expect(data).toMatchObject({ chapters: null, notifications: null });
+    expect(data).toMatchObject({ chapters: null, notifications: null, blocked: null });
   });
 });

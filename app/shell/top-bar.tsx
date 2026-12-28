@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { Link, useLocation } from "react-router";
 import { oppositeTheme, type ThemeChoice } from "~/core/theme";
 import type { Viewer } from "~/core/viewer";
 import { Brand } from "~/ui/brand";
@@ -6,7 +6,7 @@ import { ButtonLink } from "~/ui/button";
 import { AccountMenu } from "./account-menu";
 import { AndroidApp } from "./get-app";
 import { MobileMenu } from "./mobile-menu";
-import { primaryLinks } from "./navigation";
+import { isCurrent, mainLinks } from "./navigation";
 import { NotificationBell } from "./notification-bell";
 import { useSignInPath } from "./sign-in-path";
 import { ThemeToggle } from "./theme-toggle";
@@ -20,6 +20,7 @@ type TopBarProps = {
 };
 
 export function TopBar({ viewer, playStoreUrl, theme, onThemeChange }: TopBarProps) {
+  const { pathname } = useLocation();
   const signInPath = useSignInPath();
   const toggle = () =>
     onThemeChange(oppositeTheme(theme, window.matchMedia("(prefers-color-scheme: dark)").matches));
@@ -28,11 +29,13 @@ export function TopBar({ viewer, playStoreUrl, theme, onThemeChange }: TopBarPro
     <header className={styles.bar}>
       <div className={`page ${styles.content}`}>
         <Brand compact />
-        <nav className={styles.nav} aria-label="Primary">
+        <nav className={viewer ? `${styles.nav} ${styles.roomy}` : styles.nav} aria-label="Primary">
           <ul>
-            {primaryLinks.map((item) => (
+            {mainLinks(viewer !== null).map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to}>{item.label}</NavLink>
+                <Link to={item.to} aria-current={isCurrent(item, pathname) ? "page" : undefined}>
+                  {item.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -60,7 +63,7 @@ export function TopBar({ viewer, playStoreUrl, theme, onThemeChange }: TopBarPro
                   Sign in
                 </ButtonLink>
               </div>
-              <div className={styles.wideOnly}>
+              <div className={`${styles.wideOnly} ${styles.app}`}>
                 <AndroidApp playStoreUrl={playStoreUrl} emphasis="filled" />
               </div>
             </>

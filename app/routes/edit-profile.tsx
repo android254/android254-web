@@ -2,7 +2,7 @@ import { data, redirect } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { EditProfile, type EditProfileResult } from "~/features/profile/edit-profile";
-import { orFailed } from "~/features/profile/or-failed";
+import { orFailed } from "~/core/or-failed";
 import { problemOf } from "~/features/profile/problems";
 import { editProfilePath, profilePath } from "~/features/profile/profile";
 import { answersOf, readProfile, toUpdate } from "~/features/profile/profile-answers";

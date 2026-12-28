@@ -64,7 +64,8 @@ const sections: ArticleSection[] = [
             <strong>At an event:</strong> speak to any organiser.
           </li>
           <li>
-            <strong>In the app:</strong> report or block a member from their profile.
+            <strong>In the app or on this site:</strong> report or block a member from their
+            profile.
           </li>
           <li>
             <strong>By email:</strong> write to <ContactEmail />.

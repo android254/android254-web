@@ -4,6 +4,21 @@
   column-gap: 8px;
 }
 
+/* Runs to the edges of the screen, so a chip that's cut off shows there's more. */
+@media (width < 900px) {
+  .oneRow {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--page-margin));
+    padding-inline: var(--page-margin);
+    scrollbar-width: none;
+  }
+
+  .oneRow .touch {
+    flex: none;
+  }
+}
+
 /* Taller than the chip, so it's easy to tap. */
 .touch {
   position: relative;

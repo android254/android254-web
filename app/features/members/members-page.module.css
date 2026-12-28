@@ -1,0 +1,36 @@
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.field > :first-child {
+  flex: 1 1 11rem;
+}
+
+/* Centred on the taller field beside it. */
+.field > button {
+  margin-block-end: 4px;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.empty {
+  margin-top: 16px;
+}
