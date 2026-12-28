@@ -3,10 +3,12 @@ import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { MyTalks } from "~/features/speak/my-talks";
 import { talksPath } from "~/features/speak/talk-steps";
-import { TalkUnavailable } from "~/features/speak/talk-unavailable";
 import { openTalks } from "~/features/speak/talks.server";
 import { finishSaving } from "~/features/speak/talk-draft";
+import type { PageHandle } from "~/shell/page-handle";
 import type { Route } from "./+types/my-talks";
+
+export const handle: PageHandle = { standalone: true };
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const talks = openTalks(request, context.get(configContext));
@@ -34,6 +36,5 @@ export function meta() {
 }
 
 export default function MyTalksRoute({ loaderData: { talks, newTalkId } }: Route.ComponentProps) {
-  if (!talks) return <TalkUnavailable title="Couldn’t load your talks" retry={talksPath} />;
   return <MyTalks talks={talks} newTalkId={newTalkId} />;
 }

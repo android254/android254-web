@@ -1,16 +1,22 @@
 .page {
   display: grid;
   grid-template-columns: minmax(0, 48rem);
+  justify-content: center;
   gap: 32px;
-  padding-block: 32px 64px;
+  padding-block: 24px 64px;
 }
 
-.header {
+.title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  margin-top: 16px;
+}
+
+.unavailable > :last-child {
+  margin-top: 16px;
 }
 
 .talks {

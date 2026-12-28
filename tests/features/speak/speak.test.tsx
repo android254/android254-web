@@ -185,12 +185,20 @@ describe("My talks", () => {
     expect(link(/^Continue\s*Draft one$/)).toBe("/speak/pitch?talk=d1");
     expect(link(/^Continue\s*Untitled talk$/)).toBe("/speak/pitch?talk=d2");
     expect(link(/^Start a new talk$/)).toBe("/speak/pitch?talk=n1");
+    expect(link(/^Back to\s*Call for Speakers$/)).toBe("/speak");
     const sent = within(screen.getByRole("region", { name: "Submitted" }));
     // Nairobi is three hours ahead, so it's already the next day there.
     expect(sent.getByText(/Sent 12 Jan 2027/)).toBeDefined();
     expect(
       within(screen.getByRole("region", { name: "Decided" })).getByText("Accepted"),
     ).toBeDefined();
+  });
+
+  it("offers another try when the talks can't be loaded", () => {
+    open(<MyTalks talks={null} newTalkId="" />);
+    expect(screen.getByRole("heading", { name: "Couldn’t load your talks" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Try again" })).toBeDefined();
+    expect(screen.queryByRole("link", { name: "Start a new talk" })).toBeNull();
   });
 
   it("invites people without talks to start one", () => {

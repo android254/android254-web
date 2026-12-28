@@ -1,0 +1,19 @@
+/* The arrow lines up with the text below it, and the hover shape sits outside. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 48px;
+  margin-inline-start: -12px;
+  padding: 8px 20px 8px 12px;
+  border-radius: var(--radius-full);
+  color: var(--on-surface-variant);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+  color: var(--on-surface);
+}

@@ -1,11 +1,13 @@
+import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import { StatusBadge } from "~/ui/status-badge";
 import styles from "./my-talks.module.css";
 import { formats, type Talk } from "./talk";
-import { stepPath } from "./talk-steps";
+import { stepPath, talksPath } from "./talk-steps";
 
-type MyTalksProps = { talks: readonly Talk[]; newTalkId: string };
+// Without `talks`, they couldn't be loaded.
+type MyTalksProps = { talks: readonly Talk[] | null; newTalkId: string };
 
 const sections = [
   { title: "Drafts", includes: ["DRAFT"] },
@@ -16,14 +18,26 @@ const sections = [
 export function MyTalks({ talks, newTalkId }: MyTalksProps) {
   return (
     <div className={`page ${styles.page}`}>
-      <header className={styles.header}>
-        <h1 className="headline">My talks</h1>
-        <ButtonLink to={stepPath("pitch", newTalkId)}>
-          <Icon name="add" />
-          Start a new talk
-        </ButtonLink>
+      <header>
+        <BackLink to="/speak">Call for Speakers</BackLink>
+        <div className={styles.title}>
+          <h1 className="headline">My talks</h1>
+          {talks && (
+            <ButtonLink to={stepPath("pitch", newTalkId)}>
+              <Icon name="add" />
+              Start a new talk
+            </ButtonLink>
+          )}
+        </div>
       </header>
-      {talks.length === 0 && (
+      {!talks && (
+        <div className={styles.unavailable}>
+          <h2 className={styles.name}>Couldn’t load your talks</h2>
+          <p className={styles.details}>Check your connection and try again.</p>
+          <ButtonLink to={talksPath}>Try again</ButtonLink>
+        </div>
+      )}
+      {talks?.length === 0 && (
         <div>
           <h2 className={styles.name}>No talks yet</h2>
           <p className={styles.details}>
@@ -33,7 +47,7 @@ export function MyTalks({ talks, newTalkId }: MyTalksProps) {
         </div>
       )}
       {sections.map(({ title, includes }) => {
-        const shown = talks.filter(({ status }) => includes.includes(status.type));
+        const shown = (talks ?? []).filter(({ status }) => includes.includes(status.type));
         if (shown.length === 0) return null;
         return (
           <section key={title} aria-label={title}>
