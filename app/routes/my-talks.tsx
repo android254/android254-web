@@ -57,7 +57,9 @@ export async function clientAction({ request, serverAction }: Route.ClientAction
   } catch (error) {
     // The redirect after a delete.
     if (error instanceof Response) dropDraft(id);
-    if (error instanceof TypeError) return { id, problem: "failed" as const };
+    // The status stops the page from loading again, which would fail too.
+    if (error instanceof TypeError)
+      return data({ id, problem: "failed" as const }, { status: 503 });
     throw error;
   }
 }

@@ -1,25 +1,22 @@
 import { useEffect, useRef, type FormEvent } from "react";
 import { Form, Link, useNavigation, useSubmit } from "react-router";
-import { initialsOf, photoUrlOf } from "~/core/viewer";
 import { editTopicsPath, profilePath } from "~/features/profile/profile";
-import { Avatar } from "~/ui/avatar";
 import { BackLink } from "~/ui/back-link";
 import { Button, ButtonLink } from "~/ui/button";
 import { Chips } from "~/ui/chips";
 import { Section, Sections } from "~/ui/section";
-import { StatusBadge } from "~/ui/status-badge";
 import { TextField } from "~/ui/text-field";
 import { TwoColumns } from "~/ui/two-columns";
 import {
   filters,
   isSearching,
-  memberPath,
   membersPath,
   searchPath,
-  topicsLabel,
   type MemberRow,
   type MemberSearch,
 } from "./members";
+import { connectionsPath } from "./connections";
+import { MemberList } from "./member-list";
 import styles from "./members-page.module.css";
 
 type MembersPageProps = {
@@ -32,10 +29,13 @@ type MembersPageProps = {
   // Whether others can find the viewer here.
   isListed: boolean;
   hasTopics: boolean;
+  // Members waiting for the viewer's answer.
+  requestCount: number;
 };
 
 export function MembersPage(props: MembersPageProps) {
-  const { search, suggested, members, isFirstPage, nextPath, isListed, hasTopics } = props;
+  const { search, suggested, members, isFirstPage, nextPath, isListed, hasTopics, requestCount } =
+    props;
   const isWhole = isFirstPage && !nextPath && members.length > 0;
   const path = searchPath(search);
   return (
@@ -55,6 +55,11 @@ export function MembersPage(props: MembersPageProps) {
               )}
             </p>
           </header>
+          <ButtonLink to={connectionsPath} emphasis="outlined">
+            {requestCount > 0
+              ? `${requestCount} connection ${requestCount === 1 ? "request" : "requests"}`
+              : "Your connections"}
+          </ButtonLink>
           <SearchForm search={search} />
         </>
       }
@@ -62,7 +67,7 @@ export function MembersPage(props: MembersPageProps) {
       <Sections>
         {suggested.length > 0 && (
           <Section title="People you should meet" note="Based on your topics">
-            <List members={suggested} from={path} />
+            <MemberList members={suggested} from={path} />
           </Section>
         )}
         {!hasTopics && isFirstPage && !isSearching(search) && (
@@ -79,7 +84,7 @@ export function MembersPage(props: MembersPageProps) {
           action={isSearching(search) ? { to: membersPath, label: "Clear search" } : undefined}
         >
           {members.length > 0 ? (
-            <List members={members} from={path} />
+            <MemberList members={members} from={path} />
           ) : (
             <p className={styles.quiet}>{emptyText(search, isFirstPage)}</p>
           )}
@@ -171,33 +176,5 @@ function SearchForm({ search }: { search: MemberSearch }) {
         defaultValues={[filter]}
       />
     </Form>
-  );
-}
-
-function List({ members, from }: { members: readonly MemberRow[]; from: string }) {
-  return (
-    <ul className={styles.list}>
-      {members.map(({ id, name, avatarUrl, about, tags, ...topics }) => (
-        <li key={id}>
-          <Avatar initials={initialsOf(name)} photoUrl={photoUrlOf(avatarUrl)} size="large" />
-          <div className={styles.member}>
-            <Link to={memberPath(id)} state={{ from }}>
-              {name}
-            </Link>
-            {about && <p className={styles.note}>{about}</p>}
-            {topicsLabel(topics) && <p className={styles.note}>{topicsLabel(topics)}</p>}
-          </div>
-          {tags.length > 0 && (
-            <ul className={styles.tags}>
-              {tags.map((tag) => (
-                <li key={tag.id}>
-                  <StatusBadge label={tag.label} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </li>
-      ))}
-    </ul>
   );
 }

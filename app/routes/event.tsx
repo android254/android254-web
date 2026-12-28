@@ -1,6 +1,7 @@
 import { data, redirect, useRouteLoaderData } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
+import { orFailed } from "~/core/or-failed";
 import { EventPage } from "~/features/meetup/event-page";
 import { eventPath } from "~/features/meetup/meetup";
 import { loadMeetup } from "~/features/meetup/meetups.server";
@@ -38,14 +39,7 @@ export async function action({ request, context, params }: Route.ActionArgs) {
   );
 }
 
-export async function clientAction({ serverAction }: Route.ClientActionArgs) {
-  try {
-    return await serverAction();
-  } catch (error) {
-    if (error instanceof Response) throw error;
-    return { problem: "failed" as const };
-  }
-}
+export const clientAction = ({ serverAction }: Route.ClientActionArgs) => orFailed(serverAction());
 
 export function meta({ loaderData }: Route.MetaArgs) {
   const event = loaderData?.event;

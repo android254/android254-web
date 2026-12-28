@@ -5,7 +5,7 @@ import { safeReturnPath } from "~/core/return-path";
 import { groupNotifications, notificationsPath } from "~/features/notifications/notifications";
 import { NotificationsPage } from "~/features/notifications/notifications-page";
 import { openNotifications } from "~/features/notifications/notifications.server";
-import { orFailed } from "~/features/profile/or-failed";
+import { orFailed } from "~/core/or-failed";
 import type { loader as rootLoader } from "~/root";
 import type { PageHandle } from "~/shell/page-handle";
 import { Unavailable } from "~/ui/unavailable";

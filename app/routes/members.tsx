@@ -25,11 +25,12 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const path = searchPath(search, cursor);
   const showsSuggestions = !cursor && !isSearching(search);
   const { headers, ...members } = openMembers(request, context.get(configContext));
-  const [viewer, page, suggestions, topics] = await Promise.all([
+  const [viewer, page, suggestions, topics, requests] = await Promise.all([
     members.viewer(),
     members.search(search, cursor),
     showsSuggestions ? members.suggestions() : null,
     members.topics(),
+    members.requests(),
   ]);
   if (!viewer.ok || !page.ok) {
     if ([viewer, page].some((result) => !result.ok && result.reason === "signedOut")) {
@@ -58,6 +59,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       nextPath: nextCursor && searchPath(search, nextCursor),
       isListed: viewer.value.showInNetwork,
       hasTopics: viewer.value.topicIds.length > 0,
+      requestCount: requests.ok ? requests.value.received.length : 0,
     },
     { headers },
   );

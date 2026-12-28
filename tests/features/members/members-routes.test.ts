@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
+import * as connectionsRoute from "~/routes/connections";
 import * as profileRoute from "~/routes/member";
 import * as members from "~/routes/members";
 import { topics } from "../profile/profile-data";
@@ -109,20 +110,74 @@ describe("A member's profile", () => {
   });
 
   it.each([
-    [201, { done: true }],
-    [409, { done: true }],
-    [422, { problem: "closed" }],
-    [500, { problem: "failed" }],
-  ])("answers a mentorship request that got %i", async (status, expected) => {
+    ["mentor", "POST members/m1/mentorship-requests"],
+    ["connect", "POST me/connection-requests/m1"],
+    ["withdraw", "DELETE me/connection-requests/m1"],
+    ["accept", "POST me/connection-requests/m1/accept"],
+    ["ignore", "POST me/connection-requests/m1/ignore"],
+    ["restore", "POST me/connection-requests/m1/restore"],
+    ["remove", "DELETE me/connections/m1"],
+  ])("does %s", async (intent, name) => {
+    const requests = fakeApi({ [name]: { status: 201 } });
+    const { data } = await outcome(profileRoute.action(idArgs("/members/m1", { intent })));
+    expect(data).toEqual({ intent, done: true });
+    expect(requests.map((one) => one.name)).toEqual([name]);
+  });
+
+  it.each([
+    ["connect", 409, { done: true }],
+    ["accept", 404, { problem: "gone" }],
+    ["mentor", 422, { problem: "mentor" }],
+    ["connect", 500, { problem: "failed" }],
+  ])("answers %s when the API says %i", async (intent, status, expected) => {
     quiet();
-    fakeApi({ "POST members/m1/mentorship-requests": { status } });
-    const { data } = await outcome(profileRoute.action(idArgs("/members/m1", {})));
-    expect(data).toEqual(expected);
+    const name =
+      intent === "mentor"
+        ? "POST members/m1/mentorship-requests"
+        : `POST me/connection-requests/m1${intent === "accept" ? "/accept" : ""}`;
+    fakeApi({ [name]: { status } });
+    const { data } = await outcome(profileRoute.action(idArgs("/members/m1", { intent })));
+    expect(data).toEqual({ intent, ...expected });
+  });
+
+  it("checks the note before sending it", async () => {
+    const requests = fakeApi({ "POST me/connection-requests/m1": { status: 201 } });
+    const act = (note: string) =>
+      outcome(profileRoute.action(idArgs("/members/m1", { intent: "connect", note })));
+    expect((await act("x".repeat(201))).data).toMatchObject({ problem: "note" });
+    await act("Hi");
+    expect(requests.map(({ body }) => body)).toEqual([{ note: "Hi" }]);
   });
 
   it("asks a visitor to sign in, then come back", async () => {
     fakeApi({});
     const { to } = await outcome(profileRoute.loader(idArgs("/members/m1", undefined, false)));
     expect(to).toBe("/sign-in?returnTo=%2Fmembers%2Fm1");
+  });
+});
+
+describe("Connections", () => {
+  const connections = "GET me/connections";
+  it("still lists connections when the requests can't be loaded", async () => {
+    quiet();
+    fakeApi({
+      ...signedIn,
+      [connections]: page([{ member: member() }], "20"),
+      "GET me/connection-requests": { status: 500 },
+    });
+    const { data } = await outcome(connectionsRoute.loader(routeArgs("/members/connections")));
+    expect(data).toMatchObject({
+      requests: null,
+      connections: [{ name: "Amani Kimani" }],
+      nextPath: "/members/connections?cursor=20",
+    });
+  });
+
+  it("asks a visitor to sign in, then come back", async () => {
+    fakeApi({});
+    const args = routeArgs("/members/connections", undefined, false);
+    expect((await outcome(connectionsRoute.loader(args))).to).toBe(
+      "/sign-in?returnTo=%2Fmembers%2Fconnections",
+    );
   });
 });

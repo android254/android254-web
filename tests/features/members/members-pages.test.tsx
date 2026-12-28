@@ -13,6 +13,8 @@ afterEach(cleanup);
 const row = toRow(member(), viewer, topics);
 const details = toDetails(member(), viewer, topics, "Nairobi");
 
+const community = { to: "/members", label: "Community" };
+
 function openList(
   members: MemberRow[],
   address = "/members",
@@ -30,6 +32,7 @@ function openList(
           nextPath={null}
           isListed
           hasTopics
+          requestCount={0}
           {...props}
         />
         <output>{search}</output>
@@ -46,7 +49,14 @@ function openMember(
 ) {
   let sent = 0;
   const page = (
-    <MemberPage member={details} talks={[]} hasAsked={false} back="/members" {...props} />
+    <MemberPage
+      member={details}
+      talks={[]}
+      hasAsked={false}
+      connection={{ type: "none" }}
+      back={community}
+      {...props}
+    />
   );
   const Stub = createRoutesStub([
     { path: "/", Component: () => page },
@@ -117,7 +127,7 @@ describe("Members page", () => {
 describe("A member's page", () => {
   it("shows their topics, links and talks", () => {
     const talk = { id: "s1", eventId: "e1", title: "Compose", when: "Past · Oct 2026", about: "" };
-    openMember({ talks: [talk], back: "/members?q=kmp" });
+    openMember({ talks: [talk], back: { to: "/members?q=kmp", label: "Community" } });
     expect(screen.getByRole("heading", { level: 1, name: "Amani Kimani" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Topics you share" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Compose" }).getAttribute("href")).toBe("/events/e1");
@@ -136,14 +146,14 @@ describe("A member's page", () => {
   });
 
   it("says they've been asked, and hides the button", async () => {
-    openMember({}, () => ({ done: true }));
+    openMember({}, () => ({ intent: "mentor", done: true }));
     fireEvent.click(screen.getByRole("button", { name: "Ask Amani to mentor you" }));
     await screen.findByText("You’ve asked Amani to mentor you.");
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ask Amani to mentor you" })).toBeNull();
   });
 
   it("says when asking failed, and can be tried again", async () => {
-    openMember({}, () => ({ problem: "failed" }));
+    openMember({}, () => ({ intent: "mentor", problem: "failed" }));
     fireEvent.click(screen.getByRole("button", { name: "Ask Amani to mentor you" }));
     await screen.findByText("Couldn’t send your request");
     expect(screen.getByRole("button", { name: "Ask Amani to mentor you" })).toBeTruthy();
@@ -151,6 +161,6 @@ describe("A member's page", () => {
 
   it("only offers mentoring for members who accept it", () => {
     openMember({ member: { ...details, acceptsMentees: false } });
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ask Amani to mentor you" })).toBeNull();
   });
 });

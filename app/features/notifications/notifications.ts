@@ -1,4 +1,6 @@
+import { ageOf } from "~/core/age";
 import { eventPath } from "~/features/meetup/meetup";
+import { memberPath } from "~/features/members/members";
 import { talkPath } from "~/features/speak/talk-steps";
 import type { IconName } from "~/ui/icon";
 
@@ -48,30 +50,19 @@ const categories: Record<string, Category> = {
 };
 
 // Remove one when its page lands.
-const onlyInApp = ["MEMBER", "JOB", "TOPIC"];
+const onlyInApp = ["JOB", "TOPIC"];
 
 function pathOf({ type, id, eventId }: Target): string | null {
   if (type === "EVENT" && id) return eventPath(id);
   if (type === "SESSION" && eventId) return eventPath(eventId);
+  if (type === "MEMBER" && id) return memberPath(id);
   if (type === "TALK_SUBMISSION" && id) return talkPath(id);
   return null;
 }
 
-const HOUR_MILLIS = 3_600_000;
-const DAY_MILLIS = 24 * HOUR_MILLIS;
+const DAY_MILLIS = 86_400_000;
 const timeZone = "Africa/Nairobi";
-const relative = new Intl.RelativeTimeFormat("en-US");
 const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone, dateStyle: "short" });
-const dateFormat = new Intl.DateTimeFormat("en-US", { timeZone, month: "short", day: "numeric" });
-
-function ageOf(created: Date, now: Date): string {
-  const millis = now.getTime() - created.getTime();
-  if (millis < 60_000) return "Just now";
-  if (millis < HOUR_MILLIS) return relative.format(-Math.floor(millis / 60_000), "minute");
-  if (millis < DAY_MILLIS) return relative.format(-Math.floor(millis / HOUR_MILLIS), "hour");
-  if (millis < 7 * DAY_MILLIS) return relative.format(-Math.floor(millis / DAY_MILLIS), "day");
-  return dateFormat.format(created);
-}
 
 function groupOf(created: Date, now: Date): string {
   if (dayFormat.format(created) === dayFormat.format(now)) return "Today";

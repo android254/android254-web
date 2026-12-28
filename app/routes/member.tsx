@@ -2,11 +2,18 @@ import { data, redirect, useLocation } from "react-router";
 import { configContext } from "~/core/config.server";
 import { useHasScripts } from "~/core/has-scripts";
 import { pageMeta } from "~/core/meta";
-import type { MentorResult } from "~/features/members/ask-to-mentor";
+import {
+  connectionsPath,
+  NOTE_MAX,
+  readIntent,
+  readNote,
+  toConnection,
+  type MemberResult,
+} from "~/features/members/connections";
 import { MemberPage } from "~/features/members/member-page";
 import { memberPath, membersPath, toDetails, toTalkRow } from "~/features/members/members";
 import { openMembers } from "~/features/members/members.server";
-import { orFailed } from "~/features/profile/or-failed";
+import { orFailed } from "~/core/or-failed";
 import { profilePath } from "~/features/profile/profile";
 import type { PageHandle } from "~/shell/page-handle";
 import { Unavailable } from "~/ui/unavailable";
@@ -16,13 +23,14 @@ export const handle: PageHandle = { hideFooter: true };
 
 export async function loader({ request, context, params: { id } }: Route.LoaderArgs) {
   const { headers, ...members } = openMembers(request, context.get(configContext));
-  const [viewer, member, talks, topics, chapters, hasAsked] = await Promise.all([
+  const [viewer, member, talks, topics, chapters, hasAsked, connection] = await Promise.all([
     members.viewer(),
     members.find(id),
     members.talks(id),
     members.topics(),
     members.chapters(),
     members.hasAskedToMentor(id),
+    members.connection(id),
   ]);
   if (!viewer.ok || !member.ok) {
     if ([viewer, member].some((result) => !result.ok && result.reason === "signedOut")) {
@@ -49,26 +57,35 @@ export async function loader({ request, context, params: { id } }: Route.LoaderA
       ),
       talks: talks.ok ? talks.value.items.map((talk) => toTalkRow(talk, now)) : null,
       hasAsked,
+      connection: connection.ok ? toConnection(connection.value) : null,
     },
     { headers },
   );
 }
 
 export async function action({ request, context, params: { id } }: Route.ActionArgs) {
+  const form = await request.formData();
   const { headers, ...members } = openMembers(request, context.get(configContext));
-  const asked = await members.askToMentor(id);
-  // A conflict is a member who has already asked, such as in the app.
-  if (asked.ok || asked.reason === "conflict")
-    return data<MentorResult>({ done: true }, { headers });
-  if (asked.reason === "signedOut") return members.signIn(memberPath(id));
-  const isClosed = asked.reason === "invalid" || asked.reason === "notFound";
-  return data<MentorResult>(
-    { problem: isClosed ? "closed" : "failed" },
-    { status: isClosed ? 409 : 503, headers },
-  );
+  const intent = readIntent(form);
+  const answer = (result: MemberResult, status = 200) =>
+    data<MemberResult>({ intent, ...result }, { status, headers });
+  if (!intent) return answer({ problem: "failed" }, 400);
+  const note = readNote(form);
+  if (note && note.length > NOTE_MAX) return answer({ problem: "note" }, 400);
+
+  const changed = await members.change(id, intent, note);
+  // A conflict is something the member has already done, such as in the app.
+  if (changed.ok || changed.reason === "conflict") return answer({ done: true });
+  if (changed.reason === "signedOut") return members.signIn(memberPath(id));
+  if (changed.reason === "unavailable") return answer({ problem: "failed" }, 503);
+  return answer({ problem: intent === "mentor" ? "mentor" : "gone" }, 409);
 }
 
-export const clientAction = ({ serverAction }: Route.ClientActionArgs) => orFailed(serverAction());
+// Says what failed when the connection dropped, so the message shows where it was pressed.
+export async function clientAction({ request, serverAction }: Route.ClientActionArgs) {
+  const intent = readIntent(await request.clone().formData());
+  return orFailed(serverAction(), { intent });
+}
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [
@@ -77,16 +94,18 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-// The search the member was opened from. The server doesn't know it, so it waits for scripts.
-function useMembersPath(): string {
+// The page the member was opened from. The server doesn't know it, so it waits for scripts.
+function useBack(): { to: string; label: string } {
   const hasScripts = useHasScripts();
   const state = useLocation().state as { from?: unknown } | null;
   const from = hasScripts && state?.from;
-  return typeof from === "string" && from.startsWith(membersPath) ? from : membersPath;
+  if (from === connectionsPath) return { to: from, label: "Connections" };
+  const isSearch = typeof from === "string" && from.startsWith(membersPath);
+  return { to: isSearch ? from : membersPath, label: "Community" };
 }
 
 export default function MemberRoute({ loaderData, actionData }: Route.ComponentProps) {
-  const back = useMembersPath();
+  const back = useBack();
   if (!loaderData.member) {
     return <Unavailable title="Couldn’t load this profile" retry={memberPath(loaderData.id)} />;
   }

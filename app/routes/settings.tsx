@@ -1,7 +1,7 @@
 import { data } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
-import { orFailed } from "~/features/profile/or-failed";
+import { orFailed } from "~/core/or-failed";
 import { problemOf } from "~/features/profile/problems";
 import { openProfile } from "~/features/profile/profile.server";
 import { readNotifications, settingsPath, type SettingsGroup } from "~/features/profile/settings";

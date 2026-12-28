@@ -10,7 +10,9 @@ import { InlineNote } from "~/ui/inline-note";
 import { Section, Sections } from "~/ui/section";
 import { StatusBadge } from "~/ui/status-badge";
 import { TwoColumns } from "~/ui/two-columns";
-import { AskToMentor, type MentorResult } from "./ask-to-mentor";
+import { AskToMentor } from "./ask-to-mentor";
+import { ConnectionActions } from "./connection-actions";
+import type { Connection, MemberResult } from "./connections";
 import styles from "./member-page.module.css";
 import type { MemberDetails, TalkRow } from "./members";
 
@@ -21,19 +23,21 @@ type MemberPageProps = {
   // Null when they couldn't be loaded.
   talks: readonly TalkRow[] | null;
   hasAsked: boolean;
-  // The list it was opened from.
-  back: string;
+  connection: Connection | null;
+  // The page it was opened from.
+  back: { to: string; label: string };
   // From a page that loads again without scripts.
-  result?: MentorResult;
+  result?: MemberResult;
 };
 
-export function MemberPage({ member, talks, hasAsked, back, result }: MemberPageProps) {
+export function MemberPage(props: MemberPageProps) {
+  const { member, talks, hasAsked, connection, back, result } = props;
   const { name, avatarUrl, about, tags, links, inCommon, otherTopics, acceptsMentees } = member;
   return (
     <TwoColumns
       side={
         <>
-          <BackLink to={back}>Community</BackLink>
+          <BackLink to={back.to}>{back.label}</BackLink>
           <Avatar
             initials={initialsOf(name)}
             photoUrl={photoUrlOf(avatarUrl, PHOTO_PIXELS)}
@@ -52,6 +56,7 @@ export function MemberPage({ member, talks, hasAsked, back, result }: MemberPage
               ))}
             </ul>
           )}
+          <ConnectionActions member={member} connection={connection} result={result} />
           <ProfileLinks links={links} />
         </>
       }

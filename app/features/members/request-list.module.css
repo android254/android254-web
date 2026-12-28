@@ -1,0 +1,68 @@
+.list > li {
+  display: flex;
+  align-items: start;
+  gap: 16px;
+  padding-block: 16px;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.request {
+  flex: 1;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+
+.heading a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.heading a:hover {
+  color: var(--primary);
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.note {
+  margin: 12px 0 0;
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid var(--primary);
+  white-space: pre-line;
+}
+
+.answer {
+  margin-top: 8px;
+}
+
+.answer:focus {
+  outline: none;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* The text of "Undo" starts where the text above it does. */
+.answer + .buttons {
+  margin-block: 0;
+  margin-inline-start: -9px;
+}
+
+.buttons:empty {
+  display: none;
+}

@@ -44,7 +44,7 @@ What the website does today. Update this file in the same pull request as any ch
 ## Notifications
 
 - `/notifications` has the same ones as the app, 30 at a time and newest first, under Today, Earlier this week and Earlier. "Older" shows the next 30. A signed-out visitor signs in first.
-- Opening an unread one marks it as read, here and in the app, then goes to its event or talk. One about something only the app has says so, and can be marked as read. "Mark all as read" covers every page of the list.
+- Opening an unread one marks it as read, here and in the app, then goes to its event, talk or member. One about something only the app has says so, and can be marked as read. "Mark all as read" covers every page of the list.
 - If marking one fails, it still opens and stays unread.
 - A bell in the top bar has a dot while something is unread, and screen readers hear how many. It's counted when a page loads, not while it's open. If counting takes over a second, there's no dot.
 - The app's filters are left out, because nearly everything sent today is about events.
@@ -58,6 +58,9 @@ What the website does today. Update this file in the same pull request as any ch
 - Members who turned off "Show me in the developer network" aren't listed. They see a note about it, with a link to the switch.
 - `/members/<id>` shows a member's photo, name, role, location, chips, links, topics and talks. The page only receives what it shows. Without a location it shows the city of their chapter.
 - A member who can't be found, or where either one blocked the other, gets "Page not found". A member's own address opens `/profile`.
+- "Connect" on a member's profile sends a request, with an optional note of up to 200 characters that only they see. For someone open to collaborate it asks for an idea. The request can be withdrawn, and a connection removed, after a confirmation.
+- `/members/connections` has the requests waiting for an answer, how many were sent, and the member's connections, 20 at a time. The button that opens it on `/members` says how many are waiting. An ignored request can be undone until the member leaves the page, and the sender isn't told.
+- Requests and connections are the same ones as in the app. Connecting by scanning a code stays in the app.
 - Members who mentor can be asked once. After that the page says so, also when it was done in the app.
 
 ## About us

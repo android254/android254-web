@@ -6,19 +6,24 @@ import { hasSession } from "~/core/viewer.server";
 import type { Chapter } from "~/features/profile/settings";
 import type { Topic } from "~/features/topics/topics";
 import { sharedTopics } from "~/features/topics/topics.server";
+import type { ApiConnectionState, ApiRequest, MemberIntent } from "./connections";
 import type { Member, MemberSearch, MemberTalk } from "./members";
 
 const TIMEOUT_MILLIS = 3_000;
 const SIGNED_OUT: ApiFailure = { ok: false, reason: "signedOut", field: null };
 
-type Page = { items: Member[]; nextCursor: string | null };
+type Page<T> = { items: T[]; nextCursor: string | null };
 
 // Return `headers` with the response, or refreshed sessions are lost.
 export function openMembers(request: Request, config: SiteConfig) {
   const supabase = config.supabase && hasSession(request) ? createSupabase(request, config) : null;
   const headers = supabase?.headers ?? new Headers();
-  const call = <T>(path: string, method: "GET" | "POST" = "GET"): Promise<ApiResult<T>> =>
-    supabase ? callApi<T>(supabase.client, path, { method }) : Promise.resolve(SIGNED_OUT);
+  const call = <T>(
+    path: string,
+    method: "GET" | "POST" | "DELETE" = "GET",
+    body?: Record<string, unknown>,
+  ): Promise<ApiResult<T>> =>
+    supabase ? callApi<T>(supabase.client, path, { method, body }) : Promise.resolve(SIGNED_OUT);
   const member = (id: string) => `members/${encodeURIComponent(id)}`;
 
   return {
@@ -35,11 +40,33 @@ export function openMembers(request: Request, config: SiteConfig) {
         ...(filter !== "work" && filter !== "everyone" && { tag: filter }),
         ...(cursor && { cursor }),
       });
-      return call<Page>(`members/directory?${params}`);
+      return call<Page<Member>>(`members/directory?${params}`);
     },
     find: (id: string) => call<Member>(member(id)),
     talks: (id: string) => call<{ items: MemberTalk[] }>(`${member(id)}/talks`),
-    askToMentor: (id: string) => call<null>(`${member(id)}/mentorship-requests`, "POST"),
+    connection: (id: string) =>
+      call<ApiConnectionState>(`me/connections/${encodeURIComponent(id)}`),
+    connections: (cursor: string | null) =>
+      call<Page<{ member: Member }>>(
+        `me/connections?${new URLSearchParams({ limit: "20", ...(cursor && { cursor }) })}`,
+      ),
+    requests: () => call<{ received: ApiRequest[]; sentCount: number }>("me/connection-requests"),
+
+    change(id: string, intent: MemberIntent, note: string | null): Promise<ApiResult<unknown>> {
+      const request = `me/connection-requests/${encodeURIComponent(id)}`;
+      switch (intent) {
+        case "mentor":
+          return call(`${member(id)}/mentorship-requests`, "POST");
+        case "connect":
+          return call(request, "POST", { note });
+        case "withdraw":
+          return call(request, "DELETE");
+        case "remove":
+          return call(`me/connections/${encodeURIComponent(id)}`, "DELETE");
+        default:
+          return call(`${request}/${intent}`, "POST");
+      }
+    },
 
     // The API has no way to ask this. Members can only read requests they sent or received.
     async hasAskedToMentor(id: string): Promise<boolean> {
