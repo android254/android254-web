@@ -14,11 +14,6 @@ const activities: { icon: IconName; title: string; text: string }[] = [
     title: "Workshops & codelabs",
     text: "Hands-on Compose, KMP and testing labs. Bring a laptop; mentors walk the room.",
   },
-  {
-    icon: "emojiEvents",
-    title: "DevFest Nairobi",
-    text: "Our biggest day of the year: 600 developers, two tracks and a hackathon every November.",
-  },
 ];
 
 export function WhatWeDo() {

@@ -15,7 +15,7 @@ export function AboutHero({ actions, meetup }: AboutHeroProps) {
           <h1 className="display">East Africa&rsquo;s home for Android and Kotlin developers</h1>
           <p className={styles.text}>
             We&rsquo;re a volunteer-run community of {developerCount} developers. Free monthly
-            meetups, hands-on workshops and DevFest, so you can learn from the people building the
+            meetups and hands-on workshops, so you can learn from the people building the
             region&rsquo;s apps, and take the stage yourself.
           </p>
           <div className={styles.actions}>{actions}</div>
