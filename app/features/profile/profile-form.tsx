@@ -6,6 +6,7 @@ import { Button, ButtonLink } from "~/ui/button";
 import { problems, type Problem } from "./problems";
 import { profilePath } from "./profile";
 import styles from "./profile-form.module.css";
+import { TwoColumns } from "~/ui/two-columns";
 import page from "./profile-page.module.css";
 
 type ProfileFormProps = {
@@ -50,14 +51,17 @@ export function ProfileForm({
   }, [result]);
 
   return (
-    <div className={page.columns}>
-      <div className={page.side}>
-        <BackLink to={profilePath}>Your profile</BackLink>
-        <header>
-          <h1 className={page.title}>{title}</h1>
-          <p className={page.quiet}>{intro}</p>
-        </header>
-      </div>
+    <TwoColumns
+      side={
+        <>
+          <BackLink to={profilePath}>Your profile</BackLink>
+          <header>
+            <h1 className={page.title}>{title}</h1>
+            <p className={page.quiet}>{intro}</p>
+          </header>
+        </>
+      }
+    >
       <Form
         className={styles.form}
         ref={form}
@@ -90,7 +94,7 @@ export function ProfileForm({
         </div>
       </Form>
       <DiscardChanges changed={changed} />
-    </div>
+    </TwoColumns>
   );
 }
 

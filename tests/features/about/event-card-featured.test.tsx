@@ -2,21 +2,11 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AboutHero } from "~/features/about/about-hero";
 import type { Meetup } from "~/features/meetup/meetup";
+import { january } from "../meetup/meetup-data";
 
 afterEach(cleanup);
 
-const meetup: Meetup = {
-  title: "January meetup",
-  startsAt: "2027-01-24T06:30:00.000Z",
-  date: "Jan 24, 2027",
-  time: "09:30 AM EAT",
-  venue: "iHub Nairobi, Senteu Plaza",
-  seatsLeft: 38,
-  goingCount: 42,
-  sessionCount: 4,
-  day: { month: "Jan", date: "24", weekday: "Sun" },
-  talks: [],
-};
+const meetup: Meetup = { ...january, talks: [] };
 
 function renderCard(changes: Partial<Meetup> = {}) {
   render(<AboutHero actions={null} meetup={{ ...meetup, ...changes }} />);

@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import type { Meetup } from "~/features/meetup/meetup";
+import { eventsPath, type Meetup, type Rsvp } from "~/features/meetup/meetup";
 import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import styles from "./home-page.module.css";
@@ -15,9 +15,9 @@ const ways = [
   { to: "/donate", name: "Make a gift", text: "Help keep every meetup free." },
 ];
 
-type HomePageProps = { meetup: Meetup | null; signedIn: boolean; playStoreUrl: string | null };
+type HomePageProps = { meetup: Meetup | null; rsvp: Rsvp | null; signedIn: boolean };
 
-export function HomePage({ meetup, signedIn, playStoreUrl }: HomePageProps) {
+export function HomePage({ meetup, rsvp, signedIn }: HomePageProps) {
   return (
     <div className="page">
       <section className={styles.hero}>
@@ -27,12 +27,12 @@ export function HomePage({ meetup, signedIn, playStoreUrl }: HomePageProps) {
             Free monthly meetups in Nairobi, Kampala and beyond. Come to learn, stay for the people.
           </p>
           {signedIn ? (
-            <ButtonLink to="/speak/talks">My talks</ButtonLink>
+            <ButtonLink to={eventsPath}>See all events</ButtonLink>
           ) : (
             <ButtonLink to="/sign-in">Join the community</ButtonLink>
           )}
         </div>
-        <MeetupTicket meetup={meetup} playStoreUrl={playStoreUrl} />
+        <MeetupTicket meetup={meetup} rsvp={rsvp} signedIn={signedIn} />
       </section>
       <nav aria-label="Get involved">
         <ul className={styles.ways}>

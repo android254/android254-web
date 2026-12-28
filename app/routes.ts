@@ -4,6 +4,8 @@ import { plannedPages } from "./shell/navigation";
 export default [
   index("routes/home.tsx"),
   route("about", "routes/about.tsx"),
+  route("events", "routes/events.tsx"),
+  route("events/:id", "routes/event.tsx"),
   route("sponsor", "routes/sponsor.tsx"),
   route("speak", "routes/speak.tsx"),
   route("speak/talks", "routes/my-talks.tsx"),

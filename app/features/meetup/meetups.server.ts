@@ -1,0 +1,258 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SiteConfig } from "~/core/config.server";
+import { createPublicSupabase } from "~/core/supabase.server";
+import type { Meetup, MeetupDetails, MeetupSummary, Session } from "./meetup";
+
+type SummaryRow = {
+  id: string;
+  title: string;
+  starts_at: string;
+  ends_at: string;
+  capacity: number | null;
+  status: "SCHEDULED" | "CANCELLED";
+  venue: { name: string; address: string } | null;
+};
+type NextRow = SummaryRow & {
+  sessions: {
+    id: string;
+    title: string;
+    starts_at: string;
+    speakers: { speaker: { name: string } }[];
+  }[];
+};
+type SessionRow = {
+  id: string;
+  title: string;
+  description: string;
+  format: string;
+  starts_at: string;
+  ends_at: string;
+  room: string | null;
+  speakers: {
+    speaker: { id: string; name: string; headline: string | null; company: string | null };
+  }[];
+};
+type DetailsRow = Omit<SummaryRow, "venue"> & {
+  description: string;
+  doors_open_at: string;
+  join_url: string | null;
+  chapter: { name: string };
+  venue: {
+    name: string;
+    address: string;
+    directions: string | null;
+    map_url: string | null;
+  } | null;
+  sessions: SessionRow[];
+  sponsors: { role: string; sponsor: { name: string; website_url: string | null } }[];
+};
+type CountsRow = { event_id: string; going_count: number; session_count: number };
+
+const TIMEOUT_MILLIS = 3_000;
+const PAST_SHOWN = 20;
+const UPCOMING_SHOWN = 50;
+const SUMMARY = "id, title, starts_at, ends_at, capacity, status, venue:venues(name, address)";
+
+const timeZone = "Africa/Nairobi";
+const dateFormat = new Intl.DateTimeFormat("en-US", { timeZone, dateStyle: "medium" });
+const timeFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone,
+  hour: "2-digit",
+  minute: "2-digit",
+});
+const timeOf = (instant: string) => timeFormat.format(new Date(instant));
+
+// The earliest one in any chapter. The page still works without it, so a problem isn't an error.
+export async function loadNextMeetup(config: SiteConfig): Promise<Meetup | null> {
+  const next = await attempt(config, "Couldn't load the next meetup", async (client, signal) => {
+    const { data: event, error } = await client
+      .from("events")
+      .select(
+        `${SUMMARY}, sessions(id, title, starts_at,
+        speakers:session_speakers(speaker:speakers(name)))`,
+      )
+      .neq("sessions.format", "BREAK")
+      .order("starts_at", { referencedTable: "sessions" })
+      .order("position", { referencedTable: "sessions.speakers" })
+      .eq("status", "SCHEDULED")
+      .gt("starts_at", new Date().toISOString())
+      .order("starts_at")
+      .order("id")
+      .limit(1)
+      .abortSignal(signal)
+      .maybeSingle<NextRow>();
+    if (error) throw new Error(error.message);
+    if (!event) return null;
+    const counts = await countsOf(client, [event.id], signal);
+    return {
+      ...toSummary(event, counts),
+      talks: event.sessions.map(({ id, title, starts_at, speakers }) => ({
+        id,
+        title,
+        time: timeOf(starts_at),
+        speakers: speakers.map(({ speaker }) => speaker.name),
+      })),
+    };
+  });
+  return next.ok ? next.value : null;
+}
+
+export type MeetupLists = { upcoming: MeetupSummary[]; past: MeetupSummary[] };
+
+// In every chapter. Past ones are the latest first. Null when they couldn't be loaded.
+export async function loadMeetups(config: SiteConfig): Promise<MeetupLists | null> {
+  const lists = await attempt(config, "Couldn't load the meetups", async (client, signal) => {
+    const now = new Date().toISOString();
+    const events = () => client.from("events").select(SUMMARY);
+    const [upcoming, past] = await Promise.all([
+      events()
+        .gt("ends_at", now)
+        .order("starts_at")
+        .order("id")
+        .limit(UPCOMING_SHOWN)
+        .abortSignal(signal)
+        .overrideTypes<SummaryRow[], { merge: false }>(),
+      events()
+        .lte("ends_at", now)
+        .eq("status", "SCHEDULED")
+        .order("starts_at", { ascending: false })
+        .order("id")
+        .limit(PAST_SHOWN)
+        .abortSignal(signal)
+        .overrideTypes<SummaryRow[], { merge: false }>(),
+    ]);
+    if (upcoming.error) throw new Error(upcoming.error.message);
+    if (past.error) throw new Error(past.error.message);
+    const ids = [...upcoming.data, ...past.data].map(({ id }) => id);
+    const counts = await countsOf(client, ids, signal);
+    const summarise = (event: SummaryRow) => toSummary(event, counts);
+    return { upcoming: upcoming.data.map(summarise), past: past.data.map(summarise) };
+  });
+  return lists.ok ? lists.value : null;
+}
+
+export type MeetupAnswer = { ok: true; value: MeetupDetails | null } | { ok: false };
+
+// The value is null when there's no such event.
+export const loadMeetup = (config: SiteConfig, id: string): Promise<MeetupAnswer> =>
+  attempt(config, "Couldn't load the event", async (client, signal) => {
+    const [{ data: event, error }, counts] = await Promise.all([
+      client
+        .from("events")
+        .select(
+          `id, title, starts_at, ends_at, capacity, status, description, doors_open_at, join_url,
+          chapter:chapters(name), venue:venues(name, address, directions, map_url),
+          sessions(id, title, description, format, starts_at, ends_at, room,
+            speakers:session_speakers(speaker:speakers(id, name, headline, company))),
+          sponsors:event_sponsors(role, sponsor:sponsors(name, website_url))`,
+        )
+        .eq("id", id)
+        .order("starts_at", { referencedTable: "sessions" })
+        .order("id", { referencedTable: "sessions" })
+        .order("position", { referencedTable: "sessions.speakers" })
+        .abortSignal(signal)
+        .maybeSingle<DetailsRow>(),
+      countsOf(client, [id], signal),
+    ]);
+    if (error) throw new Error(error.message);
+    return event && toDetails(event, counts);
+  });
+
+async function attempt<T>(
+  { supabase }: SiteConfig,
+  message: string,
+  load: (client: SupabaseClient, signal: AbortSignal) => Promise<T>,
+): Promise<{ ok: true; value: T } | { ok: false }> {
+  if (!supabase) return { ok: false };
+  try {
+    const signal = AbortSignal.timeout(TIMEOUT_MILLIS);
+    return { ok: true, value: await load(createPublicSupabase(supabase), signal) };
+  } catch (error) {
+    console.error(JSON.stringify({ message, error: String(error) }));
+    return { ok: false };
+  }
+}
+
+async function countsOf(
+  client: SupabaseClient,
+  ids: string[],
+  signal: AbortSignal,
+): Promise<Map<string, CountsRow>> {
+  if (ids.length === 0) return new Map();
+  const { data, error } = await client
+    .rpc("event_counts", { p_event_ids: ids })
+    .abortSignal(signal);
+  if (error) throw new Error(error.message);
+  return new Map((data as CountsRow[]).map((row) => [row.event_id, row]));
+}
+
+// Dates are written here because a browser can format them differently from the server.
+function toSummary(event: SummaryRow, counts: Map<string, CountsRow>): MeetupSummary {
+  const { id, title, starts_at, ends_at, capacity, status, venue } = event;
+  const { going_count: goingCount = 0, session_count: sessionCount = 0 } = counts.get(id) ?? {};
+  const start = new Date(starts_at);
+  const partOfDate = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-US", { timeZone, ...options }).format(start);
+  return {
+    id,
+    title,
+    startsAt: start.toISOString(),
+    date: dateFormat.format(start),
+    time: `${timeOf(starts_at)} EAT`,
+    day: {
+      month: partOfDate({ month: "short" }),
+      date: partOfDate({ day: "numeric" }),
+      weekday: partOfDate({ weekday: "short" }),
+    },
+    venue: venue && `${venue.name}, ${venue.address}`,
+    seatsLeft: capacity === null ? null : Math.max(0, capacity - goingCount),
+    goingCount,
+    sessionCount,
+    isCancelled: status === "CANCELLED",
+    isOver: new Date(ends_at).getTime() <= Date.now(),
+  };
+}
+
+const formats: Record<string, string> = {
+  PANEL: "Panel",
+  WORKSHOP: "Workshop",
+  LIGHTNING: "Lightning talks",
+};
+
+const secureUrl = (url: string | null) => (url?.startsWith("https://") ? url : null);
+
+const toSession = (session: SessionRow): Session => ({
+  id: session.id,
+  title: session.title,
+  description: session.description,
+  isBreak: session.format === "BREAK",
+  format: formats[session.format] ?? null,
+  time: `${timeOf(session.starts_at)} – ${timeOf(session.ends_at)}`,
+  room: session.room,
+  speakers: session.speakers.map(({ speaker: { id, name, headline, company } }) => ({
+    id,
+    name,
+    about: [headline, company].filter(Boolean).join(", "),
+  })),
+});
+
+function toDetails(event: DetailsRow, counts: Map<string, CountsRow>): MeetupDetails {
+  return {
+    ...toSummary(event, counts),
+    chapter: event.chapter.name,
+    description: event.description,
+    doorsOpen: timeOf(event.doors_open_at),
+    ends: timeOf(event.ends_at),
+    directions: event.venue?.directions ?? null,
+    mapUrl: secureUrl(event.venue?.map_url ?? null),
+    joinUrl: secureUrl(event.join_url),
+    sessions: event.sessions.map(toSession),
+    sponsors: event.sponsors
+      .map(({ role, sponsor }) => ({
+        name: sponsor.name,
+        url: secureUrl(sponsor.website_url),
+        isHost: role === "HOST",
+      }))
+      .sort((a, b) => Number(b.isHost) - Number(a.isHost) || a.name.localeCompare(b.name)),
+  };
+}

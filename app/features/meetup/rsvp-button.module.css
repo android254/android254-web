@@ -1,0 +1,17 @@
+.rsvp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 48px;
+}
+
+.rsvp:focus {
+  outline: none;
+}
+
+.rsvp:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}

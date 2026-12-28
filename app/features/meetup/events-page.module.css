@@ -1,0 +1,67 @@
+.title {
+  font: 700 2.25rem/1.1 var(--font-display);
+  letter-spacing: -1px;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.title + .quiet {
+  margin-top: 8px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding-block: 16px;
+}
+
+.list li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.event {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.event a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The whole row can be pressed. */
+.event a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.event a:focus-visible {
+  outline: none;
+}
+
+.event a:focus-visible::after {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--primary);
+}
+
+.list li:hover a {
+  color: var(--primary);
+}
+
+.note {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}

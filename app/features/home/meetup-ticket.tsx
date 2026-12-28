@@ -1,28 +1,28 @@
 import { Link } from "react-router";
-import type { Meetup } from "~/features/meetup/meetup";
+import { DateTile } from "~/features/meetup/date-tile";
+import {
+  eventPath,
+  goingLabel,
+  seatsLabel,
+  type Meetup,
+  type Rsvp,
+} from "~/features/meetup/meetup";
+import { RsvpButton } from "~/features/meetup/rsvp-button";
+import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import styles from "./meetup-ticket.module.css";
 
 const TALKS_SHOWN = 3;
 
-type MeetupTicketProps = { meetup: Meetup | null; playStoreUrl: string | null };
+type MeetupTicketProps = { meetup: Meetup | null; rsvp: Rsvp | null; signedIn: boolean };
 
-export function MeetupTicket({ meetup, playStoreUrl }: MeetupTicketProps) {
+export function MeetupTicket({ meetup, rsvp, signedIn }: MeetupTicketProps) {
   const talks = meetup?.talks ?? [];
   const more = talks.length - TALKS_SHOWN;
   return (
     <article className={styles.ticket} aria-labelledby="next-meetup">
       <div className={styles.top}>
-        <p className={styles.day}>
-          {meetup ? (
-            <time dateTime={meetup.startsAt}>
-              <span>{meetup.day.month}</span> <b>{meetup.day.date}</b>{" "}
-              <span>{meetup.day.weekday}</span>
-            </time>
-          ) : (
-            <Icon name="event" />
-          )}
-        </p>
+        <DateTile meetup={meetup} />
         <div className={styles.details}>
           <p className="overline">Next meetup</p>
           <h2 id="next-meetup" className={styles.title}>
@@ -49,32 +49,38 @@ export function MeetupTicket({ meetup, playStoreUrl }: MeetupTicketProps) {
             And {more} more {more === 1 ? "talk" : "talks"}
           </li>
         )}
-        <li className={styles.yours}>
-          <span className={styles.time}>
-            <Icon name="mic" />
-          </span>
-          <div className={styles.talk}>
-            <Link className={styles.name} to="/speak">
-              Your talk
-            </Link>
-            <p className={styles.note}>First talk or fiftieth. The call is open all year.</p>
-          </div>
-        </li>
+        {meetup && talks.length === 0 && (
+          <li className={styles.more}>The programme isn’t out yet.</li>
+        )}
+        {!meetup && (
+          <li className={styles.yours}>
+            <span className={styles.time}>
+              <Icon name="mic" />
+            </span>
+            <div className={styles.talk}>
+              <Link className={styles.name} to="/speak">
+                Your talk
+              </Link>
+              <p className={styles.note}>First talk or fiftieth. The call is open all year.</p>
+            </div>
+          </li>
+        )}
       </ul>
       {meetup && (
-        <p className={styles.foot}>
-          <span>{seatsLabel(meetup.seatsLeft)}</span>
-          {playStoreUrl && meetup.seatsLeft !== 0 && (
-            <a href={playStoreUrl}>Save your place in the app</a>
-          )}
-        </p>
+        <div className={styles.foot}>
+          <p>
+            <span className={styles.going}>{goingLabel(meetup.goingCount)}</span>
+            <br />
+            {seatsLabel(meetup.seatsLeft)}
+          </p>
+          <div className={styles.actions}>
+            <RsvpButton meetup={meetup} rsvp={rsvp} signedIn={signedIn} />
+            <ButtonLink to={eventPath(meetup.id)} emphasis="tonal">
+              View event and sessions
+            </ButtonLink>
+          </div>
+        </div>
       )}
     </article>
   );
-}
-
-function seatsLabel(seatsLeft: number | null): string {
-  if (seatsLeft === null) return "Free";
-  if (seatsLeft === 0) return "Full";
-  return `Free · ${seatsLeft} ${seatsLeft === 1 ? "seat" : "seats"} left`;
 }
