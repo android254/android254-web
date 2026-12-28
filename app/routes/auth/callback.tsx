@@ -1,4 +1,4 @@
-import { data, redirect } from "react-router";
+import { data, Link, redirect } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { finishGithubSignIn, wasCancelled } from "~/features/auth/github-sign-in.server";
@@ -11,7 +11,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     context.get(configContext),
   );
   if (signedIn || wasCancelled(request)) return redirect(returnTo, { headers });
-  return data(null, { status: 400, headers });
+  return data({ returnTo }, { status: 400, headers });
 }
 
 export function meta() {
@@ -21,10 +21,11 @@ export function meta() {
   ];
 }
 
-export default function SignInFailed() {
+export default function SignInFailed({ loaderData }: Route.ComponentProps) {
+  const again = `/sign-in?${new URLSearchParams({ returnTo: loaderData.returnTo })}`;
   return (
     <Message overline="Sign-in" title="Couldn’t sign you in">
-      Sign-in with GitHub didn&rsquo;t finish. Try again.
+      Sign-in with GitHub didn&rsquo;t finish. <Link to={again}>Try again</Link>.
     </Message>
   );
 }

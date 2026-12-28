@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Viewer } from "~/core/viewer";
@@ -6,7 +6,11 @@ import { Shell } from "~/shell/shell";
 
 afterEach(cleanup);
 
-function renderShell(playStoreUrl: string | null, viewer: Viewer | null = null) {
+function renderShell(
+  playStoreUrl: string | null,
+  viewer: Viewer | null = null,
+  standalone = false,
+) {
   const Stub = createRoutesStub([
     {
       path: "*",
@@ -17,6 +21,7 @@ function renderShell(playStoreUrl: string | null, viewer: Viewer | null = null) 
           year={2027}
           theme="system"
           onThemeChange={() => {}}
+          standalone={standalone}
         >
           <h1>Page</h1>
         </Shell>
@@ -55,13 +60,13 @@ describe("Shell", () => {
     expect(screen.getAllByText("Sign in").length).toBeGreaterThan(0);
     expect(screen.queryByText("Sign out")).toBeNull();
     cleanup();
-    renderShell(null, { name: "Zawadi Otieno" });
+    renderShell(null, { name: "Zawadi Otieno", photoUrl: null });
     expect(screen.queryByText("Sign in")).toBeNull();
     expect(screen.getByRole("button", { name: "Signed in as Zawadi" })).toBeTruthy();
   });
 
   it("signs out from both menus and comes back to the same page", () => {
-    renderShell(null, { name: "Zawadi Otieno" });
+    renderShell(null, { name: "Zawadi Otieno", photoUrl: null });
     const forms = screen
       .getAllByText("Sign out")
       .map((button) => button.closest("form") as HTMLFormElement);
@@ -71,5 +76,37 @@ describe("Shell", () => {
       expect(form.getAttribute("action")).toBe("/auth/sign-out");
       expect(new FormData(form).get("returnTo")).toBe("/about?from=menu");
     }
+  });
+
+  it("remembers the current page when someone signs in", () => {
+    renderShell(null);
+    const links = screen.getAllByText("Sign in").map((text) => text.closest("a"));
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      const target = new URL(link?.getAttribute("href") ?? "", "https://site.test");
+      expect(target.pathname).toBe("/sign-in");
+      expect(target.searchParams.get("returnTo")).toBe("/about?from=menu");
+    }
+  });
+
+  it("shows only the page when it stands alone", () => {
+    renderShell(null, null, true);
+    expect(screen.getByRole("main").textContent).toBe("Page");
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("shows that signing out has started", () => {
+    renderShell(null, { name: "Zawadi Otieno", photoUrl: null });
+    for (const button of screen.getAllByText("Sign out")) {
+      fireEvent.submit(button.closest("form") as HTMLFormElement);
+      expect(button.textContent).toBe("Signing out…");
+    }
+  });
+
+  it("shows the member's photo over their initials", () => {
+    const photoUrl = "https://avatars.githubusercontent.com/u/1?s=96";
+    renderShell(null, { name: "Zawadi Otieno", photoUrl });
+    expect(screen.getByText("ZO").querySelector("img")?.src).toBe(photoUrl);
   });
 });

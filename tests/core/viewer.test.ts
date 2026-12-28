@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readConfig } from "~/core/config.server";
-import { firstNameOf, initialsOf } from "~/core/viewer";
+import { firstNameOf, initialsOf, photoUrlOf } from "~/core/viewer";
 import { loadViewer } from "~/core/viewer.server";
 
 const config = readConfig({
@@ -52,10 +52,33 @@ describe("names", () => {
   });
 });
 
+describe("photo", () => {
+  it.each([
+    null,
+    "",
+    "not an address",
+    "http://avatars.githubusercontent.com/u/1",
+    "https://avatars.githubusercontent.com.evil.example/u/1",
+    "https://evil.example/u/1",
+  ])("ignores %j", (address) => {
+    expect(photoUrlOf(address)).toBeNull();
+  });
+});
+
 describe("viewer", () => {
-  it("uses the name from the member's profile", async () => {
-    stubSupabase(() => Response.json([{ display_name: "Zawadi Otieno" }]));
-    expect((await loadViewer(signedInRequest(), config)).viewer).toEqual({ name: "Zawadi Otieno" });
+  it("uses the name and photo from the member's profile", async () => {
+    stubSupabase(() =>
+      Response.json([
+        {
+          display_name: "Zawadi Otieno",
+          avatar_url: "https://avatars.githubusercontent.com/u/1?v=4",
+        },
+      ]),
+    );
+    expect((await loadViewer(signedInRequest(), config)).viewer).toEqual({
+      name: "Zawadi Otieno",
+      photoUrl: "https://avatars.githubusercontent.com/u/1?v=4&s=96",
+    });
   });
 
   it("is nobody without a session, and doesn't call Supabase", async () => {

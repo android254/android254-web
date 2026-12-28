@@ -8,6 +8,7 @@ export default [
   route("terms", "routes/terms.tsx"),
   route("delete-account", "routes/delete-account.tsx"),
   route("code-of-conduct", "routes/code-of-conduct.tsx"),
+  route("sign-in", "routes/sign-in.tsx"),
   route("auth/github", "routes/auth/github.tsx"),
   route("auth/callback", "routes/auth/callback.tsx"),
   route("auth/sign-out", "routes/auth/sign-out.tsx"),

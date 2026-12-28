@@ -6,9 +6,9 @@ paths: ["app/**/*.tsx", "app/**/*.css"]
 
 ## Components
 
-- Reuse `app/ui` first: `Article`, `FactList`, `Button`, `ButtonLink`, `IconButton`, `Icon`, `Message` and `Brand`.
+- Reuse `app/ui` first: `Article`, `FactList`, `Button`, `ButtonLink`, `IconButton`, `Avatar`, `Icon`, `Message` and `Brand`.
 - Figma's layer names match the app's Compose components. Use the same name for a new one, such as `TextField` or `OptionCard`.
-- Give a form's submit `Button` `busy` while it sends, from `useNavigation`, so it can't be sent twice.
+- Give a form's submit `Button` `busy` while it sends, from `useNavigation`, so it can't be sent twice. A `reloadDocument` form uses `useSending` from `app/ui` instead.
 - `ui` components take no `className`. A parent that needs to place one wraps it.
 - A component takes only the values it needs.
 

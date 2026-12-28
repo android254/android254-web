@@ -7,6 +7,7 @@ import { AccountMenu } from "./account-menu";
 import { AndroidApp } from "./get-app";
 import { MobileMenu } from "./mobile-menu";
 import { primaryLinks } from "./navigation";
+import { useSignInPath } from "./sign-in-path";
 import { ThemeToggle } from "./theme-toggle";
 import styles from "./top-bar.module.css";
 
@@ -18,6 +19,7 @@ type TopBarProps = {
 };
 
 export function TopBar({ viewer, playStoreUrl, theme, onThemeChange }: TopBarProps) {
+  const signInPath = useSignInPath();
   const toggle = () =>
     onThemeChange(oppositeTheme(theme, window.matchMedia("(prefers-color-scheme: dark)").matches));
 
@@ -35,6 +37,13 @@ export function TopBar({ viewer, playStoreUrl, theme, onThemeChange }: TopBarPro
           </ul>
         </nav>
         <div className={styles.actions}>
+          {!viewer && (
+            <div className={styles.mobileSignIn}>
+              <ButtonLink to={signInPath} emphasis="text">
+                Sign in
+              </ButtonLink>
+            </div>
+          )}
           <div className={viewer ? styles.besideAccount : undefined}>
             <ThemeToggle onToggle={toggle} />
           </div>
@@ -45,7 +54,7 @@ export function TopBar({ viewer, playStoreUrl, theme, onThemeChange }: TopBarPro
           ) : (
             <>
               <div className={styles.wideOnly}>
-                <ButtonLink to="/sign-in" emphasis="outlined">
+                <ButtonLink to={signInPath} emphasis="outlined">
                   Sign in
                 </ButtonLink>
               </div>

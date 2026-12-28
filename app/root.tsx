@@ -13,12 +13,14 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useMatches,
   useRouteLoaderData,
 } from "react-router";
 import type { Route } from "./+types/root";
 import { configContext } from "./core/config.server";
 import { parseTheme, themeCookie, type ThemeChoice } from "./core/theme";
 import { loadViewer } from "./core/viewer.server";
+import type { PageHandle } from "./shell/page-handle";
 import { Shell } from "./shell/shell";
 import { Message, NotFoundMessage } from "./ui/message";
 
@@ -62,7 +64,7 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
-function SiteShell({ children }: { children: ReactNode }) {
+function SiteShell({ standalone, children }: { standalone?: boolean; children: ReactNode }) {
   const root = useRouteLoaderData<typeof loader>("root");
   const [theme, setTheme] = useState<ThemeChoice>(root?.theme ?? "system");
 
@@ -79,6 +81,7 @@ function SiteShell({ children }: { children: ReactNode }) {
       year={root?.year ?? new Date().getFullYear()}
       theme={theme}
       onThemeChange={changeTheme}
+      standalone={standalone}
     >
       {children}
     </Shell>
@@ -92,8 +95,9 @@ export function shouldRevalidate() {
 }
 
 export default function App() {
+  const page = useMatches().at(-1)?.handle as PageHandle | undefined;
   return (
-    <SiteShell>
+    <SiteShell standalone={page?.standalone}>
       <Outlet />
     </SiteShell>
   );
