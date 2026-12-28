@@ -24,9 +24,14 @@ export function Badges({ badges }: { badges: readonly Badge[] }) {
   return (
     <ul className={styles.badges}>
       {badges.map(({ id, name, description, icon, earnedAt }) => (
-        <li key={id} className={earnedAt ? styles.earned : undefined}>
+        <li key={id} className={earnedAt ? styles.earned : styles.locked}>
           <span className={styles.icon}>
             <Icon name={badgeIcon(icon)} />
+            {!earnedAt && (
+              <span className={styles.lock}>
+                <Icon name="lock" />
+              </span>
+            )}
           </span>
           <span>
             <span className={styles.name}>{name}</span>
