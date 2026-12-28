@@ -1,0 +1,135 @@
+import { useEffect, useRef } from "react";
+import { BackLink } from "~/ui/back-link";
+import { ButtonLink } from "~/ui/button";
+import { StatusBadge } from "~/ui/status-badge";
+import { formats, levels, type Talk, type Topic } from "./talk";
+import styles from "./talk-details.module.css";
+import { progressOf } from "./talk-progress";
+import { TalkStages } from "./talk-stages";
+import { stepPath, talksPath } from "./talk-steps";
+
+const inviteStates = {
+  PENDING: "Invited",
+  ACCEPTED: "Accepted",
+  DECLINED: "Declined",
+  EXPIRED: "Expired",
+};
+
+export function TalkDetails({ talk, topics }: { talk: Talk; topics: readonly Topic[] }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(talk.id);
+  const format = formats.find(({ value }) => value === talk.format);
+  const { state, note, stages, current } = progressOf(talk);
+  const isDraft = talk.status.type === "DRAFT";
+
+  // Opening another talk moves the keyboard and screen readers to it.
+  useEffect(() => {
+    if (shown.current !== talk.id) heading.current?.focus();
+    shown.current = talk.id;
+  }, [talk.id]);
+
+  return (
+    <article className={styles.talk}>
+      <div className={styles.back}>
+        <BackLink to={talksPath}>My talks</BackLink>
+      </div>
+      <header>
+        <p className={`overline ${styles.format}`}>
+          {format && `${format.title} · ${format.minutes} min`}
+        </p>
+        <h2 className={styles.title} ref={heading} tabIndex={-1}>
+          {talk.title || "Untitled talk"}
+        </h2>
+        {note && (
+          <div className={styles.note}>
+            <StatusBadge label={state} />
+            <p>{note}</p>
+          </div>
+        )}
+        {isDraft && (
+          <div className={styles.action}>
+            <ButtonLink to={stepPath("pitch", talk.id)}>Continue your draft</ButtonLink>
+          </div>
+        )}
+      </header>
+      <div className={styles.columns}>
+        {stages.length > 0 && (
+          <section aria-label="Progress">
+            <TalkStages stages={stages} current={current} />
+          </section>
+        )}
+        <Answers talk={talk} topics={topics} />
+      </div>
+    </article>
+  );
+}
+
+function Answers({ talk, topics }: { talk: Talk; topics: readonly Topic[] }) {
+  const takeaways = talk.outline.split("\n").filter(Boolean);
+  const level = levels.find(({ value }) => value === talk.level)?.label;
+  const tracks = topics.filter(({ id }) => talk.topicIds.includes(id)).map(({ name }) => name);
+  const tags = level ? [...tracks, level] : tracks;
+  const links = ["Slide deck", "Demo repo"]
+    .map((label, index) => ({ label, url: talk.materialLinks[index] ?? "" }))
+    .filter(({ url }) => /^https?:\/\//i.test(url));
+  if (!talk.abstract && !takeaways.length && !tags.length && !links.length) return null;
+
+  return (
+    <div className={styles.answers}>
+      {talk.abstract && (
+        <section>
+          <h3>{talk.status.type === "DRAFT" ? "Abstract" : "What you sent"}</h3>
+          <p className={styles.abstract}>{talk.abstract}</p>
+        </section>
+      )}
+      {takeaways.length > 0 && (
+        <section>
+          <h3>Takeaways</h3>
+          <ul className={styles.takeaways}>
+            {takeaways.map((takeaway) => (
+              <li key={takeaway}>{takeaway}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {talk.panelists.length > 0 && (
+        <section>
+          <h3>Invited speakers</h3>
+          <ul className={styles.speakers}>
+            {talk.panelists.map(({ member, status }) => (
+              <li key={member.id}>
+                {member.displayName}
+                <StatusBadge
+                  label={inviteStates[status]}
+                  tone={status === "ACCEPTED" ? "success" : "neutral"}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {links.length > 0 && (
+        <section>
+          <h3>Materials</h3>
+          <ul className={styles.links}>
+            {links.map(({ label, url }) => (
+              <li key={label}>
+                <a href={url} target="_blank" rel="noreferrer">
+                  {label}
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {tags.length > 0 && (
+        <ul className={styles.tags} aria-label="Tracks and level">
+          {tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

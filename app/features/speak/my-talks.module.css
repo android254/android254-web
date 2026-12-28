@@ -1,47 +1,117 @@
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+.columns {
+  overflow-wrap: anywhere;
+}
+
+.list,
+.details {
+  padding: 24px var(--page-margin) 48px;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
 }
 
 .title {
   font: 700 2.25rem/1.1 var(--font-display);
-  overflow-wrap: anywhere;
   letter-spacing: -1px;
 }
 
 .talks {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  margin: 12px 0 0;
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.talks a {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  text-decoration: none;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.state {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+/* A phone shows the list or a talk, never both. */
+.picked .list,
+.columns:not(.picked) .details {
+  display: none;
+}
+
 .message {
   display: grid;
-  justify-items: start;
-  gap: 8px;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  min-height: calc(100dvh - var(--top-bar-height));
+  padding-block: 48px;
+  text-align: center;
 }
 
 .message h2 {
+  margin-top: 16px;
   font: 700 1.25rem/1.4 var(--font-display);
 }
 
 .message p {
+  max-width: 28rem;
   color: var(--on-surface-variant);
 }
 
-.message a {
-  margin-top: 8px;
-}
+@media (min-width: 900px) {
+  /* The list starts under the logo, and its colour reaches the edge of the window. */
+  .columns {
+    --edge: max(var(--page-margin), calc((100vw - var(--page-max)) / 2));
 
-@media (min-width: 1100px) {
-  .title {
-    font-size: 3.5rem;
-    letter-spacing: -2px;
+    display: grid;
+    grid-template-columns: calc(var(--edge) + 20rem) minmax(0, 1fr);
+    min-height: calc(100dvh - var(--top-bar-height));
+  }
+
+  .list {
+    padding: 48px 24px 48px var(--edge);
+    background: var(--surface-container-low);
+  }
+
+  .details {
+    padding: 48px var(--edge) 64px 48px;
+  }
+
+  .picked .list {
+    display: grid;
+  }
+
+  .columns:not(.picked) .details {
+    display: block;
+  }
+
+  .talks a {
+    border-color: transparent;
+    background: none;
+  }
+
+  .talks a:hover {
+    background: color-mix(in srgb, var(--on-surface) 6%, transparent);
+  }
+
+  .talks .open,
+  .talks .open:hover {
+    border-color: var(--outline-variant);
+    background: var(--surface-card);
   }
 }

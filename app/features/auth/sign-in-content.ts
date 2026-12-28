@@ -1,4 +1,4 @@
-import type { BadgeRole } from "~/ui/meetup-badge";
+import type { BadgeRole } from "./meetup-badge";
 
 export type SignInContent = {
   roles: readonly [BadgeRole, ...BadgeRole[]];

@@ -1,25 +1,29 @@
-import { firstNameOf, type Viewer } from "~/core/viewer";
 import { ButtonLink } from "~/ui/button";
-import { SpeakerSpace } from "./speaker-space";
 import type { Talk } from "./talk";
-import { TalkCard } from "./talk-card";
-import { talksPath } from "./talk-steps";
+import { progressOf } from "./talk-progress";
+import { TalkStages } from "./talk-stages";
+import { talkPath } from "./talk-steps";
 import styles from "./talk-submitted.module.css";
 
-export function TalkSubmitted({ viewer, talk }: { viewer: Viewer | null; talk: Talk }) {
-  const firstName = firstNameOf(viewer?.name ?? "");
+export function TalkSubmitted({ firstName, talk }: { firstName: string; talk: Talk }) {
+  const { stages, current } = progressOf(talk);
   return (
-    <SpeakerSpace viewer={viewer} back={{ to: "/speak", label: "Call for Speakers" }}>
+    <div className={`page ${styles.page}`}>
       <header>
         <h1 className={styles.title}>Talk submitted</h1>
         <p className={styles.thanks}>
           Thanks{firstName && `, ${firstName}`}. Here’s what happens next.
         </p>
       </header>
-      <TalkCard talk={talk} />
+      <section className={styles.card} aria-labelledby="sent-talk">
+        <h2 className={styles.name} id="sent-talk">
+          {talk.title}
+        </h2>
+        <TalkStages stages={stages} current={current} across />
+      </section>
       <div>
-        <ButtonLink to={talksPath}>View my talks</ButtonLink>
+        <ButtonLink to={talkPath(talk.id)}>View my talks</ButtonLink>
       </div>
-    </SpeakerSpace>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import { data, redirect, useRouteLoaderData } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
+import { firstNameOf } from "~/core/viewer";
 import { sentTalkOf } from "~/features/speak/talk-draft";
 import { talksPath } from "~/features/speak/talk-steps";
 import { TalkSubmitted } from "~/features/speak/talk-submitted";
@@ -9,7 +10,7 @@ import type { loader as rootLoader } from "~/root";
 import type { PageHandle } from "~/shell/page-handle";
 import type { Route } from "./+types/talk-submitted";
 
-export const handle: PageHandle = { standalone: true };
+export const handle: PageHandle = { hideFooter: true };
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const talks = openTalks(request, context.get(configContext));
@@ -35,6 +36,6 @@ export function meta() {
 }
 
 export default function TalkSubmittedRoute({ loaderData: { talk } }: Route.ComponentProps) {
-  const viewer = useRouteLoaderData<typeof rootLoader>("root")?.viewer ?? null;
-  return <TalkSubmitted viewer={viewer} talk={talk} />;
+  const viewer = useRouteLoaderData<typeof rootLoader>("root")?.viewer;
+  return <TalkSubmitted firstName={firstNameOf(viewer?.name ?? "")} talk={talk} />;
 }

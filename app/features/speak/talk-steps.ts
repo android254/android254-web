@@ -48,6 +48,10 @@ export function stepPath(step: StepName, talkId: string): string {
   return `/speak/${step}?${new URLSearchParams({ talk: talkId })}`;
 }
 
+export function talkPath(talkId: string): string {
+  return `${talksPath}?${new URLSearchParams({ talk: talkId })}`;
+}
+
 export function submittedPath(talkId: string): string {
   return `/speak/submitted?${new URLSearchParams({ talk: talkId })}`;
 }

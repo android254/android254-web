@@ -12,7 +12,6 @@ import { panelist, talk } from "./talk-api";
 Element.prototype.scrollIntoView = () => {};
 afterEach(cleanup);
 
-const viewer = { name: "Zawadi Ochieng", photoUrl: null };
 const sent = { type: "SUBMITTED", at: "2027-01-11T21:30:00Z" } as const;
 const topics = ["Compose", "Kotlin", "Ktor", "Testing"].map((name) => ({ id: name, name }));
 
@@ -171,70 +170,97 @@ function open(element: React.ReactNode) {
 }
 
 describe("My talks", () => {
-  it("opens drafts and shows where the other talks are", () => {
-    const talks = [
-      talk({ id: "d1", title: "Draft one" }),
-      talk({ id: "d2" }),
-      talk({ id: "s1", title: "Sent", status: { type: "SUBMITTED", at: "2027-01-11T22:30:00Z" } }),
-      talk({
-        id: "a1",
-        title: "In",
-        status: { type: "ACCEPTED", submittedAt: "2027-01-05T09:00:00Z" },
-      }),
-    ];
-    open(<MyTalks viewer={viewer} talks={talks} newTalkId="n1" />);
-    const link = (name: RegExp) => screen.getByRole("link", { name }).getAttribute("href");
-    expect(link(/^Continue\s*Draft one$/)).toBe("/speak/pitch?talk=d1");
-    expect(link(/^Continue\s*Untitled talk$/)).toBe("/speak/pitch?talk=d2");
-    expect(link(/^Start a new talk$/)).toBe("/speak/pitch?talk=n1");
-    expect(link(/^Back to\s*Call for Speakers$/)).toBe("/speak");
-    const sent = within(screen.getByRole("region", { name: "Submitted" }));
+  const show = (talks: Talk[] | null, openId: string | null = null) =>
+    open(<MyTalks talks={talks} topics={topics} newTalkId="n1" openId={openId} />);
+  const draft = talk({ id: "d1", title: "Draft one", topicIds: ["Ktor"], level: "ADVANCED" });
+  const submitted = talk({
+    id: "s1",
+    title: "Ktor in anger",
+    status: sent,
+    abstract: "All about timeouts.",
+    outline: "Retries\nBackoff",
+    materialLinks: ["", "https://github.com/zawadi/demo"],
+  });
+
+  it("lists every talk with its state, and opens the first", () => {
+    show([draft, submitted, talk({ id: "d2" })]);
+    const links = screen
+      .getAllByRole("link")
+      .map((it) => [it.textContent, it.getAttribute("href")]);
+    expect(links).toContainEqual(["Draft oneDraft", "/speak/talks?talk=d1"]);
+    expect(links).toContainEqual(["Ktor in angerIn review", "/speak/talks?talk=s1"]);
+    expect(links).toContainEqual(["Untitled talkDraft", "/speak/talks?talk=d2"]);
+    expect(links).toContainEqual(["Start a new talk", "/speak/pitch?talk=n1"]);
+    expect(links).toContainEqual(["Continue your draft", "/speak/pitch?talk=d1"]);
+    const tags = within(screen.getByRole("list", { name: "Tracks and level" }));
+    expect(tags.getAllByRole("listitem").map((it) => it.textContent)).toEqual(["Ktor", "Advanced"]);
+  });
+
+  it("opens the talk in the address, with what was sent", () => {
+    show([draft, submitted], "s1");
+    expect(screen.getByRole("heading", { level: 2, name: "Ktor in anger" })).toBeDefined();
+    expect(screen.getByText("All about timeouts.")).toBeDefined();
+    expect(screen.getByText("Backoff")).toBeDefined();
+    expect(screen.getByRole("link", { name: /^Demo repo/ }).getAttribute("href")).toBe(
+      "https://github.com/zawadi/demo",
+    );
+    expect(screen.queryByRole("link", { name: /^Slide deck/ })).toBeNull();
     // Nairobi is three hours ahead, so it's already the next day there.
-    expect(sent.getByText(/Sent 12 Jan 2027/)).toBeDefined();
-    expect(
-      within(screen.getByRole("region", { name: "Decided" })).getByText("Accepted"),
-    ).toBeDefined();
+    expect(screen.getByText("12 Jan 2027")).toBeDefined();
+    expect(screen.queryByRole("link", { name: "Continue your draft" })).toBeNull();
   });
 
-  it("offers another try when the talks can't be loaded", () => {
-    open(<MyTalks viewer={viewer} talks={null} newTalkId="" />);
-    expect(screen.getByRole("heading", { name: "Couldn’t load your talks" })).toBeDefined();
-    expect(screen.getByRole("link", { name: "Try again" })).toBeDefined();
-    expect(screen.queryByRole("link", { name: "Start a new talk" })).toBeNull();
-  });
-
-  it.each<[string, Partial<Talk>, string, string | RegExp]>([
-    ["a sent talk", { status: sent }, "Blind review", /without seeing your name/],
+  it.each<[string, Partial<Talk>, string, string]>([
+    ["a sent talk", { status: sent }, "Blind review", "In review"],
     [
       "a panel that waits for its speakers",
-      { status: sent, format: "PANEL", panelists: [panelist(), panelist({ status: "ACCEPTED" })] },
+      {
+        status: sent,
+        format: "PANEL",
+        panelists: [panelist(), panelist({ status: "ACCEPTED" }, "Otieno")],
+      },
       "Speakers accept",
-      "It goes to review once 1 invited speaker has accepted.",
+      "Waiting for speakers",
     ],
     [
       "an accepted talk",
       { status: { type: "ACCEPTED", submittedAt: sent.at } },
       "On stage",
-      /^You’re in/,
+      "Accepted",
     ],
-  ])("shows where %s is and what's next", (_, changes, stage, note) => {
-    open(<MyTalks viewer={viewer} talks={[talk(changes)]} newTalkId="n1" />);
-    expect(document.querySelector("[aria-current=step]")?.textContent).toBe(stage);
-    expect(screen.getByText(note)).toBeDefined();
+  ])("shows where %s is", (_, changes, stage, state) => {
+    show([talk(changes)]);
+    const progress = within(screen.getByRole("region", { name: "Progress" }));
+    const current = progress.getAllByRole("listitem").find((it) => it.ariaCurrent === "step");
+    expect(current?.textContent).toMatch(new RegExp(`^${stage}`));
+    expect(screen.getAllByText(state).length).toBeGreaterThan(0);
+  });
+
+  it("explains a talk that wasn't selected", () => {
+    show([talk({ status: { type: "DECLINED", submittedAt: sent.at } })]);
+    expect(screen.getByText(/^Not this time/)).toBeDefined();
+    expect(screen.queryByRole("region", { name: "Progress" })).toBeNull();
   });
 
   it("invites people without talks to start one", () => {
-    open(<MyTalks viewer={viewer} talks={[]} newTalkId="n1" />);
+    show([]);
     expect(screen.getByRole("heading", { name: "No talks yet" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Start a new talk" })).toBeDefined();
+  });
+
+  it("offers another try when the talks can't be loaded", () => {
+    show(null);
+    expect(screen.getByRole("heading", { name: "Couldn’t load your talks" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Try again" })).toBeDefined();
   });
 });
 
-it("thanks the speaker and leads to their talks", () => {
-  open(<TalkSubmitted viewer={viewer} talk={talk({ title: "Ktor in anger", status: sent })} />);
+it("thanks the speaker and leads to their talk", () => {
+  open(<TalkSubmitted firstName="Zawadi" talk={talk({ title: "Ktor in anger", status: sent })} />);
   expect(screen.getByText(/^Thanks, Zawadi\./)).toBeDefined();
   expect(screen.getByRole("heading", { name: "Ktor in anger" })).toBeDefined();
   expect(screen.getByRole("link", { name: "View my talks" }).getAttribute("href")).toBe(
-    "/speak/talks",
+    "/speak/talks?talk=t1",
   );
 });
 

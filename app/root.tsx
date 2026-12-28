@@ -64,7 +64,7 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
-function SiteShell({ standalone, children }: { standalone?: boolean; children: ReactNode }) {
+function SiteShell({ page, children }: { page?: PageHandle; children: ReactNode }) {
   const root = useRouteLoaderData<typeof loader>("root");
   const [theme, setTheme] = useState<ThemeChoice>(root?.theme ?? "system");
 
@@ -81,7 +81,8 @@ function SiteShell({ standalone, children }: { standalone?: boolean; children: R
       year={root?.year ?? new Date().getFullYear()}
       theme={theme}
       onThemeChange={changeTheme}
-      standalone={standalone}
+      standalone={page?.standalone}
+      hideFooter={page?.hideFooter}
     >
       {children}
     </Shell>
@@ -97,7 +98,7 @@ export function shouldRevalidate() {
 export default function App() {
   const page = useMatches().at(-1)?.handle as PageHandle | undefined;
   return (
-    <SiteShell standalone={page?.standalone}>
+    <SiteShell page={page}>
       <Outlet />
     </SiteShell>
   );

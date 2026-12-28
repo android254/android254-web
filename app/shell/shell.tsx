@@ -14,6 +14,7 @@ type ShellProps = {
   onThemeChange: (theme: ThemeChoice) => void;
   // A page about one task, such as signing in, shows without the top bar and footer.
   standalone?: boolean;
+  hideFooter?: boolean;
   children: ReactNode;
 };
 
@@ -24,6 +25,7 @@ export function Shell({
   theme,
   onThemeChange,
   standalone = false,
+  hideFooter = false,
   children,
 }: ShellProps) {
   const main = (
@@ -52,7 +54,7 @@ export function Shell({
         onThemeChange={onThemeChange}
       />
       {main}
-      <Footer playStoreUrl={playStoreUrl} year={year} />
+      {!hideFooter && <Footer playStoreUrl={playStoreUrl} year={year} />}
     </>
   );
 }
