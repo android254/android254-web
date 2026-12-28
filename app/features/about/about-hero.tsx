@@ -20,11 +20,9 @@ export function AboutHero({ actions, meetup }: AboutHeroProps) {
           </p>
           <div className={styles.actions}>{actions}</div>
         </div>
-        {meetup && (
-          <div className={styles.meetup}>
-            <EventCardFeatured meetup={meetup} />
-          </div>
-        )}
+        <div className={styles.meetup}>
+          <EventCardFeatured meetup={meetup} />
+        </div>
       </div>
     </section>
   );

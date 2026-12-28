@@ -9,10 +9,36 @@ function seatsLabel(seatsLeft: number | null) {
   return `Free · ${seatsLeft} ${seatsLeft === 1 ? "seat" : "seats"} left`;
 }
 
-export function EventCardFeatured({ meetup }: { meetup: Meetup }) {
+export function EventCardFeatured({ meetup }: { meetup: Meetup | null }) {
+  return (
+    <article
+      className={meetup ? `${styles.card} ${styles.dated}` : styles.card}
+      aria-labelledby="next-meetup"
+    >
+      {meetup ? <Dated meetup={meetup} /> : <DateToConfirm />}
+    </article>
+  );
+}
+
+function DateToConfirm() {
+  return (
+    <div className={styles.details}>
+      <p className="overline">Upcoming meetup · Date TBC</p>
+      <h2 id="next-meetup" className={styles.title}>
+        Android254 & Kotlin Meetup
+      </h2>
+      <p className={styles.place}>
+        <Icon name="schedule" />
+        Venue and speakers coming soon
+      </p>
+    </div>
+  );
+}
+
+function Dated({ meetup }: { meetup: Meetup }) {
   const { title, startsAt, date, time, venue, seatsLeft, goingCount, sessionCount } = meetup;
   return (
-    <article className={styles.card} aria-labelledby="next-meetup">
+    <>
       <div className={styles.details}>
         <p className="overline">
           Upcoming meetup · <time dateTime={startsAt}>{date}</time>
@@ -38,6 +64,6 @@ export function EventCardFeatured({ meetup }: { meetup: Meetup }) {
           )}
         </div>
       )}
-    </article>
+    </>
   );
 }

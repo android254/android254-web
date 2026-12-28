@@ -11,7 +11,7 @@
   color: var(--on-surface);
 }
 
-.card::before {
+.dated::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;

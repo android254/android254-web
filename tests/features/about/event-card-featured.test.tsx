@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AboutHero } from "~/features/about/about-hero";
 import type { Meetup } from "~/features/about/meetup";
@@ -52,9 +52,11 @@ describe("Next meetup card", () => {
     expect(screen.getByText("1 session")).toBeTruthy();
   });
 
-  it("is left out when there's no meetup", () => {
+  it("says the date is to be confirmed when there's no meetup to show", () => {
     render(<AboutHero actions={null} meetup={null} />);
-    expect(screen.queryByRole("article")).toBeNull();
-    expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
+    const card = screen.getByRole("article", { name: "Android254 & Kotlin Meetup" });
+    expect(within(card).getByText("Upcoming meetup · Date TBC")).toBeTruthy();
+    expect(within(card).getByText("Venue and speakers coming soon")).toBeTruthy();
+    expect(within(card).queryByText(/Free|going|session/)).toBeNull();
   });
 });
