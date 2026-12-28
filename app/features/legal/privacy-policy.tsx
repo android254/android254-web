@@ -245,8 +245,9 @@ const sections: ArticleSection[] = [
     title: "Cookies",
     body: (
       <p>
-        The website stores one cookie, which remembers whether you chose the light or dark theme. It
-        doesn’t use tracking cookies.
+        The website only uses cookies it needs to work. One remembers whether you chose the light or
+        dark theme. If you sign in, others keep you signed in until you sign out, and short-lived
+        ones take you back to the page you came from. It doesn’t use tracking cookies.
       </p>
     ),
   },

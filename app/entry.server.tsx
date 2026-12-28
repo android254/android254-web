@@ -1,10 +1,16 @@
 import { isbot } from "isbot";
 import { renderToReadableStream } from "react-dom/server";
-import { ServerRouter, type EntryContext } from "react-router";
+import { ServerRouter, type EntryContext, type RouterContextProvider } from "react-router";
+import { configContext } from "./core/config.server";
 
 const RENDER_TIMEOUT_MILLIS = 6_000;
 
-function contentSecurityPolicy(nonce: string) {
+// Browsers check every address a submitted form is redirected to, so sign-in needs these two.
+function formTargets(supabaseUrl: string | undefined) {
+  return supabaseUrl ? `'self' ${new URL(supabaseUrl).origin} https://github.com` : "'self'";
+}
+
+function contentSecurityPolicy(nonce: string, supabaseUrl: string | undefined) {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}'`,
@@ -14,7 +20,7 @@ function contentSecurityPolicy(nonce: string) {
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
-    "form-action 'self'",
+    `form-action ${formTargets(supabaseUrl)}`,
     "frame-ancestors 'none'",
   ].join("; ");
 }
@@ -24,12 +30,14 @@ export default async function handleRequest(
   status: number,
   headers: Headers,
   routerContext: EntryContext,
+  loadContext: RouterContextProvider,
 ) {
   // Vite's dev server injects inline styles and scripts that the policy would block.
   const nonce = import.meta.env.PROD ? crypto.randomUUID() : undefined;
   headers.set("Content-Type", "text/html; charset=utf-8");
   if (nonce) {
-    headers.set("Content-Security-Policy", contentSecurityPolicy(nonce));
+    const supabaseUrl = loadContext.get(configContext).supabase?.url;
+    headers.set("Content-Security-Policy", contentSecurityPolicy(nonce, supabaseUrl));
   }
   if (request.method === "HEAD") {
     return new Response(null, { status, headers });
