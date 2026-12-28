@@ -1,0 +1,58 @@
+.section {
+  padding-block: 40px;
+}
+
+/* Two columns, or one when enlarged text needs the room. */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 50% - 6px)), 1fr));
+  gap: 12px;
+}
+
+.numbers li {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-low);
+}
+
+.value {
+  color: var(--primary);
+  font: 700 1.75rem/1.2857 var(--font-display);
+  letter-spacing: -0.5px;
+}
+
+.label {
+  margin-top: 4px;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.5714;
+}
+
+@media (min-width: 1100px) {
+  .section {
+    padding-block: 64px;
+  }
+
+  .numbers {
+    grid-template-columns: repeat(auto-fit, minmax(max(14rem, 25%), 1fr));
+    gap: 32px 0;
+    padding-block: 32px;
+    border-radius: var(--radius-xl);
+    background: var(--surface-container-low);
+    overflow: hidden;
+  }
+
+  /* The divider sits just outside each item, so the list clips it at the start of a row. */
+  .numbers li {
+    padding: 0 32px;
+    border-radius: 0;
+    background: none;
+    box-shadow: -1px 0 var(--surface-variant);
+  }
+
+  .value {
+    font-size: 2.5rem;
+    line-height: 1.2;
+    letter-spacing: -1px;
+  }
+}

@@ -1,0 +1,48 @@
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { createRoutesStub } from "react-router";
+import { afterEach, describe, expect, it } from "vitest";
+import About from "~/routes/about";
+
+afterEach(cleanup);
+
+async function renderAbout(playStoreUrl: string | null = null) {
+  const Stub = createRoutesStub([
+    { path: "/about", Component: About, loader: () => ({ playStoreUrl }) },
+  ]);
+  render(<Stub initialEntries={["/about"]} />);
+  await screen.findByRole("heading", { level: 1 });
+}
+
+describe("About us", () => {
+  it("says who we are", async () => {
+    await renderAbout();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      "East Africa’s home for Android and Kotlin developers",
+    );
+    expect(screen.getByText(/volunteer-run community/)).toBeTruthy();
+  });
+
+  it("shows each community number with what it counts", async () => {
+    await renderAbout();
+    const section = screen.getByRole("region", { name: "Our community in numbers" });
+    const items = within(section).getAllByRole("listitem");
+    expect(items.map((item) => [...item.children].map((part) => part.textContent))).toEqual([
+      ["4,000+", "developers in the community"],
+      ["60+", "meetups since 2017"],
+      ["250+", "talks by local speakers"],
+      ["3 cities", "Nairobi · Kampala · Kisumu"],
+    ]);
+  });
+
+  it("links to the Android app once it's in the store", async () => {
+    await renderAbout("https://example.com/app");
+    const link = screen.getByRole("link", { name: "Get the Android app" });
+    expect(link.getAttribute("href")).toBe("https://example.com/app");
+  });
+
+  it("shows both apps as coming soon until then", async () => {
+    await renderAbout();
+    expect(screen.queryByRole("link", { name: "Get the Android app" })).toBeNull();
+    expect(screen.getAllByText("Coming soon")).toHaveLength(2);
+  });
+});
