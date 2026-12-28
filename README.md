@@ -77,8 +77,9 @@ app/
 ├── ui/           Design tokens and reusable components
 ├── shell/        Top bar, menu, footer and navigation
 └── routes/       One file per page
-docs/             Architecture notes
+docs/             Roadmap, requirements, architecture and decisions
 docs/brand/       Images used in this README
+scripts/          Screenshots for pull requests
 public/           Favicon and link preview image
 tests/            Unit and component tests
 workers/          Cloudflare Workers entry point
@@ -88,9 +89,11 @@ See [docs/architecture.md](docs/architecture.md) for how the layers fit together
 
 ## Contributing
 
-1. Create a branch and run `npm run check` before opening a pull request.
-2. To add a page, put it in `app/routes/`, register it in `app/routes.ts` and remove it from `plannedPages` in `app/shell/navigation.ts`.
-3. Use the colours in `app/ui/tokens.css`, which match the app, instead of hex values.
-4. Make sure public pages still show their content with JavaScript turned off.
-5. Use local or staging Supabase for development, never production, and never add a `service_role` key.
-6. Make database changes in the app repo, under `backend/`.
+Each task in the [roadmap](docs/roadmap.md) is small enough for one person and one pull request. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+| Document                             | What it covers                      |
+| ------------------------------------ | ----------------------------------- |
+| [Roadmap](docs/roadmap.md)           | The plan, and which tasks are ready |
+| [Requirements](docs/requirements.md) | What the site does today            |
+| [Architecture](docs/architecture.md) | How the code is organised           |
+| [Decisions](docs/decisions.md)       | Why things are the way they are     |
