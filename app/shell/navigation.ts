@@ -13,6 +13,7 @@ export const primaryLinks: NavItem[] = [
 export const memberLinks: { label: string; to: string }[] = [
   { label: "Your profile", to: "/profile" },
   { label: "My talks", to: "/speak/talks" },
+  { label: "Settings", to: "/profile/settings" },
 ];
 
 export const legalLinks: NavItem[] = [

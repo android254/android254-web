@@ -92,7 +92,11 @@ What the website does today. Update this file in the same pull request as any ch
 
 ## Your profile
 
-- `/profile` shows the member their photo, name, role, location, badges, links, topics, latest three talks and how others see them. It's the same profile as in the app, so a change on either side shows on the other. A signed-out visitor signs in first.
+- `/profile` shows the member their photo, name, role, location, chips, links, community journey, topics, badges, latest three talks, mentorships and how others see them. It's the same profile as in the app, so a change on either side shows on the other. A signed-out visitor signs in first.
+- Without a location it shows the city of their chapter. The chips are Organiser, the API's tags and Open to work.
+- The journey numbers and badges come from `GET /v1/me/activity`. When they can't be loaded the page says so, and never shows a made-up zero. The numbers are 0 and the badges locked for everyone until the backend records check-ins.
+- "Your mentorships" only shows how many there are. Mentors are found in the app.
+- `/profile/settings` has the notifications sent to the member's phone, their chapter, the theme, signing out and deleting the account. Everything saves by itself. The theme stays in the browser.
 - "How others see you" has a switch for each setting, and each one saves as soon as it's flipped. Quick flips are saved one after the other. A switch that couldn't be saved goes back, with a message. Without JavaScript there's a Save button.
 - The photo comes from GitHub until the member chooses their own. The browser crops it to a square and makes it 512 pixels wide before sending it, which also removes where it was taken. "Use my GitHub photo" goes back. Changing the photo needs JavaScript.
 - "Edit profile" has the name, role, location and links, with the app's limits and messages, and a website link, which the app has no field for. Every save loads the latest profile first and sends back whatever wasn't asked for, such as the bio, because the API replaces the whole profile.

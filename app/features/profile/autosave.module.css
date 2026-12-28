@@ -11,9 +11,14 @@
   font: 700 1.25rem/1.4 var(--font-display);
 }
 
-.state {
+.quiet {
   color: var(--on-surface-variant);
   font-size: 0.875rem;
+}
+
+.text {
+  margin-bottom: 12px;
+  color: var(--on-surface-variant);
 }
 
 .withoutScripts {

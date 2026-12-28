@@ -21,6 +21,8 @@ import type { Route } from "./+types/root";
 import { configContext } from "./core/config.server";
 import { parseTheme, themeCookie, type ThemeChoice } from "./core/theme";
 import { loadViewer } from "./core/viewer.server";
+import { ThemeContext } from "./core/theme-context";
+import { editProfilePath, photoPath } from "./features/profile/profile";
 import type { PageHandle } from "./shell/page-handle";
 import { Shell } from "./shell/shell";
 import { Message, NotFoundMessage } from "./ui/message";
@@ -85,7 +87,7 @@ function SiteShell({ page, children }: { page?: PageHandle; children: ReactNode 
       standalone={page?.standalone}
       hideFooter={page?.hideFooter}
     >
-      {children}
+      <ThemeContext value={{ theme, onThemeChange: changeTheme }}>{children}</ThemeContext>
     </Shell>
   );
 }
@@ -93,7 +95,7 @@ function SiteShell({ page, children }: { page?: PageHandle; children: ReactNode 
 // The theme is set on <html> directly, and signing in or out loads a new page, so the root loader
 // only has something new to say after a member saves their name or photo.
 export function shouldRevalidate({ formAction }: ShouldRevalidateFunctionArgs) {
-  return formAction?.startsWith("/profile/") ?? false;
+  return formAction === editProfilePath || formAction === photoPath;
 }
 
 export default function App() {

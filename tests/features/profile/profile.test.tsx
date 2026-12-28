@@ -7,7 +7,8 @@ import { answersOf, readVisibility } from "~/features/profile/profile-answers";
 import { ProfilePage } from "~/features/profile/profile-page";
 import type { Profile } from "~/features/profile/profile";
 import { talk } from "../speak/talk-api";
-import { profile, topics } from "./profile-data";
+import { SettingsPage } from "~/features/profile/settings-page";
+import { activity, chapters, profile, topics } from "./profile-data";
 
 // jsdom doesn't open dialogs.
 beforeAll(() => {
@@ -31,13 +32,16 @@ function open(element: React.ReactNode) {
 const show = (
   changes: Partial<Profile> = {},
   talks: Parameters<typeof ProfilePage>[0]["talks"] = [],
+  others: Partial<Parameters<typeof ProfilePage>[0]> = {},
 ) =>
   open(
     <ProfilePage
       profile={{ ...profile, ...changes }}
       topics={topics}
       talks={talks}
-      signOut={<button>Sign out</button>}
+      activity={activity}
+      chapters={chapters}
+      {...others}
     />,
   );
 
@@ -58,6 +62,33 @@ describe("Your profile", () => {
     cleanup();
     show({ openToWork: true });
     expect(badges()).toBe("MentorOpen to work");
+  });
+
+  it("marks an organiser", () => {
+    show({ isOrganiser: true });
+    expect(screen.getByRole("list", { name: "Badges" }).textContent).toBe("OrganiserMentor");
+  });
+
+  it("shows the chapter's city until there's a location", () => {
+    show({ location: null });
+    expect(screen.getByText("Android engineer · Nairobi")).toBeTruthy();
+  });
+
+  it("shows the journey, the badges with the locked ones, and the mentorships", () => {
+    show();
+    expect(screen.getByText("2027 season")).toBeTruthy();
+    expect(screen.getByText("Sessions attended").parentElement?.textContent).toContain("21");
+    expect(screen.getByText("1 of 2 unlocked")).toBeTruthy();
+    const item = (name: string) => screen.getByText(name).closest("li")?.textContent;
+    expect(item("First meetup")).toContain("earned");
+    expect(item("First talk")).toContain("locked");
+    expect(screen.getByText(/1 mentor · 2 requests/)).toBeTruthy();
+  });
+
+  it("never makes up a zero when the journey can't be loaded", () => {
+    show({}, [], { activity: null });
+    expect(screen.getByText("Couldn’t load your journey and badges")).toBeTruthy();
+    expect(screen.queryByText("Meetups attended")).toBeNull();
   });
 
   it("leaves out a link that isn't a web address", () => {
@@ -90,7 +121,9 @@ describe("How others see you", () => {
         HydrateFallback: () => null,
         Component: () => {
           const current = useLoaderData<Profile>();
-          return <ProfilePage profile={current} topics={[]} talks={[]} signOut={null} />;
+          return (
+            <ProfilePage profile={current} topics={[]} talks={[]} activity={null} chapters={[]} />
+          );
         },
         action: async ({ request }) => {
           const form = await request.formData();
@@ -114,7 +147,7 @@ describe("How others see you", () => {
     expect(input.checked).toBe(true);
     expect(screen.getByText("Saving…")).toBeTruthy();
     await waitFor(() => expect(saves).toHaveLength(1));
-    expect(saves[0]?.sent).toEqual(["showInNetwork", "openToWork", "acceptsMentees"]);
+    expect(saves[0]?.sent).toEqual(["group", "showInNetwork", "openToWork", "acceptsMentees"]);
     saves[0]?.finish();
     expect(await screen.findByText("Saved")).toBeTruthy();
     expect(input.checked).toBe(true);
@@ -128,7 +161,7 @@ describe("How others see you", () => {
     await waitFor(() => expect(saves).toHaveLength(1));
     saves[0]?.finish();
     await waitFor(() => expect(saves).toHaveLength(2));
-    expect(saves[1]?.sent).toEqual(["showInNetwork", "openToWork"]);
+    expect(saves[1]?.sent).toEqual(["group", "showInNetwork", "openToWork"]);
     saves[1]?.finish();
     expect(await screen.findByText("Saved")).toBeTruthy();
     expect(input.checked).toBe(true);
@@ -197,5 +230,36 @@ describe("Your topics", () => {
     open(<EditTopics topics={topics} picked={[]} />);
     fireEvent.click(screen.getByRole("link", { name: "Cancel" }));
     expect(await screen.findByRole("heading", { name: "Left" })).toBeTruthy();
+  });
+});
+
+describe("Settings", () => {
+  const settings = { meetupReminders: true, events: false };
+  const openSettings = (notifications: typeof settings | null = settings) =>
+    open(
+      <SettingsPage
+        profile={profile}
+        chapters={chapters}
+        notifications={notifications}
+        theme={null}
+        signOut={null}
+      />,
+    );
+
+  it("shows what's saved, and offers only city chapters", () => {
+    openSettings();
+    const on = (name: RegExp) => screen.getByRole<HTMLInputElement>("switch", { name }).checked;
+    expect([on(/^Meetup reminders/), on(/^Events/)]).toEqual([true, false]);
+    const cities = screen.getAllByRole<HTMLInputElement>("radio");
+    expect(cities.map(({ value, checked }) => [value, checked])).toEqual([
+      ["chp_nairobi", true],
+      ["chp_mombasa", false],
+    ]);
+  });
+
+  it("says when the notifications couldn't be loaded, and still shows the rest", () => {
+    openSettings(null);
+    expect(screen.getByText("Couldn’t load your notification settings")).toBeTruthy();
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
   });
 });

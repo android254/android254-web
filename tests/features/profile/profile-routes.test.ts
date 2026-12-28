@@ -4,6 +4,7 @@ import * as editProfile from "~/routes/edit-profile";
 import * as editTopics from "~/routes/edit-topics";
 import * as page from "~/routes/profile";
 import * as photo from "~/routes/profile-photo";
+import * as settings from "~/routes/settings";
 import { fakeApi, outcome, routeArgs, talk } from "../speak/talk-api";
 import { profile, topics } from "./profile-data";
 
@@ -21,6 +22,7 @@ describe("Your profile", () => {
     ["/profile", page.loader],
     ["/profile/edit", editProfile.loader],
     ["/profile/topics", editTopics.loader],
+    ["/profile/settings", settings.loader],
   ])("asks a signed-out visitor to %s to sign in, then come back", async (path, loader) => {
     fakeApi({});
     const { to } = await outcome(loader(routeArgs(path, undefined, false)));
@@ -158,5 +160,38 @@ describe("the photo", () => {
   it("explains when it can't be saved", async () => {
     fakeApi({ "PUT me/photo": { status: 500 } });
     expect((await send("photo", new Blob(["x"]))).data).toEqual({ problem: "failed" });
+  });
+});
+
+describe("Settings", () => {
+  const save = (form: Record<string, string>) =>
+    outcome(settings.action(routeArgs("/profile/settings", form)));
+
+  it("saves the notifications, with one that's missing as off", async () => {
+    const requests = fakeApi({ "PUT me/notification-settings": { status: 200, body: {} } });
+    const result = await save({ group: "notifications", events: "on" });
+    expect(result.data).toEqual({ group: "notifications", saved: true });
+    expect(requests).toEqual([
+      { name: "PUT me/notification-settings", body: { meetupReminders: false, events: true } },
+    ]);
+  });
+
+  it("saves the chapter", async () => {
+    const requests = fakeApi({ "PUT me/home-chapter": { status: 200, body: profile } });
+    const result = await save({ group: "chapter", chapterId: "chp_mombasa" });
+    expect(result.data).toEqual({ group: "chapter", saved: true });
+    expect(requests[0]?.body).toEqual({ chapterId: "chp_mombasa" });
+  });
+
+  it("explains when it can't be saved", async () => {
+    fakeApi({ "PUT me/home-chapter": { status: 500 } });
+    const result = await save({ group: "chapter", chapterId: "chp_mombasa" });
+    expect(result).toMatchObject({ status: 503, data: { group: "chapter", problem: "failed" } });
+  });
+
+  it("opens without the parts that couldn't be loaded", async () => {
+    fakeApi({ "GET me": { status: 200, body: profile } });
+    const { data } = await outcome(settings.loader(routeArgs("/profile/settings")));
+    expect(data).toMatchObject({ chapters: null, notifications: null });
   });
 });

@@ -13,6 +13,7 @@ export default [
   route("profile", "routes/profile.tsx"),
   route("profile/edit", "routes/edit-profile.tsx"),
   route("profile/photo", "routes/profile-photo.ts"),
+  route("profile/settings", "routes/settings.tsx"),
   route("profile/topics", "routes/edit-topics.tsx"),
   route("privacy", "routes/privacy.tsx"),
   route("terms", "routes/terms.tsx"),

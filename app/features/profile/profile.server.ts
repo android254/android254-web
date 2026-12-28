@@ -4,7 +4,9 @@ import type { SiteConfig } from "~/core/config.server";
 import type { Talk } from "~/features/speak/talk";
 import type { Topic } from "~/features/topics/topics";
 import { sharedTopics } from "~/features/topics/topics.server";
+import type { Activity } from "./activity";
 import type { Profile, ProfileUpdate } from "./profile";
+import type { Chapter, NotificationSettings } from "./settings";
 
 // Return `headers` with the response, or refreshed sessions are lost.
 export function openProfile(request: Request, config: SiteConfig) {
@@ -19,6 +21,13 @@ export function openProfile(request: Request, config: SiteConfig) {
     githubPhoto: () => call<Profile>("me/photo", { method: "DELETE" }),
     topics: (): Promise<ApiResult<Topic[]>> =>
       sharedTopics(() => call<{ items: Topic[] }>("topics")),
+    activity: () => call<Activity>("me/activity"),
+    chapters: () => call<{ items: Chapter[] }>("chapters"),
+    saveChapter: (chapterId: string) =>
+      call<Profile>("me/home-chapter", { method: "PUT", body: { chapterId } }),
+    notifications: () => call<NotificationSettings>("me/notification-settings"),
+    saveNotifications: (body: NotificationSettings) =>
+      call<NotificationSettings>("me/notification-settings", { method: "PUT", body }),
     talks: () => call<{ items: Talk[] }>("me/talk-submissions?limit=50"),
     signIn: (returnTo: string) =>
       redirect(`/sign-in?${new URLSearchParams({ returnTo })}`, { headers }),

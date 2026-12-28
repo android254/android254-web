@@ -21,6 +21,8 @@ export type ProfileUpdate = {
 
 export type Profile = ProfileUpdate & {
   githubHandle: string;
+  homeChapterId: string | null;
+  isOrganiser?: boolean;
   avatarUrl: string | null;
   topicIds: string[];
   customTopics: Topic[];
@@ -52,9 +54,13 @@ export const visibilities: readonly { name: Visibility; title: string; descripti
   },
 ];
 
-// "Open to work" isn't one of the API's tags, because the app has its own label for it.
-export function badgesOf({ tags, openToWork }: Profile): Profile["tags"] {
-  return openToWork ? [...tags, { id: "work", label: "Open to work" }] : tags;
+// "Organiser" and "Open to work" aren't among the API's tags: the app has its own labels for them.
+export function badgesOf({ tags, openToWork, isOrganiser }: Profile): Profile["tags"] {
+  return [
+    ...(isOrganiser ? [{ id: "organiser", label: "Organiser" }] : []),
+    ...tags,
+    ...(openToWork ? [{ id: "work", label: "Open to work" }] : []),
+  ];
 }
 
 export const profilePath = "/profile";

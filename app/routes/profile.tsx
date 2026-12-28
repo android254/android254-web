@@ -7,9 +7,8 @@ import { profilePath } from "~/features/profile/profile";
 import { readVisibility, toVisibilityUpdate } from "~/features/profile/profile-answers";
 import { ProfilePage } from "~/features/profile/profile-page";
 import { openProfile } from "~/features/profile/profile.server";
-import type { VisibilityResult } from "~/features/profile/visibility-settings";
+import type { SaveResult } from "~/features/profile/autosave-section";
 import type { PageHandle } from "~/shell/page-handle";
-import { SignOutButton } from "~/shell/sign-out-form";
 import { Unavailable } from "~/ui/unavailable";
 import type { Route } from "./+types/profile";
 
@@ -17,10 +16,12 @@ export const handle: PageHandle = { hideFooter: true };
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const { headers, ...profile } = openProfile(request, context.get(configContext));
-  const [me, topics, talks] = await Promise.all([
+  const [me, topics, talks, activity, chapters] = await Promise.all([
     profile.load(),
     profile.topics(),
     profile.talks(),
+    profile.activity(),
+    profile.chapters(),
   ]);
   if (!me.ok) {
     if (me.reason === "signedOut") return profile.signIn(profilePath);
@@ -31,6 +32,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       profile: me.value,
       topics: topics.ok ? topics.value : [],
       talks: talks.ok ? talks.value.items : null,
+      activity: activity.ok ? activity.value : null,
+      chapters: chapters.ok ? chapters.value.items : [],
     },
     { headers },
   );
@@ -40,8 +43,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
   const { headers, ...profile } = openProfile(request, context.get(configContext));
-  const answer = (result: VisibilityResult, status = 200) =>
-    data<VisibilityResult>(result, { status, headers });
+  const answer = (result: SaveResult, status = 200) =>
+    data<SaveResult>(result, { status, headers });
 
   const me = await profile.load();
   if (!me.ok) return answer({ problem: problemOf(me.reason) }, 503);
@@ -69,7 +72,6 @@ export default function ProfileRoute({ loaderData, actionData }: Route.Component
       {...loaderData}
       updated={updated === "profile" || updated === "topics" ? updated : undefined}
       result={actionData}
-      signOut={<SignOutButton />}
     />
   );
 }

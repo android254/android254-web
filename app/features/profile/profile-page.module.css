@@ -41,6 +41,12 @@
   list-style: none;
 }
 
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .links {
   display: grid;
   margin: 0;
