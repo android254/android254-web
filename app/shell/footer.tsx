@@ -12,8 +12,7 @@ export function Footer({ playStoreUrl, year }: { playStoreUrl: string | null; ye
           <div className={styles.about}>
             <Brand />
             <p>
-              East Africa&rsquo;s Android and Kotlin community. Free monthly meetups in Nairobi,
-              Kampala and beyond.
+              East Africa&rsquo;s Android and Kotlin community. Free monthly meetups in Nairobi.
             </p>
             <div className={styles.apps}>
               <AndroidApp playStoreUrl={playStoreUrl} emphasis="outlined" />

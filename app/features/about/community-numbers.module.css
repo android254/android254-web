@@ -2,14 +2,15 @@
   padding-block: 40px;
 }
 
-/* Two columns, or one when enlarged text needs the room. */
+/* Two in a row, or one when enlarged text needs the room. One left alone fills its row. */
 .numbers {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 50% - 6px)), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
 .numbers li {
+  flex: 1 1 max(8rem, 50% - 6px);
   padding: 16px;
   border-radius: var(--radius-lg);
   background: var(--surface-container-low);
@@ -34,6 +35,7 @@
   }
 
   .numbers {
+    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(max(14rem, 25%), 1fr));
     gap: 32px 0;
     padding-block: 32px;
