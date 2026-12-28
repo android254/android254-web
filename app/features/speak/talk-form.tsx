@@ -1,11 +1,13 @@
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Form, useNavigation } from "react-router";
+import { useHasScripts } from "~/core/has-scripts";
+import type { Topic } from "~/features/topics/topics";
 import { Button } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import { InlineNote } from "~/ui/inline-note";
 import type { MemberSearch } from "./panel-fields";
 import { StepFields } from "./step-fields";
-import { isSent, type PanelInvite, type Talk, type Topic } from "./talk";
+import { isSent, type PanelInvite, type Talk } from "./talk";
 import type { TalkAnswers, TalkErrors } from "./talk-answers";
 import { useSaveStatus } from "./talk-draft";
 import styles from "./talk-form.module.css";
@@ -261,13 +263,3 @@ const problems: Record<Problem, ReactNode> = {
     </InlineNote>
   ),
 };
-
-const noSubscription = () => () => {};
-
-function useHasScripts() {
-  return useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
-}

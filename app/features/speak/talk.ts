@@ -41,8 +41,6 @@ export type Talk = {
   status: TalkStatus;
 };
 
-export type Topic = { id: string; name: string; isCustom?: boolean };
-
 export const formats: readonly {
   value: TalkFormat;
   title: string;

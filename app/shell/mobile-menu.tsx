@@ -1,14 +1,14 @@
 import { useRef } from "react";
 import { NavLink } from "react-router";
 import type { ThemeChoice } from "~/core/theme";
-import { Button, ButtonLink } from "~/ui/button";
+import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import { IconButton } from "~/ui/icon-button";
 import { AndroidApp, IosApp } from "./get-app";
 import styles from "./mobile-menu.module.css";
 import { legalLinks, primaryLinks, type NavItem } from "./navigation";
 import { useSignInPath } from "./sign-in-path";
-import { SignOutForm } from "./sign-out-form";
+import { SignOutButton } from "./sign-out-form";
 
 type MobileMenuProps = {
   signedIn: boolean;
@@ -70,13 +70,7 @@ export function MobileMenu({ signedIn, playStoreUrl, theme, onThemeChange }: Mob
           <AndroidApp playStoreUrl={playStoreUrl} emphasis="filled" />
           <IosApp />
           {signedIn ? (
-            <SignOutForm>
-              {(sending) => (
-                <Button type="submit" emphasis="outlined" busy={sending}>
-                  {sending ? "Signing out…" : "Sign out"}
-                </Button>
-              )}
-            </SignOutForm>
+            <SignOutButton />
           ) : (
             <ButtonLink to={signInPath} emphasis="outlined" onClick={close}>
               Sign in

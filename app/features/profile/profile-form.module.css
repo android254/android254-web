@@ -1,0 +1,91 @@
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 40px;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  scroll-margin-top: calc(var(--top-bar-height) + 24px);
+}
+
+.group h2 {
+  font: 700 1.25rem/1.4 var(--font-display);
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.add > :first-child {
+  flex: 1 1 14rem;
+}
+
+/* Stays in view, so a long form can be saved from anywhere. */
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-inline: calc(-1 * var(--page-margin));
+  /* Ends the page, without a gap below it. */
+  margin-bottom: -48px;
+  padding: 16px var(--page-margin);
+  background: var(--surface-container);
+}
+
+.problem {
+  scroll-margin-bottom: 120px;
+}
+
+.problem:empty {
+  display: none;
+}
+
+.dialog {
+  width: min(24rem, calc(100vw - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.32);
+}
+
+.dialog h2 {
+  margin-bottom: 8px;
+  font: 700 1.25rem/1.4 var(--font-display);
+}
+
+.dialog div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@media (min-width: 900px) {
+  /* The first heading lines up with the back link beside it. */
+  .form {
+    padding-top: 10px;
+  }
+
+  .actions {
+    bottom: 16px;
+    margin: 0;
+    padding-inline: 16px;
+    border-radius: var(--radius-lg);
+  }
+}

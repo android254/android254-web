@@ -19,6 +19,12 @@
   font-size: 0.875rem;
 }
 
+.extraLarge {
+  min-width: 6rem;
+  min-height: 6rem;
+  font: 700 2rem/1 var(--font-display);
+}
+
 .avatar img {
   position: absolute;
   inset: 0;

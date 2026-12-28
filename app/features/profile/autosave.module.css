@@ -1,0 +1,33 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 48px;
+}
+
+.heading h2 {
+  font: 700 1.25rem/1.4 var(--font-display);
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.text {
+  margin-bottom: 12px;
+  color: var(--on-surface-variant);
+}
+
+.withoutScripts {
+  display: none;
+}
+
+@media (scripting: none) {
+  .withoutScripts {
+    display: block;
+    margin-top: 12px;
+  }
+}

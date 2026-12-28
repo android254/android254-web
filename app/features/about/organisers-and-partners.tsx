@@ -23,7 +23,7 @@ export function OrganisersAndPartners({ organisers, partners }: OrganisersAndPar
           <Marquee label="Organisers" fewestToMove={6}>
             {organisers.map(({ name, role, photoUrl }) => (
               <li key={name} className={styles.organiser}>
-                <Avatar initials={initialsOf(name)} photoUrl={photoUrl} large />
+                <Avatar initials={initialsOf(name)} photoUrl={photoUrl} size="large" />
                 <div>
                   <p className={styles.name}>{name}</p>
                   <p className={styles.role}>{role}</p>

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readConfig } from "~/core/config.server";
-import { firstNameOf, initialsOf, photoUrlOf } from "~/core/viewer";
+import { firstNameOf, initialsOf, isOwnPhoto, photoUrlOf } from "~/core/viewer";
 import { loadViewer } from "~/core/viewer.server";
 
 const config = readConfig({
@@ -53,6 +53,13 @@ describe("names", () => {
 });
 
 describe("photo", () => {
+  it("shows one the member uploaded as it is", () => {
+    const own = "https://api.test/storage/v1/object/public/avatars/1/a.jpg";
+    expect(photoUrlOf(own)).toBe(own);
+    expect(isOwnPhoto(own)).toBe(true);
+    expect(isOwnPhoto("https://avatars.githubusercontent.com/u/1")).toBe(false);
+  });
+
   it.each([
     null,
     "",

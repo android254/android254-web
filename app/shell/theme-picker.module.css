@@ -1,0 +1,6 @@
+/* The theme is changed in the browser. */
+@media (scripting: none) {
+  .picker {
+    display: none;
+  }
+}

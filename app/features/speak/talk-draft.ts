@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { ApiFailure } from "~/core/api.server";
-import { isSent, type Talk, type Topic } from "./talk";
+import type { Topic } from "~/features/topics/topics";
+import { isSent, type Talk } from "./talk";
 import type { TalkAnswers } from "./talk-answers";
 import type { TalkFormResult } from "./talk-form";
 

@@ -16,7 +16,7 @@ function contentSecurityPolicy(nonce: string, supabaseUrl: string | undefined) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}'`,
     "style-src 'self'",
-    `img-src 'self' data: ${PHOTO_ORIGIN}`,
+    `img-src 'self' data: ${PHOTO_ORIGIN}${supabaseUrl ? ` ${new URL(supabaseUrl).origin}` : ""}`,
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",

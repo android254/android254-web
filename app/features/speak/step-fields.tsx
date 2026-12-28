@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useNavigation } from "react-router";
+import { TOPIC_NAME_MAX, type Topic } from "~/features/topics/topics";
 import { Button } from "~/ui/button";
 import { ChoiceGroup } from "~/ui/choice-group";
 import { Chips } from "~/ui/chips";
@@ -9,12 +10,11 @@ import { OptionCards } from "~/ui/option-cards";
 import { TextField } from "~/ui/text-field";
 import { PanelFields, type MemberSearch } from "./panel-fields";
 import styles from "./step-fields.module.css";
-import { formats, isSent, levels, type PanelRole, type Talk, type Topic } from "./talk";
+import { formats, isSent, levels, type PanelRole, type Talk } from "./talk";
 import {
   ABSTRACT_MAX,
   TAKEAWAYS_MAX,
   TITLE_MAX,
-  TOPIC_NAME_MAX,
   TRACKS_MAX,
   type TalkErrors,
 } from "./talk-answers";

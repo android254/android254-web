@@ -1,4 +1,4 @@
-import { formats, isPanelComplete, levels, type Talk, type Topic } from "./talk";
+import { formats, isPanelComplete, levels, type Talk } from "./talk";
 import { isMonth } from "./talk-months";
 import { stepsFor, type StepName } from "./talk-steps";
 
@@ -6,9 +6,6 @@ export const TITLE_MAX = 65;
 export const ABSTRACT_MAX = 600;
 export const TRACKS_MAX = 3;
 export const TAKEAWAYS_MAX = 3;
-// The backend's limits for a topic that a member creates.
-export const TOPIC_NAME_MAX = 30;
-export const OWN_TOPICS_MAX = 10;
 
 export type TalkField =
   | "search"
@@ -135,12 +132,6 @@ export function findMonthError(
 ): TalkErrors {
   if (!preferredMonth || openMonths.length === 0 || openMonths.includes(preferredMonth)) return {};
   return { preferredMonth: "This month isn’t open any more. Choose another." };
-}
-
-// Upper and lower case, and extra spaces, don't make a different topic.
-export function topicNamed(name: string, topics: readonly Topic[]): Topic | undefined {
-  const key = (text: string) => text.trim().replace(/\s+/g, " ").toLowerCase();
-  return topics.find((topic) => key(topic.name) === key(name));
 }
 
 // The step that asks for a field the backend refused.
