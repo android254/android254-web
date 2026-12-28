@@ -10,14 +10,13 @@ export function PhotoGallery({ contactEmail }: { contactEmail: string | null }) 
         id="photo-gallery"
         overline="Moments"
         title="From our meetups"
-        text="DevFest, workshops and Kotlin nights, as they happened."
+        text="Workshops and Kotlin nights, as they happened."
       />
       <div className={styles.empty}>
         <IconTile icon="groups" size="large" />
         <h3 className="title-large">Photos are on their way</h3>
         <p className={styles.text}>
-          We’re collecting shots from DevFest and recent meetups. Got some? Share them and we’ll
-          credit you.
+          We’re collecting shots from recent meetups. Got some? Share them and we’ll credit you.
         </p>
         {contactEmail && (
           <ButtonLink to={`mailto:${contactEmail}?subject=Meetup%20photos`} emphasis="outlined">
