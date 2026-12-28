@@ -1,0 +1,152 @@
+.columns {
+  overflow-wrap: anywhere;
+}
+
+.list,
+.details {
+  padding: 24px var(--page-margin) 48px;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
+}
+
+.title {
+  font: 700 2.25rem/1.1 var(--font-display);
+  letter-spacing: -1px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.talks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.talks a {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  text-decoration: none;
+}
+
+.talks a:hover {
+  border-color: var(--outline);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.state {
+  --dot: var(--outline);
+
+  position: relative;
+  padding-inline-start: 16px;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.state::before {
+  position: absolute;
+  top: calc(0.75em - 4px);
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--dot);
+  content: "";
+}
+
+.state[data-state="SUBMITTED"] {
+  --dot: var(--primary);
+}
+
+.state[data-state="ACCEPTED"] {
+  --dot: var(--success);
+}
+
+/* A phone shows the list or a talk, never both. */
+.picked .list,
+.columns:not(.picked) .details {
+  display: none;
+}
+
+.message {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  min-height: calc(100dvh - var(--top-bar-height));
+  padding-block: 48px;
+  text-align: center;
+}
+
+.message h2 {
+  margin-top: 16px;
+  font: 700 1.25rem/1.4 var(--font-display);
+}
+
+.message p {
+  max-width: 28rem;
+  color: var(--on-surface-variant);
+}
+
+@media (min-width: 900px) {
+  .columns {
+    display: grid;
+    grid-template-columns: 20rem minmax(0, 1fr);
+    gap: 72px;
+    width: 100%;
+    max-width: calc(var(--page-max) + 2 * var(--page-margin));
+    min-height: calc(100dvh - var(--top-bar-height));
+    margin-inline: auto;
+    padding: 48px var(--page-margin) 64px;
+  }
+
+  .list,
+  .details {
+    padding: 0;
+  }
+
+  /* The list stays in view beside a long talk. */
+  .list {
+    position: sticky;
+    top: calc(var(--top-bar-height) + 48px);
+    align-self: start;
+  }
+
+  .picked .list {
+    display: grid;
+  }
+
+  .columns:not(.picked) .details {
+    display: block;
+  }
+
+  .talks .open {
+    border-color: transparent;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+
+  .open .state {
+    color: inherit;
+  }
+}

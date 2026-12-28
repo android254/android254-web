@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { ThemeChoice } from "~/core/theme";
 import type { Viewer } from "~/core/viewer";
 import { Footer } from "./footer";
+import { NavigationProgress } from "./navigation-progress";
 import styles from "./shell.module.css";
 import { TopBar } from "./top-bar";
 
@@ -13,6 +14,7 @@ type ShellProps = {
   onThemeChange: (theme: ThemeChoice) => void;
   // A page about one task, such as signing in, shows without the top bar and footer.
   standalone?: boolean;
+  hideFooter?: boolean;
   children: ReactNode;
 };
 
@@ -23,6 +25,7 @@ export function Shell({
   theme,
   onThemeChange,
   standalone = false,
+  hideFooter = false,
   children,
 }: ShellProps) {
   const main = (
@@ -30,9 +33,17 @@ export function Shell({
       {children}
     </main>
   );
-  if (standalone) return main;
+  if (standalone) {
+    return (
+      <>
+        <NavigationProgress />
+        {main}
+      </>
+    );
+  }
   return (
     <>
+      <NavigationProgress />
       <a className={styles.skipLink} href="#main">
         Skip to content
       </a>
@@ -43,7 +54,7 @@ export function Shell({
         onThemeChange={onThemeChange}
       />
       {main}
-      <Footer playStoreUrl={playStoreUrl} year={year} />
+      {!hideFooter && <Footer playStoreUrl={playStoreUrl} year={year} />}
     </>
   );
 }

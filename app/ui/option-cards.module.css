@@ -1,0 +1,100 @@
+.cards {
+  display: grid;
+  gap: 8px;
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 16px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 1px var(--outline);
+  cursor: pointer;
+}
+
+.card:hover {
+  background: color-mix(in srgb, var(--surface-card), var(--on-surface) 8%);
+}
+
+.card:has(:checked) {
+  background: var(--primary-container);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.card:has(:focus-visible) {
+  outline: 3px solid var(--on-surface);
+  outline-offset: 2px;
+}
+
+.card input {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  border: 2px solid var(--on-surface-variant);
+  border-radius: var(--radius-full);
+  cursor: inherit;
+}
+
+/* A border as the dot, so it still shows in Windows' high contrast mode. */
+.card input:checked {
+  border-color: var(--primary);
+}
+
+.card input:checked::before {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: 3px;
+  border: 5px solid var(--primary);
+  border-radius: var(--radius-full);
+  content: "";
+}
+
+.card input:focus-visible {
+  outline: none;
+}
+
+.content {
+  display: grid;
+  flex: 1 1 9rem;
+  min-width: 0;
+  gap: 2px;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.description {
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+}
+
+.badge {
+  display: flex;
+}
+
+/* The badge's own colour is too close to a picked card's. */
+.card:has(:checked) .badge > * {
+  background: var(--surface-card);
+}
+
+.card:has(:disabled) {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .card {
+    border: 1px solid;
+  }
+
+  .card:has(:checked) {
+    border: 2px solid Highlight;
+  }
+}

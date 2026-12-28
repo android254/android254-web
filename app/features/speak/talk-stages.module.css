@@ -1,0 +1,182 @@
+.stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stages li {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-bottom: 28px;
+}
+
+.stages li:last-child {
+  padding-bottom: 0;
+}
+
+/* The line to the next stage. */
+.stages li:not(:last-child)::before {
+  position: absolute;
+  top: 36px;
+  bottom: 4px;
+  left: 14px;
+  width: 4px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-highest);
+  content: "";
+}
+
+.stages .done:not(:last-child)::before {
+  background: var(--primary);
+}
+
+.dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--outline-variant);
+  border-radius: var(--radius-full);
+}
+
+.dot svg {
+  width: 20px;
+  height: 20px;
+}
+
+.done .dot {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+[aria-current] .dot {
+  border-color: var(--primary);
+}
+
+[aria-current] .dot::after {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  content: "";
+}
+
+.name {
+  color: var(--on-surface-variant);
+  font: 700 1.125rem/1.7778 var(--font-display);
+}
+
+.done .name,
+[aria-current] .name {
+  color: var(--on-surface);
+}
+
+.text {
+  color: var(--on-surface-variant);
+  font-size: 0.9375rem;
+  text-wrap: pretty;
+}
+
+@media (min-width: 900px) {
+  .across {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 16px;
+  }
+
+  .across li {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 0;
+  }
+
+  .across li:not(:last-child)::before {
+    top: 14px;
+    right: -8px;
+    bottom: auto;
+    left: 40px;
+    width: auto;
+    height: 4px;
+  }
+}
+
+.name button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* The whole row can be pressed. */
+.name button::after {
+  position: absolute;
+  inset: -8px 0 12px;
+  border-radius: var(--radius-md);
+  content: "";
+}
+
+.name button:hover {
+  color: var(--primary);
+}
+
+.name button:focus-visible {
+  outline: none;
+}
+
+.name button:focus-visible::after {
+  outline: 2px solid var(--primary);
+}
+
+/* The container's width is in rem, so large text goes back to one stage below the other. */
+@media (max-width: 1099px) {
+  @container (min-width: 17rem) {
+    .row {
+      display: flex;
+    }
+
+    .row li {
+      display: grid;
+      flex: 1;
+      align-content: start;
+      gap: 8px;
+      padding: 0 6px 0 0;
+    }
+
+    /* Only as wide as its name, so the row ends at the page's edge. */
+    .row li:last-child {
+      flex: none;
+      padding: 0;
+    }
+
+    .row li:not(:last-child)::before {
+      top: 14px;
+      right: 6px;
+      bottom: auto;
+      left: 38px;
+      width: auto;
+      height: 4px;
+    }
+
+    .row .name {
+      font-size: 0.8125rem;
+      line-height: 1.3;
+    }
+
+    .row .text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}

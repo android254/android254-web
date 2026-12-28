@@ -9,6 +9,5 @@ export function meta() {
 }
 
 export default function Speak() {
-  // The form can't send a talk yet, so the live site doesn't open it.
-  return <SpeakPitch canSubmit={import.meta.env.DEV} />;
+  return <SpeakPitch />;
 }
