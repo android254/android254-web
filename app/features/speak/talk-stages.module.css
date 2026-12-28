@@ -80,22 +80,6 @@
   text-wrap: pretty;
 }
 
-.bar {
-  display: flex;
-  gap: 4px;
-}
-
-.bar span {
-  flex: 1;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: var(--surface-container-highest);
-}
-
-.bar .reached {
-  background: var(--primary);
-}
-
 @media (min-width: 900px) {
   .across {
     display: grid;

@@ -31,14 +31,3 @@ export function TalkStages({ stages, current, across = false }: TalkStagesProps)
     </ol>
   );
 }
-
-// The same stages as a small bar. The words beside it say what it shows.
-export function StageBar({ stages, current }: Pick<Progress, "stages" | "current">) {
-  return (
-    <span className={styles.bar} aria-hidden="true">
-      {stages.map(({ name }, index) => (
-        <span key={name} className={index <= current ? styles.reached : undefined} />
-      ))}
-    </span>
-  );
-}

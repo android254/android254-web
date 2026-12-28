@@ -2,10 +2,9 @@ import { Link } from "react-router";
 import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import styles from "./my-talks.module.css";
-import type { Talk, Topic } from "./talk";
+import { formats, type Talk, type Topic } from "./talk";
 import { TalkDetails } from "./talk-details";
 import { progressOf } from "./talk-progress";
-import { StageBar } from "./talk-stages";
 import { stepPath, talkPath, talksPath } from "./talk-steps";
 
 type MyTalksProps = {
@@ -24,10 +23,17 @@ export function MyTalks({ talks, topics, newTalkId, openId }: MyTalksProps) {
   return (
     <div className={`${styles.columns} ${picked ? styles.picked : ""}`}>
       <div className={styles.list}>
-        <h1 className={styles.title}>My talks</h1>
+        <header className={styles.header}>
+          <h1 className={styles.title}>My talks</h1>
+          <ButtonLink to={stepPath("pitch", newTalkId)} emphasis="tonal">
+            <Icon name="add" />
+            New talk
+          </ButtonLink>
+        </header>
         <ul className={styles.talks}>
           {talks.map((talk) => {
-            const { state, stages, current } = progressOf(talk);
+            const { state } = progressOf(talk);
+            const format = formats.find(({ value }) => value === talk.format)?.title;
             return (
               <li key={talk.id}>
                 <Link
@@ -36,17 +42,15 @@ export function MyTalks({ talks, topics, newTalkId, openId }: MyTalksProps) {
                   aria-current={talk === picked ? "true" : undefined}
                 >
                   <span className={styles.name}>{talk.title || "Untitled talk"}</span>
-                  <span className={styles.state}>{state}</span>
-                  {stages.length > 0 && <StageBar stages={stages} current={current} />}
+                  <span className={styles.state} data-state={talk.status.type}>
+                    {state}
+                    {format && ` · ${format}`}
+                  </span>
                 </Link>
               </li>
             );
           })}
         </ul>
-        <ButtonLink to={stepPath("pitch", newTalkId)}>
-          <Icon name="add" />
-          Start a new talk
-        </ButtonLink>
       </div>
       <div className={styles.details}>{open && <TalkDetails talk={open} topics={topics} />}</div>
     </div>

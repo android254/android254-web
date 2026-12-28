@@ -187,10 +187,10 @@ describe("My talks", () => {
     const links = screen
       .getAllByRole("link")
       .map((it) => [it.textContent, it.getAttribute("href")]);
-    expect(links).toContainEqual(["Draft oneDraft", "/speak/talks?talk=d1"]);
-    expect(links).toContainEqual(["Ktor in angerIn review", "/speak/talks?talk=s1"]);
-    expect(links).toContainEqual(["Untitled talkDraft", "/speak/talks?talk=d2"]);
-    expect(links).toContainEqual(["Start a new talk", "/speak/pitch?talk=n1"]);
+    expect(links).toContainEqual(["Draft oneDraft · Full session", "/speak/talks?talk=d1"]);
+    expect(links).toContainEqual(["Ktor in angerIn review · Full session", "/speak/talks?talk=s1"]);
+    expect(links).toContainEqual(["Untitled talkDraft · Full session", "/speak/talks?talk=d2"]);
+    expect(links).toContainEqual(["New talk", "/speak/pitch?talk=n1"]);
     expect(links).toContainEqual(["Continue your draft", "/speak/pitch?talk=d1"]);
     const tags = within(screen.getByRole("list", { name: "Tracks and level" }));
     expect(tags.getAllByRole("listitem").map((it) => it.textContent)).toEqual(["Ktor", "Advanced"]);
@@ -233,7 +233,7 @@ describe("My talks", () => {
     const progress = within(screen.getByRole("region", { name: "Progress" }));
     const current = progress.getAllByRole("listitem").find((it) => it.ariaCurrent === "step");
     expect(current?.textContent).toMatch(new RegExp(`^${stage}`));
-    expect(screen.getAllByText(state).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(new RegExp(`^${state} ·`)).length).toBeGreaterThan(0);
   });
 
   it("explains a talk that wasn't selected", () => {

@@ -19,6 +19,14 @@
   letter-spacing: -1px;
 }
 
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .talks {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -30,7 +38,7 @@
 
 .talks a {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   padding: 16px;
   border: 1px solid var(--outline-variant);
   border-radius: var(--radius-lg);
@@ -38,13 +46,40 @@
   text-decoration: none;
 }
 
+.talks a:hover {
+  border-color: var(--outline);
+}
+
 .name {
   font-weight: 600;
 }
 
 .state {
+  --dot: var(--outline);
+
+  position: relative;
+  padding-inline-start: 16px;
   color: var(--on-surface-variant);
   font-size: 0.875rem;
+}
+
+.state::before {
+  position: absolute;
+  top: calc(0.75em - 4px);
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--dot);
+  content: "";
+}
+
+.state[data-state="SUBMITTED"] {
+  --dot: var(--primary);
+}
+
+.state[data-state="ACCEPTED"] {
+  --dot: var(--success);
 }
 
 /* A phone shows the list or a talk, never both. */
@@ -74,22 +109,27 @@
 }
 
 @media (min-width: 900px) {
-  /* The list starts under the logo, and its colour reaches the edge of the window. */
   .columns {
-    --edge: max(var(--page-margin), calc((100vw - var(--page-max)) / 2));
-
     display: grid;
-    grid-template-columns: calc(var(--edge) + 20rem) minmax(0, 1fr);
+    grid-template-columns: 20rem minmax(0, 1fr);
+    gap: 72px;
+    width: 100%;
+    max-width: calc(var(--page-max) + 2 * var(--page-margin));
     min-height: calc(100dvh - var(--top-bar-height));
+    margin-inline: auto;
+    padding: 48px var(--page-margin) 64px;
   }
 
-  .list {
-    padding: 48px 24px 48px var(--edge);
-    background: var(--surface-container-low);
-  }
-
+  .list,
   .details {
-    padding: 48px var(--edge) 64px 48px;
+    padding: 0;
+  }
+
+  /* The list stays in view beside a long talk. */
+  .list {
+    position: sticky;
+    top: calc(var(--top-bar-height) + 48px);
+    align-self: start;
   }
 
   .picked .list {
@@ -100,18 +140,13 @@
     display: block;
   }
 
-  .talks a {
+  .talks .open {
     border-color: transparent;
-    background: none;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
   }
 
-  .talks a:hover {
-    background: color-mix(in srgb, var(--on-surface) 6%, transparent);
-  }
-
-  .talks .open,
-  .talks .open:hover {
-    border-color: var(--outline-variant);
-    background: var(--surface-card);
+  .open .state {
+    color: inherit;
   }
 }
