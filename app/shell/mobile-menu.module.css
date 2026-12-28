@@ -88,3 +88,7 @@
   margin-top: auto;
   padding: 16px 4px 4px;
 }
+
+.actions form {
+  display: grid;
+}

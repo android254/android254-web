@@ -31,6 +31,11 @@ What the website does today. Update this file in the same pull request as any ch
 - The session is kept in cookies that scripts can't read, and are only sent over HTTPS on the live site. Signing out ends it on this browser only, so the app stays signed in.
 - The live address and `http://localhost:5173` are the only ones staging returns to. Another port won't work.
 
+- Signed in, the top bar shows the member's initials, and their first name on wide screens, from their profile in the app. "Sign in" and "Get the Android app" leave the bar. The app button stays in the mobile menu.
+- Below 344px wide, the theme button leaves the signed-in bar. The menu still has the theme setting.
+- Clicking the name or initials opens a small menu with "Sign out", which works without JavaScript. The mobile menu has "Sign out" too.
+- If Supabase can't be reached, pages still load, and show the signed-out bar.
+
 ## Legal pages
 
 - `/privacy`, `/terms` and `/delete-account` cover both the app and the website.
@@ -41,5 +46,5 @@ What the website does today. Update this file in the same pull request as any ch
 
 ## Data
 
-- Only sign-in and sign-out use Supabase.
+- Only sign-in, sign-out and the member's name in the top bar use Supabase. Visitors who aren't signed in never cause a call to it.
 - The live site is built with staging values.

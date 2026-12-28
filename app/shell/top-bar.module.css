@@ -30,9 +30,21 @@
   align-items: center;
 }
 
+/* Small screens show the account before the theme toggle. */
+.account {
+  order: -1;
+}
+
 .nav,
 .wideOnly {
   display: none;
+}
+
+/* The narrowest screens have no room for both. The menu has the theme setting too. */
+@media (max-width: 343.98px) {
+  .besideAccount {
+    display: none;
+  }
 }
 
 @media (min-width: 1100px) {
@@ -42,6 +54,10 @@
 
   .actions {
     gap: 12px;
+  }
+
+  .account {
+    order: 0;
   }
 
   .nav,
