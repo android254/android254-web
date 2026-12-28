@@ -13,7 +13,7 @@ What the website does today. Update this file in the same pull request as any ch
 ## Theme
 
 - Follows the system's light or dark theme until the visitor chooses one.
-- The choice is kept in a `theme` cookie for a year. Choosing "System" deletes it. The site sets no other cookies.
+- The choice is kept in a `theme` cookie for a year. Choosing "System" deletes it.
 
 ## Navigation
 
@@ -21,6 +21,15 @@ What the website does today. Update this file in the same pull request as any ch
 - The footer has Community, Get involved and Legal links.
 - "Get the Android app" links to Google Play once `PLAY_STORE_URL` is set. Until then it says "Coming soon".
 - Pages that are linked but not built show "Coming soon". They're listed in `plannedPages` in `app/shell/navigation.ts`.
+
+## Sign-in
+
+- Members sign in with GitHub, on the same account as in the app. The sign-in page isn't built yet ([#48](https://github.com/android254/android254-web/issues/48)), so nothing on the site starts a sign-in.
+- A form sent to `/auth/github` starts sign-in, and one sent to `/auth/sign-out` signs out. Both take the page to return to as `returnTo`, and refuse forms sent from another site.
+- GitHub returns people to `/auth/callback`, then they go back to the page they came from. An address on another site is ignored, and they go to the home page.
+- Cancelling on GitHub goes back to the page they came from. If sign-in fails, a page says so.
+- The session is kept in cookies that scripts can't read, and are only sent over HTTPS on the live site. Signing out ends it on this browser only, so the app stays signed in.
+- The live address and `http://localhost:5173` are the only ones staging returns to. Another port won't work.
 
 ## Legal pages
 
@@ -32,5 +41,5 @@ What the website does today. Update this file in the same pull request as any ch
 
 ## Data
 
-- The current pages don't read or write Supabase.
+- Only sign-in and sign-out use Supabase.
 - The live site is built with staging values.

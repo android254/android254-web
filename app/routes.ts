@@ -7,6 +7,9 @@ export default [
   route("terms", "routes/terms.tsx"),
   route("delete-account", "routes/delete-account.tsx"),
   route("code-of-conduct", "routes/code-of-conduct.tsx"),
+  route("auth/github", "routes/auth/github.tsx"),
+  route("auth/callback", "routes/auth/callback.tsx"),
+  route("auth/sign-out", "routes/auth/sign-out.tsx"),
   ...Object.keys(plannedPages).map((path) =>
     route(path, "routes/coming-soon.tsx", { id: `coming-soon${path}` }),
   ),

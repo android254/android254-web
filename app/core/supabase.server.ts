@@ -8,6 +8,7 @@ export function createSupabase(request: Request, config: SiteConfig) {
   }
   const headers = new Headers();
   const client = createServerClient(config.supabase.url, config.supabase.publishableKey, {
+    cookieOptions: { httpOnly: true, secure: new URL(request.url).protocol === "https:" },
     cookies: {
       getAll() {
         return parseCookieHeader(request.headers.get("Cookie") ?? "").map(({ name, value }) => ({
