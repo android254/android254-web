@@ -1,0 +1,19 @@
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.takeaways {
+  display: grid;
+  gap: 16px;
+}
+
+.experience {
+  display: grid;
+  gap: 16px;
+}
+
+.experience:not(:has([value="before"]:checked)) .where {
+  display: none;
+}

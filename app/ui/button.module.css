@@ -39,6 +39,15 @@
   background: color-mix(in srgb, var(--primary) 92%, var(--on-primary));
 }
 
+.tonal {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.tonal:hover:not(:disabled, [aria-disabled]) {
+  background: color-mix(in srgb, var(--primary-container) 92%, var(--on-primary-container));
+}
+
 .outlined {
   background: none;
   border-color: var(--outline);
@@ -68,7 +77,8 @@
   cursor: not-allowed;
 }
 
-.filled:disabled {
+.filled:disabled,
+.tonal:disabled {
   background: color-mix(in srgb, var(--on-surface) 12%, transparent);
 }
 

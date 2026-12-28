@@ -9,7 +9,12 @@
 .note svg {
   width: 20px;
   height: 20px;
+  flex: none;
   color: var(--primary);
+}
+
+.error svg {
+  color: var(--error);
 }
 
 .content {

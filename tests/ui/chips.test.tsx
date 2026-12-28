@@ -50,4 +50,17 @@ describe("Chips", () => {
     const { sent } = renderChips({ defaultValues: ["compose"], disabled: true });
     expect(sent()).toEqual([]);
   });
+
+  it("stops at the limit and says why", () => {
+    const max = { count: 2, message: "You can pick up to 2 tracks" };
+    const { sent } = renderChips({ max, defaultValues: ["compose", "kmp"] });
+    expect(screen.queryByText(max.message)).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "AI & ML" }));
+    expect(sent()).toEqual(["compose", "kmp"]);
+    expect(screen.getByRole("status").textContent).toBe(max.message);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Jetpack Compose" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "AI & ML" }));
+    expect(sent()).toEqual(["kmp", "ai"]);
+    expect(screen.queryByText(max.message)).toBeNull();
+  });
 });

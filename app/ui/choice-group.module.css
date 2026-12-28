@@ -10,13 +10,18 @@
 }
 
 .overline,
-.label {
+.label,
+.smallLabel {
   display: block;
 }
 
 .label {
   font: 700 1.25rem/1.4 var(--font-display);
   letter-spacing: -0.3px;
+}
+
+.smallLabel {
+  font: 600 1rem/1.5 var(--font-body);
 }
 
 .message {

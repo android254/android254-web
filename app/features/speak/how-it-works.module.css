@@ -36,6 +36,16 @@
   color: var(--on-primary);
 }
 
+.done {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.done svg {
+  width: 20px;
+  height: 20px;
+}
+
 .title {
   font-weight: 600;
 }

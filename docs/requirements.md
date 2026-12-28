@@ -43,8 +43,13 @@ What the website does today. Update this file in the same pull request as any ch
 ## Call for Speakers
 
 - `/speak` is open to everyone. It invites people to speak, and shows the formats, how it works and what speakers get. It isn't in Figma yet ([#109](https://github.com/android254/android254-web/issues/109)).
-- "Submit a talk" opens the form. Until talks can be sent ([#56](https://github.com/android254/android254-web/issues/56)), the live site says "Submissions open soon" instead, and the button only shows in development.
-- The form has four steps, each with its own address: `/speak/pitch`, `/speak/content`, `/speak/experience` and `/speak/materials`. They show the progress, "Continue" and "Back", and have no fields yet. Search engines are asked not to list them.
+- "Submit a talk" on that page opens the form.
+- The form has four steps, each with its own address: `/speak/pitch`, `/speak/content`, `/speak/experience` and `/speak/materials`. The address also holds the talk's ID, such as `?talk=…`. Search engines are asked not to list them.
+- "Continue", "Back" and "Save draft" all save the step's answers with the same API as the app, so a draft opens in either. Only "Continue" needs the step to be complete. When saving fails, everything typed stays on the page.
+- The server checks every answer, with the app's rules and wording, and focus moves to the first problem. A link typed without `https://` gets it added.
+- "Submit talk" sends the talk, then shows `/speak/submitted`. If the backend finds something missing, the step that asks for it opens. Pressing it twice sends one talk.
+- `/speak/talks` lists a member's drafts, submitted talks and decisions. "Submit a talk" opens it for anyone who already has a talk. A submitted talk can't be edited on the website yet.
+- A panel's panelists are invited in the app for now. The month and the live poll question aren't in the form, because the backend can't store them yet.
 - Signed-out visitors who open a step go to `/sign-in`, then come back to the same step.
 - On wide screens, a panel beside the form explains how it works and links to the apps. On small screens it's left out, as in the design, and the buttons stay at the bottom of the screen.
 - Moving to another step puts the keyboard at its title.

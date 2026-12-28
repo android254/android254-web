@@ -71,3 +71,8 @@
   opacity: 0.38;
   cursor: not-allowed;
 }
+
+.full {
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+}

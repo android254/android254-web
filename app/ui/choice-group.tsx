@@ -4,6 +4,8 @@ import styles from "./choice-group.module.css";
 
 export type ChoiceGroupProps = {
   label: string;
+  // For a single question, rather than a section of the form.
+  small?: boolean;
   overline?: string;
   hint?: string;
   // Shown in place of the hint.
@@ -12,17 +14,18 @@ export type ChoiceGroupProps = {
   disabled?: boolean;
 };
 
-type Props = ChoiceGroupProps & { pickOne: boolean; children: ReactNode };
+type Props = ChoiceGroupProps & { pickOne?: boolean; children: ReactNode };
 
-// What OptionCards and Chips share. Use one of those.
+// A titled group of fields. For a choice, use OptionCards or Chips.
 export function ChoiceGroup({
   label,
+  small = false,
   overline,
   hint,
   error,
   required,
   disabled,
-  pickOne,
+  pickOne = false,
   children,
 }: Props) {
   const messageId = useId();
@@ -38,7 +41,7 @@ export function ChoiceGroup({
     >
       <legend className={styles.legend}>
         {overline && <span className={`overline ${styles.overline}`}>{overline}</span>}
-        <span className={styles.label}>{label}</span>
+        <span className={small ? styles.smallLabel : styles.label}>{label}</span>
       </legend>
       {children}
       {message && (

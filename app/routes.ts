@@ -6,6 +6,8 @@ export default [
   route("about", "routes/about.tsx"),
   route("sponsor", "routes/sponsor.tsx"),
   route("speak", "routes/speak.tsx"),
+  route("speak/talks", "routes/my-talks.tsx"),
+  route("speak/submitted", "routes/talk-submitted.tsx"),
   route("speak/:step", "routes/talk-form.tsx"),
   route("privacy", "routes/privacy.tsx"),
   route("terms", "routes/terms.tsx"),

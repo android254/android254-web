@@ -37,7 +37,8 @@
   bottom: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 12px 8px;
   margin: auto calc(-1 * var(--page-margin)) 0;
   padding: 16px var(--page-margin);
   background: var(--surface-container);
@@ -46,6 +47,36 @@
 .main {
   display: grid;
   flex: 1;
+  white-space: nowrap;
+}
+
+/* Keeps the message clear of the buttons when it scrolls into view. */
+.problem {
+  scroll-margin-bottom: 160px;
+}
+
+.saved {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.saved svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Leaves no gap between the buttons while there's nothing to say. */
+.saved:empty {
+  position: absolute;
+}
+
+/* Above the buttons, where there's no room beside them. */
+.saved:not(:empty) {
+  flex: 1 0 100%;
+  order: -1;
 }
 
 @media (min-width: 1100px) {
@@ -63,6 +94,13 @@
 
   .main {
     flex: none;
-    margin-left: auto;
+  }
+
+  .saved:empty,
+  .saved:not(:empty) {
+    position: static;
+    flex: 1;
+    order: 0;
+    justify-content: end;
   }
 }
