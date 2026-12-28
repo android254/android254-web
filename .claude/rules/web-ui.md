@@ -6,7 +6,7 @@ paths: ["app/**/*.tsx", "app/**/*.css"]
 
 ## Components
 
-- Reuse `app/ui` first: `Article`, `FactList`, `Button`, `ButtonLink`, `IconButton`, `BackLink`, `BackButton`, `Avatar`, `Icon`, `IconTile`, `StatusBadge`, `InlineNote`, `Message`, `StepProgressHeader`, `OptionCards`, `Chips` and `Brand`.
+- Reuse `app/ui` first: `Article`, `FactList`, `Button`, `ButtonLink`, `IconButton`, `BackLink`, `BackButton`, `Avatar`, `Icon`, `IconTile`, `StatusBadge`, `InlineNote`, `Message`, `OptionCards`, `Chips` and `Brand`.
 - Figma's layer names match the app's Compose components. Use the same name for a new one, such as `TextField` or `OptionCard`.
 - Give a form's submit `Button` `busy` while it sends, from `useNavigation`, so it can't be sent twice. A `reloadDocument` form uses `useSending` from `app/ui` instead.
 - Anything pressed that waits shows it at once and ignores more presses. `ButtonLink` does this itself, and `NavigationProgress` in the shell covers every other link. Try new pages on a slowed connection.

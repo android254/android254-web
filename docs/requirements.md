@@ -58,7 +58,7 @@ What the website does today. Update this file in the same pull request as any ch
 - A panel has "Panel speakers" in place of "Experience", as in the app. The author picks their role, finds members by name and invites them as a panelist or moderator. It needs one moderator and 2 to 4 invited speakers before the next step.
 - The month and the live poll question aren't in the form, because the backend can't store them yet.
 - Signed-out visitors who open a step go to `/sign-in`, then come back to the same step.
-- On wide screens, a list beside the form shows the steps, with a tick on each finished one, and opens any of them. On small screens a progress bar replaces it, and the buttons stay at the bottom of the screen.
+- A list of the steps, with a tick on each finished one, opens any of them. It sits beside the form on wide screens and in a row above it on small ones, where the buttons stay at the bottom of the screen.
 - Moving to another step puts the keyboard at its title.
 - The call is open all year, so the design's closing and reply dates are left out.
 

@@ -4,17 +4,13 @@
   gap: 24px;
   /* The buttons stay at the bottom of the screen, however short the step is. */
   min-height: calc(100dvh - var(--top-bar-height));
-  padding-top: 16px;
+  padding-top: 24px;
 }
 
 .header {
   display: grid;
   justify-items: start;
   gap: 8px;
-}
-
-.progress {
-  justify-self: stretch;
 }
 
 .title {
@@ -95,11 +91,6 @@
     gap: 32px;
     min-height: 0;
     padding-top: 0;
-  }
-
-  /* The list of steps shows it. */
-  .progress {
-    display: none;
   }
 
   .title {

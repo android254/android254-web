@@ -75,6 +75,15 @@
   font-size: 0.75rem;
 }
 
+.badge {
+  display: flex;
+}
+
+/* The badge's own colour is too close to a picked card's. */
+.card:has(:checked) .badge > * {
+  background: var(--surface-card);
+}
+
 .card:has(:disabled) {
   opacity: 0.38;
   cursor: not-allowed;

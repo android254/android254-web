@@ -9,9 +9,33 @@
   padding-top: 8px;
 }
 
-/* Small screens show the progress above the form instead. */
+/* Small screens show only the steps, in a row above the form. */
 .aside {
-  display: none;
+  padding-top: 16px;
+}
+
+@media (max-width: 899px) {
+  .aside {
+    container-type: inline-size;
+  }
+
+  .heading,
+  .note {
+    display: none;
+  }
+}
+
+/* Large text has no room for the row, so the list keeps only the names. */
+@media (max-width: 899px) {
+  @container (max-width: 16.99rem) {
+    .aside li {
+      padding-bottom: 12px;
+    }
+
+    .aside li p + p {
+      display: none;
+    }
+  }
 }
 
 .heading {
@@ -30,7 +54,7 @@
 @media (min-width: 900px) {
   .columns {
     display: grid;
-    grid-template-columns: 20rem minmax(0, 1fr);
+    grid-template-columns: min(20rem, 36%) minmax(0, 1fr);
     gap: 20px 72px;
     padding-block: 48px 64px;
   }
@@ -46,6 +70,7 @@
     display: grid;
     align-self: start;
     gap: 32px;
+    padding-top: 0;
     overflow-wrap: anywhere;
   }
 

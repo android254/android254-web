@@ -65,7 +65,7 @@ export function SpeakPage({ step, talk, children }: SpeakPageProps) {
       <aside className={styles.aside}>
         <p className={styles.heading}>{sent ? "Edit your talk" : "Submit a talk"}</p>
         <nav aria-label="Steps">
-          <TalkStages stages={stages} current={current} />
+          <TalkStages stages={stages} current={current} rowOnSmallScreens />
         </nav>
         <p className={styles.note}>
           {sent

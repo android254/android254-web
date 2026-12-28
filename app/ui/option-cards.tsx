@@ -38,7 +38,11 @@ function OptionCard({ title, description, badge, ...input }: OptionCardProps) {
         <span className={styles.title}>{title}</span>
         {description && <span className={styles.description}>{description}</span>}
       </span>
-      {badge && <StatusBadge label={badge} />}
+      {badge && (
+        <span className={styles.badge}>
+          <StatusBadge label={badge} />
+        </span>
+      )}
     </label>
   );
 }

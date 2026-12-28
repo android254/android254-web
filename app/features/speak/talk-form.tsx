@@ -3,7 +3,6 @@ import { Form, useNavigation } from "react-router";
 import { Button } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import { InlineNote } from "~/ui/inline-note";
-import { StepProgressHeader } from "~/ui/step-progress-header";
 import type { MemberSearch } from "./panel-fields";
 import { StepFields } from "./step-fields";
 import { isSent, type PanelInvite, type Talk, type Topic } from "./talk";
@@ -106,9 +105,6 @@ export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
       }}
     >
       <header className={styles.header}>
-        <div className={styles.progress}>
-          <StepProgressHeader step={index + 1} total={steps.length} label={step.label} />
-        </div>
         <h1 className={styles.title} ref={heading} tabIndex={-1}>
           {step.title}
         </h1>

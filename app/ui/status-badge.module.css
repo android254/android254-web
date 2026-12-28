@@ -2,9 +2,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 12px 4px 8px;
+  padding: 4px 12px;
   border-radius: var(--radius-full);
   font: 600 0.75rem/1.333 var(--font-body);
+}
+
+.badge:has(svg) {
+  padding-left: 8px;
 }
 
 .badge svg {

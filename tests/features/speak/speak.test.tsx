@@ -31,17 +31,21 @@ async function openStep(step: string, draft: Partial<Talk> = {}, action?: () => 
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 const field = (name: string | RegExp) => screen.getByRole<HTMLInputElement>("textbox", { name });
 
+const currentStep = () =>
+  within(screen.getByRole("navigation", { name: "Steps" }))
+    .getAllByRole("listitem")
+    .find((it) => it.ariaCurrent === "step")?.textContent;
+
 describe("talk form", () => {
   it.each([
-    ["pitch", "Got a code story? Share it.", "Step 1 of 4 · The pitch", 0.25],
-    ["content", "What will people learn?", "Step 2 of 4 · Content", 0.5],
-    ["experience", "Your speaking experience", "Step 3 of 4 · Experience", 0.75],
-    ["materials", "Add your materials", "Step 4 of 4 · Materials", 1],
-  ])("%s shows its title and progress", async (step, heading, progress, position) => {
+    ["pitch", "Got a code story? Share it.", "The pitch"],
+    ["content", "What will people learn?", "Content"],
+    ["experience", "Your speaking experience", "Experience"],
+    ["materials", "Add your materials", "Materials"],
+  ])("%s shows its title and progress", async (step, heading, label) => {
     await openStep(step);
     expect(screen.getByRole("heading", { level: 1, name: heading })).toBeDefined();
-    const bar = screen.getByRole<HTMLProgressElement>("progressbar", { name: progress });
-    expect(bar.position).toBe(position);
+    expect(currentStep()).toContain(label);
   });
 
   it("fills in a saved draft", async () => {
@@ -101,7 +105,7 @@ describe("talk form", () => {
     await openStep("panel", { format: "PANEL", panelists: [wanjiru] }, () => ({
       search: { query: "we", members },
     }));
-    expect(screen.getByRole("progressbar", { name: "Step 2 of 4 · Panel speakers" })).toBeDefined();
+    expect(currentStep()).toContain("Panel speakers");
     const invited = within(screen.getByRole("region", { name: "Invited speakers" }));
     expect(invited.getByText("Accepted")).toBeDefined();
     press("Search");
