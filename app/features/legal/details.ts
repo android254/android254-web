@@ -6,9 +6,9 @@ export type LegalDetails = {
 
 // A null detail shows in brackets on the page and keeps the legal pages out of search engines.
 export const legalDetails: LegalDetails = {
-  effectiveDate: null,
+  effectiveDate: "1 January 2027",
   contactEmail: "droiddevelopers254@gmail.com",
-  usageDataRetention: null,
+  usageDataRetention: "1 year",
 };
 
 export function isDraft(details: LegalDetails): boolean {
