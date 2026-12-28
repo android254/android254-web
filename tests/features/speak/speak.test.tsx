@@ -6,7 +6,7 @@ import { SpeakPitch } from "~/features/speak/speak-pitch";
 import type { Talk } from "~/features/speak/talk";
 import { TalkSubmitted } from "~/features/speak/talk-submitted";
 import TalkFormRoute from "~/routes/talk-form";
-import { talk } from "./talk-api";
+import { panelist, talk } from "./talk-api";
 
 // jsdom has no layout, so it can't scroll.
 Element.prototype.scrollIntoView = () => {};
@@ -99,14 +99,61 @@ describe("talk form", () => {
     expect(screen.queryByRole("button", { name: "Add a takeaway" })).toBeNull();
   });
 
-  it("tells a panel's author how to invite panelists", async () => {
-    const title = "A panel needs a moderator and 2 to 4 panelists";
-    await openStep("materials", { format: "PANEL" });
-    expect(screen.getByText(title)).toBeDefined();
-    cleanup();
-    const panelists = [{ status: "ACCEPTED" }, { status: "PENDING" }];
-    await openStep("materials", { format: "PANEL", panelists });
-    expect(screen.queryByText(title)).toBeNull();
+  it("shows a panel's speakers and the members that can still be invited", async () => {
+    const [wanjiru, otieno] = [panelist({ status: "ACCEPTED" }), panelist({}, "Otieno Were")];
+    const members = [wanjiru.member, otieno.member];
+    await openStep("panel", { format: "PANEL", panelists: [wanjiru] }, () => ({
+      search: { query: "we", members },
+    }));
+    expect(screen.getByRole("progressbar", { name: "Step 2 of 4 · Panel speakers" })).toBeDefined();
+    const invited = within(screen.getByRole("region", { name: "Invited speakers" }));
+    expect(invited.getByText("Accepted")).toBeDefined();
+    press("Search");
+    const found = within(await screen.findByRole("list", { name: "Members found" }));
+    expect(found.getAllByRole("button").map((it) => it.textContent)).toEqual([
+      "Invite Otieno Were",
+    ]);
+  });
+
+  it("still sends the saved role after a search", async () => {
+    await openStep("panel", { format: "PANEL" }, () => ({
+      answers: { ownRole: "MODERATOR" },
+      search: { query: "we", members: [panelist().member] },
+    }));
+    press("Search");
+    await screen.findByRole("list", { name: "Members found" });
+    const roles = document.querySelectorAll<HTMLInputElement>(
+      "[name=savedRole], [name=ownRole]:checked",
+    );
+    expect([...roles].map(({ name }) => name)).toEqual(["savedRole", "ownRole"]);
+    expect(roles[0]?.value).toBe("PANELIST");
+  });
+
+  it("shows the added track at once, already picked", async () => {
+    await openStep("pitch", {}, () => ({
+      addedTopic: { id: "top_1", name: "Ktor plugins", isCustom: true },
+      answers: { topicIds: ["top_1"] },
+    }));
+    press("Add track");
+    const chip = await screen.findByRole<HTMLInputElement>("checkbox", { name: "Ktor plugins" });
+    expect(chip.checked).toBe(true);
+    expect(document.activeElement).toBe(chip);
+  });
+
+  it("sends once however often a button is pressed", async () => {
+    let sent = 0;
+    await openStep("pitch", {}, () => {
+      sent += 1;
+      return new Promise((done) => setTimeout(() => done({ saved: true }), 50));
+    });
+    press("Save draft");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save draft" }).ariaDisabled).toBe("true"),
+    );
+    press("Save draft");
+    press("Continue");
+    await screen.findByText("Draft saved");
+    expect(sent).toBe(1);
   });
 
   it("explains how it works", async () => {

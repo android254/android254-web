@@ -1,4 +1,6 @@
-export type StepName = "pitch" | "content" | "experience" | "materials";
+import type { TalkFormat } from "./talk";
+
+export type StepName = "pitch" | "panel" | "content" | "experience" | "materials";
 export type TalkStep = { name: StepName; label: string; title: string; subtitle: string };
 
 export const talkSteps: readonly TalkStep[] = [
@@ -7,6 +9,12 @@ export const talkSteps: readonly TalkStep[] = [
     label: "The pitch",
     title: "Got a code story? Share it.",
     subtitle: "Pitch your talk to the Kotlin Kenya and Android254 meetup in a few quick steps.",
+  },
+  {
+    name: "panel",
+    label: "Panel speakers",
+    title: "Who’s on the panel?",
+    subtitle: "Invite 2 to 4 speakers. Everyone accepts before the panel goes to review.",
   },
   {
     name: "content",
@@ -27,6 +35,12 @@ export const talkSteps: readonly TalkStep[] = [
     subtitle: "All optional. A demo repo helps the committee see your talk in action.",
   },
 ];
+
+// As in the app, a panel asks for its speakers instead of the author's experience.
+export function stepsFor(format: TalkFormat): TalkStep[] {
+  const leftOut = format === "PANEL" ? "experience" : "panel";
+  return talkSteps.filter(({ name }) => name !== leftOut);
+}
 
 export const talksPath = "/speak/talks";
 

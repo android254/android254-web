@@ -1,12 +1,24 @@
-import { formats, levels, type Talk } from "./talk";
+import { formats, levels, type Talk, type Topic } from "./talk";
 import type { StepName } from "./talk-steps";
 
 export const TITLE_MAX = 65;
 export const ABSTRACT_MAX = 600;
 export const TRACKS_MAX = 3;
 export const TAKEAWAYS_MAX = 3;
+// The backend's limits for a topic that a member creates.
+export const TOPIC_NAME_MAX = 30;
+export const OWN_TOPICS_MAX = 10;
 
-export type TalkField = "title" | "topicIds" | "abstract" | "outline" | "level" | "slides" | "repo";
+export type TalkField =
+  | "search"
+  | "newTopic"
+  | "title"
+  | "topicIds"
+  | "abstract"
+  | "outline"
+  | "level"
+  | "slides"
+  | "repo";
 export type TalkErrors = Partial<Record<TalkField, string>>;
 export type TalkAnswers = Partial<Omit<Talk, "id" | "panelists" | "status">>;
 
@@ -28,6 +40,8 @@ export function readAnswers(step: StepName, form: FormData): TalkAnswers {
         format: formats.find(({ value }) => value === text("format"))?.value ?? "FULL_SESSION",
         topicIds: list("topic"),
       };
+    case "panel":
+      return { ownRole: text("ownRole") === "MODERATOR" ? "MODERATOR" : "PANELIST" };
     case "content":
       return {
         abstract: text("abstract"),
@@ -82,6 +96,7 @@ export function findErrors(step: StepName, answers: TalkAnswers): TalkErrors {
       if (repo && !LINK.test(repo)) errors.repo = message;
       break;
     }
+    case "panel":
     case "experience":
   }
   return errors;
@@ -94,7 +109,14 @@ const steps: Record<string, StepName> = {
   abstract: "content",
   outline: "content",
   level: "content",
+  panelists: "panel",
 };
+
+// Upper and lower case, and extra spaces, don't make a different topic.
+export function topicNamed(name: string, topics: readonly Topic[]): Topic | undefined {
+  const key = (text: string) => text.trim().replace(/\s+/g, " ").toLowerCase();
+  return topics.find((topic) => key(topic.name) === key(name));
+}
 
 // The step that asks for a field the backend refused.
 export function stepOf(field: string | null): StepName | undefined {

@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { RouterContextProvider } from "react-router";
 import { configContext } from "~/core/config.server";
-import { newTalk, type Talk } from "~/features/speak/talk";
+import { newTalk, type PanelInvite, type Talk } from "~/features/speak/talk";
 
 type Answer = { status: number; body?: unknown };
 
@@ -30,7 +30,11 @@ export function talk(changes: Partial<Talk> = {}): Talk {
   };
 }
 
-export function routeArgs(path: string, form?: Record<string, string>) {
+const session = encodeURIComponent(
+  JSON.stringify({ access_token: "token", refresh_token: "refresh", expires_at: 4_000_000_000 }),
+);
+
+export function routeArgs(path: string, form?: Record<string, string>, signedIn = true) {
   const context = new RouterContextProvider();
   context.set(configContext, {
     supabase: { url: "https://api.test", publishableKey: "key" },
@@ -38,6 +42,7 @@ export function routeArgs(path: string, form?: Record<string, string>) {
   });
   const url = new URL(path, "https://site.test");
   const request = new Request(url, form && { method: "POST", body: new URLSearchParams(form) });
+  if (signedIn) request.headers.set("Cookie", `sb-api-auth-token=${session}`);
   const step = url.pathname.split("/")[2];
   return { request, url, pattern: "/speak/:step", context, params: { step } } as never;
 }
@@ -50,4 +55,15 @@ export async function outcome(result: unknown) {
   }
   const { data, init } = answer as { data: Record<string, unknown>; init?: ResponseInit };
   return { status: init?.status ?? 200, data };
+}
+
+export const topics = [
+  { id: "top_compose", name: "Jetpack Compose" },
+  { id: "top_kmp", name: "Kotlin Multiplatform" },
+  { id: "top_ktor", name: "Ktor & networking" },
+];
+
+export function panelist(changes: Partial<PanelInvite> = {}, name = "Wanjiru Kamau"): PanelInvite {
+  const member = { id: name, displayName: name, headline: "Android engineer", avatarUrl: null };
+  return { member, role: "PANELIST", status: "PENDING", ...changes };
 }

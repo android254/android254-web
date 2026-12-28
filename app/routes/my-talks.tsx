@@ -5,6 +5,7 @@ import { MyTalks } from "~/features/speak/my-talks";
 import { talksPath } from "~/features/speak/talk-steps";
 import { TalkUnavailable } from "~/features/speak/talk-unavailable";
 import { openTalks } from "~/features/speak/talks.server";
+import { finishSaving } from "~/features/speak/talk-draft";
 import type { Route } from "./+types/my-talks";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
@@ -18,6 +19,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     return redirect(`/sign-in?${new URLSearchParams({ returnTo: talksPath })}`, { headers });
   }
   return data({ talks: null, newTalkId: "" }, { status: 503, headers });
+}
+
+export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
+  await finishSaving();
+  return serverLoader();
 }
 
 export function meta() {

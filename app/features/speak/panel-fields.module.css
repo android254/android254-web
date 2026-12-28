@@ -1,0 +1,63 @@
+.heading {
+  font: 700 1.25rem/1.4 var(--font-display);
+  letter-spacing: -0.3px;
+}
+
+.people {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.heading + .people {
+  margin-top: 8px;
+}
+
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+
+.about {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.details {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.invite {
+  display: grid;
+  gap: 16px;
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.search > :first-child {
+  flex: 1 1 12rem;
+}
+
+/* Lines the button up with the field when a message sits below it. */
+.search:has([aria-invalid="true"]) {
+  align-items: center;
+}

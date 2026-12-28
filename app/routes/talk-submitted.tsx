@@ -5,6 +5,7 @@ import { firstNameOf } from "~/core/viewer";
 import { loadViewer } from "~/core/viewer.server";
 import { SpeakPage } from "~/features/speak/speak-page";
 import { talksPath } from "~/features/speak/talk-steps";
+import { sentTalkOf } from "~/features/speak/talk-draft";
 import { TalkSubmitted } from "~/features/speak/talk-submitted";
 import { openTalks, talkIdIn } from "~/features/speak/talks.server";
 import { BothApps } from "~/shell/get-app";
@@ -23,6 +24,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     { firstName: firstNameOf(viewer?.name ?? ""), playStoreUrl: config.playStoreUrl },
     { headers: talks.headers },
   );
+}
+
+// Submitting already answered with everything this page shows.
+export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  return sentTalkOf(new URL(request.url).searchParams.get("talk")) ?? serverLoader();
 }
 
 export function meta() {

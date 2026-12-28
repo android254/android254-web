@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { ThemeChoice } from "~/core/theme";
 import type { Viewer } from "~/core/viewer";
 import { Footer } from "./footer";
+import { NavigationProgress } from "./navigation-progress";
 import styles from "./shell.module.css";
 import { TopBar } from "./top-bar";
 
@@ -30,9 +31,17 @@ export function Shell({
       {children}
     </main>
   );
-  if (standalone) return main;
+  if (standalone) {
+    return (
+      <>
+        <NavigationProgress />
+        {main}
+      </>
+    );
+  }
   return (
     <>
+      <NavigationProgress />
       <a className={styles.skipLink} href="#main">
         Skip to content
       </a>

@@ -1,5 +1,5 @@
-import type { MouseEvent, ReactNode } from "react";
-import { Link } from "react-router";
+import { useState, type MouseEvent, type ReactNode } from "react";
+import { Link, useLocation, useNavigation } from "react-router";
 import styles from "./button.module.css";
 
 type Emphasis = "filled" | "tonal" | "outlined" | "text";
@@ -12,8 +12,27 @@ type ButtonLinkProps = {
 };
 
 export function ButtonLink({ to, emphasis = "filled", onClick, children }: ButtonLinkProps) {
+  const { key } = useLocation();
+  const [pressedOn, setPressedOn] = useState<string>();
+  const loading = useNavigation().state !== "idle";
+  const busy = loading && pressedOn === key;
+
+  const press = (event: MouseEvent) => {
+    if (busy) {
+      event.preventDefault();
+      return;
+    }
+    setPressedOn(key);
+    onClick?.();
+  };
   return (
-    <Link className={`${styles.button} ${styles[emphasis]}`} to={to} onClick={onClick}>
+    <Link
+      className={`${styles.button} ${styles[emphasis]}`}
+      to={to}
+      aria-disabled={busy || undefined}
+      onClick={press}
+    >
+      {busy && <span className={styles.spinner} aria-hidden="true" />}
       {children}
     </Link>
   );

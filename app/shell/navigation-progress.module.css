@@ -1,0 +1,26 @@
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 11;
+  height: 3px;
+  background: var(--primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A fast page never shows it. */
+  .bar {
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: fill 8s 0.15s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0.1);
+  }
+
+  to {
+    transform: scaleX(0.95);
+  }
+}

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { isPanelComplete, type PanelInvite, type PanelRole } from "~/features/speak/talk";
 import { findErrors, readAnswers, stepOf } from "~/features/speak/talk-answers";
+import { panelist, talk } from "./talk-api";
 
 function form(...entries: [string, string][]) {
   const data = new FormData();
@@ -128,7 +130,27 @@ it("knows which step asks for a field", () => {
     "pitch",
     "pitch",
     "content",
-    undefined,
+    "panel",
     undefined,
   ]);
+});
+
+describe("a panel", () => {
+  const panel = (ownRole: PanelRole, ...panelists: PanelInvite[]) =>
+    isPanelComplete(talk({ format: "PANEL", ownRole, panelists }));
+
+  it("needs one moderator and two to four invited speakers", () => {
+    const [guest, host] = [panelist(), panelist({ role: "MODERATOR", status: "ACCEPTED" })];
+    expect(panel("MODERATOR", guest, guest)).toBe(true);
+    expect(panel("PANELIST", guest, host)).toBe(true);
+    expect(panel("MODERATOR", guest)).toBe(false);
+    expect(panel("PANELIST", guest, guest)).toBe(false);
+    expect(panel("MODERATOR", guest, host)).toBe(false);
+    expect(panel("MODERATOR", guest, guest, guest, guest, guest)).toBe(false);
+  });
+
+  it("doesn't count people who said no or didn't answer in time", () => {
+    const gone = [panelist({ status: "DECLINED" }), panelist({ status: "EXPIRED" })];
+    expect(panel("MODERATOR", panelist(), ...gone)).toBe(false);
+  });
 });

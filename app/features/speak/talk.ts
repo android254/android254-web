@@ -5,6 +5,21 @@ export type TalkStatus =
   | { type: "SUBMITTED"; at: string }
   | { type: "ACCEPTED" | "DECLINED"; submittedAt: string };
 
+export type PanelRole = "MODERATOR" | "PANELIST";
+
+export type PanelMember = {
+  id: string;
+  displayName: string;
+  headline?: string | null;
+  avatarUrl: string | null;
+};
+
+export type PanelInvite = {
+  member: PanelMember;
+  role: PanelRole;
+  status: "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED";
+};
+
 export type Talk = {
   id: string;
   title: string;
@@ -18,11 +33,13 @@ export type Talk = {
   isFirstTimeSpeaker: boolean;
   // The slide deck, then the demo repo. A missing slide deck is "".
   materialLinks: string[];
-  panelists: { status: string }[];
+  panelists: PanelInvite[];
+  // The part the author plays on a panel.
+  ownRole: PanelRole;
   status: TalkStatus;
 };
 
-export type Topic = { id: string; name: string };
+export type Topic = { id: string; name: string; isCustom?: boolean };
 
 export const formats: readonly {
   value: TalkFormat;
@@ -75,13 +92,19 @@ export function newTalk(id: string): Talk {
     isFirstTimeSpeaker: false,
     materialLinks: [],
     panelists: [],
+    ownRole: "PANELIST",
     status: { type: "DRAFT", lastSavedAt: "" },
   };
 }
 
-export function needsPanelists(talk: Talk): boolean {
-  const active = talk.panelists.filter(
-    ({ status }) => status === "PENDING" || status === "ACCEPTED",
-  );
-  return talk.format === "PANEL" && active.length < 2;
+export function isActive({ status }: PanelInvite): boolean {
+  return status === "PENDING" || status === "ACCEPTED";
+}
+
+// One moderator, who can be the author, and two to four invited speakers.
+export function isPanelComplete({ panelists, ownRole }: Talk): boolean {
+  const active = panelists.filter(isActive);
+  const roles = [ownRole, ...active.map(({ role }) => role)];
+  const moderators = roles.filter((role) => role === "MODERATOR").length;
+  return active.length >= 2 && active.length <= 4 && moderators === 1;
 }

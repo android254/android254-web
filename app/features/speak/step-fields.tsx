@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useNavigation } from "react-router";
 import { Button } from "~/ui/button";
 import { ChoiceGroup } from "~/ui/choice-group";
 import { Chips } from "~/ui/chips";
@@ -6,18 +7,29 @@ import { Icon } from "~/ui/icon";
 import { InlineNote } from "~/ui/inline-note";
 import { OptionCards } from "~/ui/option-cards";
 import { TextField } from "~/ui/text-field";
+import { PanelFields, type MemberSearch } from "./panel-fields";
 import styles from "./step-fields.module.css";
-import { formats, levels, needsPanelists, type Talk, type Topic } from "./talk";
+import { formats, levels, type PanelRole, type Talk, type Topic } from "./talk";
 import {
   ABSTRACT_MAX,
   TAKEAWAYS_MAX,
   TITLE_MAX,
+  TOPIC_NAME_MAX,
   TRACKS_MAX,
   type TalkErrors,
 } from "./talk-answers";
 import type { StepName } from "./talk-steps";
 
-type StepFieldsProps = { talk: Talk; topics: readonly Topic[]; errors: TalkErrors };
+type StepFieldsProps = {
+  talk: Talk;
+  // The author's role before any change on this page.
+  savedRole: PanelRole;
+  topics: readonly Topic[];
+  errors: TalkErrors;
+  search?: MemberSearch;
+  // The track that was just added.
+  addedTopic?: Topic;
+};
 
 export function StepFields({ step, ...props }: StepFieldsProps & { step: StepName }) {
   const Fields = fieldsOf[step];
@@ -30,6 +42,7 @@ export function StepFields({ step, ...props }: StepFieldsProps & { step: StepNam
 
 const fieldsOf = {
   pitch: PitchFields,
+  panel: PanelFields,
   content: ContentFields,
   experience: ExperienceFields,
   materials: MaterialsFields,
@@ -40,7 +53,11 @@ const formatOptions = formats.map(({ minutes, ...format }) => ({
   badge: `${minutes} min`,
 }));
 
-function PitchFields({ talk, topics, errors }: StepFieldsProps) {
+function PitchFields({ talk, topics, errors, addedTopic }: StepFieldsProps) {
+  const sending = useNavigation().formData?.get("intent");
+  // The loaded topics get the added one a moment later.
+  const isListed = !addedTopic || topics.some(({ id }) => id === addedTopic.id);
+  const listed = isListed ? topics : [...topics, addedTopic];
   return (
     <>
       <TextField
@@ -59,15 +76,40 @@ function PitchFields({ talk, topics, errors }: StepFieldsProps) {
         options={formatOptions}
         defaultValue={talk.format}
       />
-      <Chips
-        label="Tracks"
-        overline={`Pick 1 to ${TRACKS_MAX}`}
-        name="topic"
-        options={topics.map(({ id, name }) => ({ value: id, label: name }))}
-        defaultValues={talk.topicIds}
-        max={{ count: TRACKS_MAX, message: `Maximum ${TRACKS_MAX} tracks selected` }}
-        error={errors.topicIds}
-      />
+      {/* A new key shows the tracks the server chose, including the added one. */}
+      <div className={styles.tracks} key={addedTopic?.id}>
+        <Chips
+          label="Tracks"
+          overline={`Pick 1 to ${TRACKS_MAX}`}
+          name="topic"
+          options={listed.map(({ id, name }) => ({ value: id, label: name }))}
+          defaultValues={talk.topicIds}
+          max={{ count: TRACKS_MAX, message: `Maximum ${TRACKS_MAX} tracks selected` }}
+          error={errors.topicIds}
+        />
+        <div className={styles.own}>
+          <TextField
+            name="newTopic"
+            label="Not listed? Add your own"
+            placeholder="e.g. Ktor plugins"
+            autoComplete="off"
+            maxLength={TOPIC_NAME_MAX}
+            hint="It’s saved to the topics on your profile"
+            error={errors.newTopic}
+          />
+          <Button
+            type="submit"
+            name="intent"
+            value="addTopic"
+            emphasis="tonal"
+            busy={sending === "addTopic"}
+            formNoValidate
+          >
+            <Icon name="add" />
+            Add track
+          </Button>
+        </div>
+      </div>
       <BlindReview />
     </>
   );
@@ -209,13 +251,7 @@ function MaterialsFields({ talk, errors }: StepFieldsProps) {
         hint="A sample project or a gist"
         error={errors.repo}
       />
-      {needsPanelists(talk) ? (
-        <InlineNote title="A panel needs a moderator and 2 to 4 panelists">
-          Save this draft, then open it in the Android254 app to invite them and submit.
-        </InlineNote>
-      ) : (
-        <BlindReview />
-      )}
+      <BlindReview />
     </>
   );
 }

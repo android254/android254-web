@@ -5,14 +5,24 @@ import { Icon } from "~/ui/icon";
 import { InlineNote } from "~/ui/inline-note";
 import { StatusBadge } from "~/ui/status-badge";
 import { StepProgressHeader } from "~/ui/step-progress-header";
+import type { MemberSearch } from "./panel-fields";
 import { StepFields } from "./step-fields";
-import type { Talk, Topic } from "./talk";
+import type { PanelInvite, Talk, Topic } from "./talk";
 import type { TalkAnswers, TalkErrors } from "./talk-answers";
+import { useSaveStatus } from "./talk-draft";
 import styles from "./talk-form.module.css";
-import { stepPath, talkSteps, type TalkStep } from "./talk-steps";
+import { stepPath, stepsFor, type TalkStep } from "./talk-steps";
 
-export type Intent = "continue" | "save" | "back" | "addTakeaway";
-export type Problem = "save" | "submit" | "signedOut" | "panel";
+export type Intent = "continue" | "save" | "back" | "addTakeaway" | "addTopic" | "search";
+export type Problem =
+  | "save"
+  | "submit"
+  | "signedOut"
+  | "panel"
+  | "invite"
+  | "alreadyInvited"
+  | "panelFull"
+  | "cannotInvite";
 
 export type TalkFormResult = {
   // What was typed, for a page that loads again without scripts.
@@ -20,6 +30,10 @@ export type TalkFormResult = {
   errors?: TalkErrors;
   problem?: Problem;
   saved?: boolean;
+  addedTopic?: Topic;
+  search?: MemberSearch;
+  // The invite that was just sent.
+  invited?: PanelInvite;
 };
 
 type TalkFormProps = {
@@ -30,14 +44,20 @@ type TalkFormProps = {
 };
 
 export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
-  const index = talkSteps.indexOf(step);
-  const isLast = index === talkSteps.length - 1;
+  const steps = stepsFor(talk.format);
+  const index = steps.indexOf(step);
+  const isLast = index === steps.length - 1;
   const heading = useRef<HTMLHeadingElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const problem = useRef<HTMLDivElement>(null);
   const shownStep = useRef(step);
   const hasScripts = useHasScripts();
   const sending = useNavigation().formData?.get("intent");
+  const saveStatus = useSaveStatus();
+  const isUnsaved = saveStatus === "failed" || saveStatus === "signedOut";
+  const isBusy = Boolean(sending) || saveStatus === "saving" || isUnsaved;
+  const shownProblem =
+    result.problem ?? (isUnsaved ? (saveStatus === "failed" ? "save" : "signedOut") : undefined);
 
   // Moves the keyboard and screen readers to the first problem, or to the top of a new step.
   useEffect(() => {
@@ -47,7 +67,13 @@ export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
     const field = invalid?.matches("fieldset") ? invalid.querySelector("input") : invalid;
     if (field && result.errors) field.focus();
     else if (isNewStep) heading.current?.focus();
-    else if (result.problem) problem.current?.scrollIntoView({ block: "nearest" });
+    // The button that sent the invite is gone, so go on to the next search.
+    else if (result.invited) form.current?.querySelector<HTMLElement>("[name=member]")?.focus();
+    else if (result.addedTopic) {
+      form.current
+        ?.querySelector<HTMLElement>(`[name=topic][value="${result.addedTopic.id}"]`)
+        ?.focus();
+    } else if (result.problem) problem.current?.scrollIntoView({ block: "nearest" });
   }, [step, result]);
 
   return (
@@ -59,11 +85,19 @@ export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
       // The server's messages are clearer than the browser's.
       noValidate={hasScripts}
       preventScrollReset
+      onSubmit={(event) => {
+        if (sending) event.preventDefault();
+      }}
     >
       {/* Pressing Enter in a field uses the first submit button. */}
-      <button type="submit" name="intent" value="continue" hidden />
+      <button
+        type="submit"
+        name="intent"
+        value={step.name === "panel" ? "search" : "continue"}
+        hidden
+      />
       <header className={styles.header}>
-        <StepProgressHeader step={index + 1} total={talkSteps.length} label={step.label} />
+        <StepProgressHeader step={index + 1} total={steps.length} label={step.label} />
         {index === 0 && <StatusBadge label="Open all year" tone="success" />}
         <h1 className={styles.title} ref={heading} tabIndex={-1}>
           {step.title}
@@ -74,11 +108,14 @@ export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
         key={step.name}
         step={step.name}
         talk={{ ...talk, ...result.answers }}
+        savedRole={talk.ownRole}
         topics={topics}
         errors={result.errors ?? {}}
+        search={result.search}
+        addedTopic={result.addedTopic}
       />
       <div className={styles.problem} role="alert" ref={problem}>
-        {result.problem && problems[result.problem]}
+        {shownProblem && problems[shownProblem]}
       </div>
       <div className={styles.actions}>
         {index > 0 && (
@@ -89,10 +126,11 @@ export function TalkForm({ step, talk, topics, result }: TalkFormProps) {
           </div>
         )}
         <p className={styles.saved} role="status">
-          {result.saved && !sending && (
+          {saveStatus === "saving" && !sending && "Saving…"}
+          {(result.invited || result.saved || saveStatus === "saved") && !isBusy && (
             <>
               <Icon name="check" />
-              Draft saved
+              {result.invited ? `Invited ${result.invited.member.displayName}` : "Draft saved"}
             </>
           )}
         </p>
@@ -159,9 +197,28 @@ const problems: Record<Problem, ReactNode> = {
     </InlineNote>
   ),
   panel: (
-    <InlineNote tone="error" title="Your panel isn’t ready to submit">
-      It’s saved as a draft. Open it in the Android254 app to invite a moderator and 2 to 4
-      panelists, then submit.
+    <InlineNote tone="error" title="Panel needs a moderator and 2 to 4 invited speakers">
+      Exactly one person moderates, and it can be you.
+    </InlineNote>
+  ),
+  invite: (
+    <InlineNote tone="error" title="Invite not sent">
+      Check your connection, then try again.
+    </InlineNote>
+  ),
+  alreadyInvited: (
+    <InlineNote tone="error" title="Already invited">
+      This member has an invite to your panel.
+    </InlineNote>
+  ),
+  panelFull: (
+    <InlineNote tone="error" title="Your panel has no room for this invite">
+      A panel takes one moderator and at most 4 invited speakers.
+    </InlineNote>
+  ),
+  cannotInvite: (
+    <InlineNote tone="error" title="You can’t invite this member">
+      Search for someone else.
     </InlineNote>
   ),
 };
