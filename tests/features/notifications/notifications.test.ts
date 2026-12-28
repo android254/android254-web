@@ -54,7 +54,8 @@ describe("notifications", () => {
     [{ type: "SESSION", eventId: "evt", sessionId: "s1" }, "/events/evt", false],
     [{ type: "TALK_SUBMISSION", id: "t1" }, "/speak/talks?talk=t1", false],
     [{ type: "MEMBER", id: "m1" }, "/members/m1", false],
-    [{ type: "JOB", id: "j1" }, null, true],
+    [{ type: "JOB", id: "j1" }, "/jobs/j1", false],
+    [{ type: "TOPIC", id: "top_kmp" }, null, true],
     [{ type: "NONE" }, null, false],
     [{ type: "SOMETHING_NEW", id: "x" }, null, false],
   ])("leads from %j to %s", (target, to, isOnlyInApp) => {

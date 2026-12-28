@@ -7,6 +7,7 @@ import { answersOf, readVisibility } from "~/features/profile/profile-answers";
 import { ProfilePage } from "~/features/profile/profile-page";
 import type { Profile } from "~/features/profile/profile";
 import { talk } from "../speak/talk-api";
+import { BlockedMembers } from "~/features/profile/blocked-members";
 import { SettingsPage } from "~/features/profile/settings-page";
 import { activity, chapters, profile, topics } from "./profile-data";
 
@@ -241,6 +242,7 @@ describe("Settings", () => {
         profile={profile}
         chapters={chapters}
         notifications={notifications}
+        blocked={[]}
         theme={null}
         signOut={null}
       />,
@@ -261,5 +263,26 @@ describe("Settings", () => {
     openSettings(null);
     expect(screen.getByText("Couldn’t load your notification settings")).toBeTruthy();
     expect(screen.getAllByRole("radio")).toHaveLength(2);
+  });
+
+  it("keeps showing someone who was unblocked, to say so", async () => {
+    let blocked = [{ id: "m1", displayName: "Amani Kimani", avatarUrl: null }];
+    const Stub = createRoutesStub([
+      {
+        path: "/profile/settings",
+        loader: () => ({ blocked }),
+        action: () => {
+          blocked = [];
+          return { group: "blocked", saved: true };
+        },
+        Component: ({ loaderData }) => (
+          <BlockedMembers blocked={(loaderData as { blocked: typeof blocked }).blocked} />
+        ),
+      },
+    ]);
+    render(<Stub initialEntries={["/profile/settings"]} />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Unblock/ }));
+    await screen.findByText("Unblocked");
+    expect(screen.queryByRole("button", { name: /^Unblock/ })).toBeNull();
   });
 });

@@ -1,0 +1,44 @@
+.title {
+  font: 700 2.25rem/1.1 var(--font-display);
+  letter-spacing: -1px;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.field > :first-child {
+  flex: 1 1 11rem;
+}
+
+/* Centred on the taller field beside it. */
+.field > button {
+  margin-block-end: 4px;
+}
+
+.filters,
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Each one is taller than it looks. */
+.filters {
+  gap: 0 8px;
+}

@@ -6,7 +6,7 @@ import { hasSession } from "~/core/viewer.server";
 import type { Chapter } from "~/features/profile/settings";
 import type { Topic } from "~/features/topics/topics";
 import { sharedTopics } from "~/features/topics/topics.server";
-import type { ApiConnectionState, ApiRequest, MemberIntent } from "./connections";
+import type { ApiConnectionState, ApiRequest, MemberIntent, ReportReason } from "./connections";
 import type { Member, MemberSearch, MemberTalk } from "./members";
 
 const TIMEOUT_MILLIS = 3_000;
@@ -52,11 +52,19 @@ export function openMembers(request: Request, config: SiteConfig) {
       ),
     requests: () => call<{ received: ApiRequest[]; sentCount: number }>("me/connection-requests"),
 
-    change(id: string, intent: MemberIntent, note: string | null): Promise<ApiResult<unknown>> {
+    change(
+      id: string,
+      intent: MemberIntent,
+      { note, reason }: { note: string | null; reason: ReportReason | null },
+    ): Promise<ApiResult<unknown>> {
       const request = `me/connection-requests/${encodeURIComponent(id)}`;
       switch (intent) {
         case "mentor":
           return call(`${member(id)}/mentorship-requests`, "POST");
+        case "report":
+          return call(`${member(id)}/reports`, "POST", { reason });
+        case "block":
+          return call(`me/blocks/${encodeURIComponent(id)}`, "POST");
         case "connect":
           return call(request, "POST", { note });
         case "withdraw":

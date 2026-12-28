@@ -1,7 +1,6 @@
 import { useEffect, useRef, type FormEvent } from "react";
 import { Form, Link, useNavigation, useSubmit } from "react-router";
 import { editTopicsPath, profilePath } from "~/features/profile/profile";
-import { BackLink } from "~/ui/back-link";
 import { Button, ButtonLink } from "~/ui/button";
 import { Chips } from "~/ui/chips";
 import { Section, Sections } from "~/ui/section";
@@ -15,9 +14,10 @@ import {
   type MemberRow,
   type MemberSearch,
 } from "./members";
-import { connectionsPath } from "./connections";
+import { CommunityHeader } from "./community-header";
 import { MemberList } from "./member-list";
 import styles from "./members-page.module.css";
+import { BlockedNote } from "./safety-actions";
 
 type MembersPageProps = {
   search: MemberSearch;
@@ -31,35 +31,26 @@ type MembersPageProps = {
   hasTopics: boolean;
   // Members waiting for the viewer's answer.
   requestCount: number;
+  // Whether the viewer has just blocked someone.
+  hasBlocked?: boolean;
 };
 
 export function MembersPage(props: MembersPageProps) {
-  const { search, suggested, members, isFirstPage, nextPath, isListed, hasTopics, requestCount } =
-    props;
+  const { search, suggested, members, isFirstPage, nextPath, isListed, hasTopics } = props;
+  const { requestCount, hasBlocked } = props;
   const isWhole = isFirstPage && !nextPath && members.length > 0;
   const path = searchPath(search);
   return (
     <TwoColumns
+      notice={hasBlocked && <BlockedNote />}
       side={
         <>
-          <BackLink to="/">Home</BackLink>
-          <header>
-            <h1 className={styles.title}>Community</h1>
+          <CommunityHeader current="people" requestCount={requestCount} />
+          {!isListed && (
             <p className={styles.quiet}>
-              Find people to learn from and build with.
-              {!isListed && (
-                <>
-                  {" "}
-                  Others can’t find you here. <Link to={profilePath}>Change that</Link>
-                </>
-              )}
+              Others can’t find you here. <Link to={profilePath}>Change that</Link>
             </p>
-          </header>
-          <ButtonLink to={connectionsPath} emphasis="outlined">
-            {requestCount > 0
-              ? `${requestCount} connection ${requestCount === 1 ? "request" : "requests"}`
-              : "Your connections"}
-          </ButtonLink>
+          )}
           <SearchForm search={search} />
         </>
       }
@@ -172,6 +163,7 @@ function SearchForm({ search }: { search: MemberSearch }) {
         hideLabel
         name="show"
         pickOne
+        oneRow
         options={filters}
         defaultValues={[filter]}
       />

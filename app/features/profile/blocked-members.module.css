@@ -1,0 +1,40 @@
+.list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 64px;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.quiet,
+.answer {
+  color: var(--on-surface-variant);
+}
+
+.answer:focus {
+  outline: none;
+}
+
+/* The text of the button ends where the rows do. */
+.list form {
+  margin-inline-end: -9px;
+}
+
+.problem:empty {
+  display: none;
+}
+
+.problem:not(:empty) {
+  flex: 1 1 100%;
+  padding-block-end: 12px;
+}

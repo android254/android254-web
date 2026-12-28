@@ -59,6 +59,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       nextPath: nextCursor && searchPath(search, nextCursor),
       isListed: viewer.value.showInNetwork,
       hasTopics: viewer.value.topicIds.length > 0,
+      hasBlocked: params.has("blocked"),
       requestCount: requests.ok ? requests.value.received.length : 0,
     },
     { headers },

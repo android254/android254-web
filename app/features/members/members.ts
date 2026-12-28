@@ -4,6 +4,9 @@ import type { Topic } from "~/features/topics/topics";
 export const membersPath = "/members";
 export const memberPath = (id: string) => `${membersPath}/${encodeURIComponent(id)}`;
 
+// The list, with a note that the member was blocked.
+export const blockedPath = `${membersPath}?blocked=1`;
+
 export const SEARCH_MAX = 80;
 
 // What the API sends for any member. Never pass it to a page: it has more than the page shows.

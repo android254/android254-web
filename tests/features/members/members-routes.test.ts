@@ -140,6 +140,28 @@ describe("A member's profile", () => {
     expect(data).toEqual({ intent, ...expected });
   });
 
+  it("sends a report with its reason, and asks for one that's missing", async () => {
+    const requests = fakeApi({ "POST members/m1/reports": { status: 201 } });
+    const act = (form: Record<string, string>) =>
+      outcome(profileRoute.action(idArgs("/members/m1", { intent: "report", ...form })));
+    expect((await act({ reason: "MADE_UP" })).data).toMatchObject({ problem: "reason" });
+    expect((await act({ reason: "SPAM" })).data).toEqual({ intent: "report", done: true });
+    expect(requests).toEqual([{ name: "POST members/m1/reports", body: { reason: "SPAM" } }]);
+  });
+
+  it.each([204, 409])("leaves a blocked member's page when the API says %i", async (status) => {
+    fakeApi({ "POST me/blocks/m1": { status } });
+    const { to } = await outcome(profileRoute.action(idArgs("/members/m1", { intent: "block" })));
+    expect(to).toBe("/members?blocked=1");
+  });
+
+  it("stays on the page when blocking failed", async () => {
+    quiet();
+    fakeApi({ "POST me/blocks/m1": { status: 500 } });
+    const { data } = await outcome(profileRoute.action(idArgs("/members/m1", { intent: "block" })));
+    expect(data).toEqual({ intent: "block", problem: "failed" });
+  });
+
   it("checks the note before sending it", async () => {
     const requests = fakeApi({ "POST me/connection-requests/m1": { status: 201 } });
     const act = (note: string) =>

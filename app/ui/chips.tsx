@@ -10,6 +10,8 @@ type ChipsProps = ChoiceGroupProps & {
   options: readonly ChipOption[];
   // Uses radio buttons, for one choice out of several.
   pickOne?: boolean;
+  // Scrolls sideways on small screens, to leave room for what's below.
+  oneRow?: boolean;
   defaultValues?: readonly string[];
   // The most that can be picked, and what to say to someone who tries to pick more.
   max?: { count: number; message: string };
@@ -19,6 +21,7 @@ export function Chips({
   name,
   options,
   pickOne = false,
+  oneRow = false,
   defaultValues = [],
   max,
   ...group
@@ -35,7 +38,7 @@ export function Chips({
 
   return (
     <ChoiceGroup {...group} pickOne={pickOne}>
-      <div className={styles.chips}>
+      <div className={oneRow ? `${styles.chips} ${styles.oneRow}` : styles.chips}>
         {options.map(({ value, label }) => (
           <label key={value} className={styles.touch}>
             <input

@@ -49,7 +49,7 @@ export function ConnectionActions({ member, connection, result }: ConnectionActi
 
   if (!connection) return <p className={styles.quiet}>Couldn’t load your connection.</p>;
 
-  const problem = answer?.problem && answer.intent !== "mentor" && (
+  const problem = answer?.problem && (
     <InlineNote tone="error" title="That didn’t work">
       {problemTexts[answer.problem]}
     </InlineNote>

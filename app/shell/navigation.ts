@@ -1,6 +1,16 @@
 import type { IconName } from "~/ui/icon";
 
-export type NavItem = { label: string; to: string; icon: IconName };
+export type NavItem = {
+  label: string;
+  to: string;
+  icon: IconName;
+  // Other pages that belong to it.
+  alsoFor?: string;
+};
+
+export function isCurrent({ to, alsoFor }: NavItem, path: string): boolean {
+  return [to, alsoFor].some((base) => base && (path === base || path.startsWith(`${base}/`)));
+}
 
 export const primaryLinks: NavItem[] = [
   { label: "Events", to: "/events", icon: "event" },
@@ -10,12 +20,18 @@ export const primaryLinks: NavItem[] = [
   { label: "Donate", to: "/donate", icon: "star" },
 ];
 
-const communityLink: NavItem = { label: "Community", to: "/members", icon: "groups" };
+const communityLink: NavItem = {
+  label: "Community",
+  to: "/members",
+  icon: "groups",
+  alsoFor: "/jobs",
+};
+const jobsLink: NavItem = { label: "Jobs", to: "/jobs", icon: "work" };
 
-// Visitors can't open the members, so only members get the link.
+// Visitors can only open the jobs. For members those are part of the community.
 export function mainLinks(signedIn: boolean): NavItem[] {
   const [events, ...others] = primaryLinks;
-  return signedIn && events ? [events, communityLink, ...others] : primaryLinks;
+  return events ? [events, signedIn ? communityLink : jobsLink, ...others] : primaryLinks;
 }
 
 // In the menu under the member's name.
@@ -36,6 +52,7 @@ export const footerGroups: { title: string; links: { label: string; to: string }
     title: "Community",
     links: [
       { label: "Events", to: "/events" },
+      { label: "Jobs", to: "/jobs" },
       { label: "About us", to: "/about" },
       { label: "Code of conduct", to: "/code-of-conduct" },
       { label: "Our sponsors", to: "/sponsors" },

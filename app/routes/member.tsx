@@ -7,11 +7,18 @@ import {
   NOTE_MAX,
   readIntent,
   readNote,
+  readReason,
   toConnection,
   type MemberResult,
 } from "~/features/members/connections";
 import { MemberPage } from "~/features/members/member-page";
-import { memberPath, membersPath, toDetails, toTalkRow } from "~/features/members/members";
+import {
+  blockedPath,
+  memberPath,
+  membersPath,
+  toDetails,
+  toTalkRow,
+} from "~/features/members/members";
 import { openMembers } from "~/features/members/members.server";
 import { orFailed } from "~/core/or-failed";
 import { profilePath } from "~/features/profile/profile";
@@ -72,10 +79,14 @@ export async function action({ request, context, params: { id } }: Route.ActionA
   if (!intent) return answer({ problem: "failed" }, 400);
   const note = readNote(form);
   if (note && note.length > NOTE_MAX) return answer({ problem: "note" }, 400);
+  const reason = readReason(form);
+  if (intent === "report" && !reason) return answer({ problem: "reason" }, 400);
 
-  const changed = await members.change(id, intent, note);
+  const changed = await members.change(id, intent, { note, reason });
   // A conflict is something the member has already done, such as in the app.
-  if (changed.ok || changed.reason === "conflict") return answer({ done: true });
+  if (changed.ok || changed.reason === "conflict") {
+    return intent === "block" ? redirect(blockedPath, { headers }) : answer({ done: true });
+  }
   if (changed.reason === "signedOut") return members.signIn(memberPath(id));
   if (changed.reason === "unavailable") return answer({ problem: "failed" }, 503);
   return answer({ problem: intent === "mentor" ? "mentor" : "gone" }, 409);

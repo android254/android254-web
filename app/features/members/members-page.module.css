@@ -1,14 +1,5 @@
-.title {
-  font: 700 2.25rem/1.1 var(--font-display);
-  letter-spacing: -1px;
-}
-
 .quiet {
   color: var(--on-surface-variant);
-}
-
-.title + .quiet {
-  margin-top: 8px;
 }
 
 .search {

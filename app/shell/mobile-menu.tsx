@@ -1,12 +1,12 @@
 import { useRef } from "react";
-import { NavLink } from "react-router";
+import { Link, useLocation } from "react-router";
 import type { ThemeChoice } from "~/core/theme";
 import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import { IconButton } from "~/ui/icon-button";
 import { AndroidApp, IosApp } from "./get-app";
 import styles from "./mobile-menu.module.css";
-import { legalLinks, mainLinks, type NavItem } from "./navigation";
+import { isCurrent, legalLinks, mainLinks, type NavItem } from "./navigation";
 import { useSignInPath } from "./sign-in-path";
 import { SignOutButton } from "./sign-out-form";
 
@@ -19,15 +19,21 @@ type MobileMenuProps = {
 
 export function MobileMenu({ signedIn, playStoreUrl, theme, onThemeChange }: MobileMenuProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const { pathname } = useLocation();
   const signInPath = useSignInPath();
   const close = () => dialog.current?.close();
 
   const row = (item: NavItem) => (
     <li key={item.to}>
-      <NavLink className={styles.row} to={item.to} onClick={close}>
+      <Link
+        className={styles.row}
+        to={item.to}
+        aria-current={isCurrent(item, pathname) ? "page" : undefined}
+        onClick={close}
+      >
         <Icon name={item.icon} />
         {item.label}
-      </NavLink>
+      </Link>
     </li>
   );
 

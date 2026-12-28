@@ -58,6 +58,7 @@
   .actions {
     gap: 12px;
     margin-left: 0;
+    white-space: nowrap;
   }
 
   .nav,
@@ -95,8 +96,16 @@
   }
 }
 
+/* The footer has it too. */
+@container top-bar (width < 75rem) {
+  .app {
+    display: none;
+  }
+}
+
+/* Visitors have more buttons beside the links. */
 @container top-bar (width >= 80rem) {
-  .nav a {
+  .roomy a {
     padding-inline: 16px;
   }
 }

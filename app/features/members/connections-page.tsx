@@ -1,8 +1,8 @@
-import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
 import { InlineNote } from "~/ui/inline-note";
 import { Section, Sections } from "~/ui/section";
 import { TwoColumns } from "~/ui/two-columns";
+import { CommunityHeader } from "./community-header";
 import { connectionsPath, type RequestRow } from "./connections";
 import { MemberList } from "./member-list";
 import { membersPath, type MemberRow } from "./members";
@@ -24,11 +24,7 @@ export function ConnectionsPage(props: ConnectionsPageProps) {
     <TwoColumns
       side={
         <>
-          <BackLink to={membersPath}>Community</BackLink>
-          <header>
-            <h1 className={styles.title}>Connections</h1>
-            <p className={styles.quiet}>The same ones as in the app.</p>
-          </header>
+          <CommunityHeader current="connections" requestCount={waiting} />
         </>
       }
     >

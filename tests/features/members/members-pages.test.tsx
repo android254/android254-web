@@ -163,4 +163,34 @@ describe("A member's page", () => {
     openMember({ member: { ...details, acceptsMentees: false } });
     expect(screen.queryByRole("button", { name: "Ask Amani to mentor you" })).toBeNull();
   });
+
+  it("leaves out the talks when there are none, and says when they couldn't be loaded", () => {
+    openMember();
+    expect(screen.queryByRole("heading", { name: "Talks" })).toBeNull();
+    cleanup();
+    openMember({ talks: null });
+    expect(screen.getByText("Couldn’t load the talks")).toBeTruthy();
+  });
+
+  // Closed popovers are hidden, and jsdom doesn't open them.
+  const report = () => {
+    fireEvent.click(screen.getByRole("radio", { name: "Spam", hidden: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Send report", hidden: true }));
+  };
+
+  it("thanks for a report, and hides the button", async () => {
+    openMember({}, () => ({ intent: "report", done: true }));
+    report();
+    await screen.findByText(/^Report sent/);
+    expect(screen.queryByRole("button", { name: "Report Amani" })).toBeNull();
+  });
+
+  it("says when a report or a block failed", async () => {
+    openMember({}, () => ({ intent: "report", problem: "failed" }));
+    report();
+    expect(await screen.findByText("That didn’t work")).toBeTruthy();
+    cleanup();
+    openMember({ result: { intent: "block", problem: "failed" } });
+    expect(screen.getAllByText("That didn’t work")).toHaveLength(1);
+  });
 });

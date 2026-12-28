@@ -1,4 +1,5 @@
 import { data } from "react-router";
+import type { ApiResult } from "~/core/api.server";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { orFailed } from "~/core/or-failed";
@@ -16,10 +17,11 @@ export const handle: PageHandle = { hideFooter: true };
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const { headers, ...profile } = openProfile(request, context.get(configContext));
-  const [me, chapters, notifications] = await Promise.all([
+  const [me, chapters, notifications, blocked] = await Promise.all([
     profile.load(),
     profile.chapters(),
     profile.notifications(),
+    profile.blocked(),
   ]);
   if (!me.ok) {
     if (me.reason === "signedOut") return profile.signIn(settingsPath);
@@ -30,18 +32,46 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       profile: me.value,
       chapters: chapters.ok ? chapters.value.items : null,
       notifications: notifications.ok ? notifications.value : null,
+      blocked: blocked.ok
+        ? blocked.value.items.map(({ id, displayName, avatarUrl }) => ({
+            id,
+            displayName,
+            avatarUrl,
+          }))
+        : null,
     },
     { headers },
   );
 }
 
+async function save(
+  form: FormData,
+  profile: Omit<ReturnType<typeof openProfile>, "headers">,
+): Promise<{ group: SettingsGroup; saved: ApiResult<unknown> }> {
+  switch (form.get("group")) {
+    case "chapter":
+      return {
+        group: "chapter",
+        saved: await profile.saveChapter(String(form.get("chapterId") ?? "")),
+      };
+    case "blocked": {
+      const removed = await profile.unblock(String(form.get("memberId") ?? ""));
+      // Not found is someone who was already unblocked, such as in another tab.
+      const isGone = !removed.ok && removed.reason === "notFound";
+      return { group: "blocked", saved: isGone ? { ok: true, value: null } : removed };
+    }
+    default:
+      return {
+        group: "notifications",
+        saved: await profile.saveNotifications(readNotifications(form)),
+      };
+  }
+}
+
 export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
-  const group: SettingsGroup = form.get("group") === "chapter" ? "chapter" : "notifications";
   const { headers, ...profile } = openProfile(request, context.get(configContext));
-  const saved = await (group === "chapter"
-    ? profile.saveChapter(String(form.get("chapterId") ?? ""))
-    : profile.saveNotifications(readNotifications(form)));
+  const { group, saved } = await save(form, profile);
   return data<SettingsResult>(
     saved.ok ? { group, saved: true } : { group, problem: problemOf(saved.reason) },
     { status: saved.ok ? 200 : 503, headers },

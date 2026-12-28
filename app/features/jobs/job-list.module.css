@@ -1,0 +1,57 @@
+.jobs:focus {
+  outline: none;
+}
+
+.list > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 16px;
+  padding-block: 16px;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.job h3 {
+  font: 600 1rem/1.5 var(--font-body);
+}
+
+.job a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole row can be pressed. */
+.job a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.job a:focus-visible {
+  outline: none;
+}
+
+.job a:focus-visible::after {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--primary);
+}
+
+.list > li:hover a {
+  color: var(--primary);
+}
+
+.job p {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

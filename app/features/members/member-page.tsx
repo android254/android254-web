@@ -12,9 +12,10 @@ import { StatusBadge } from "~/ui/status-badge";
 import { TwoColumns } from "~/ui/two-columns";
 import { AskToMentor } from "./ask-to-mentor";
 import { ConnectionActions } from "./connection-actions";
-import type { Connection, MemberResult } from "./connections";
+import { isAboutConnection, type Connection, type MemberResult } from "./connections";
 import styles from "./member-page.module.css";
 import type { MemberDetails, TalkRow } from "./members";
+import { SafetyActions } from "./safety-actions";
 
 const PHOTO_PIXELS = 192;
 
@@ -56,7 +57,11 @@ export function MemberPage(props: MemberPageProps) {
               ))}
             </ul>
           )}
-          <ConnectionActions member={member} connection={connection} result={result} />
+          <ConnectionActions
+            member={member}
+            connection={connection}
+            result={result && isAboutConnection(result) ? result : undefined}
+          />
           <ProfileLinks links={links} />
         </>
       }
@@ -66,10 +71,13 @@ export function MemberPage(props: MemberPageProps) {
         {(otherTopics.length > 0 || inCommon.length === 0) && (
           <Topics title={inCommon.length > 0 ? "Other topics" : "Topics"} names={otherTopics} />
         )}
-        <Section title="Talks">
-          <Talks talks={talks} />
-        </Section>
+        {(!talks || talks.length > 0) && (
+          <Section title="Talks">
+            <Talks talks={talks} />
+          </Section>
+        )}
         {acceptsMentees && <AskToMentor member={member} hasAsked={hasAsked} result={result} />}
+        <SafetyActions member={member} result={result} />
       </Sections>
     </TwoColumns>
   );
@@ -101,7 +109,6 @@ function Talks({ talks }: { talks: readonly TalkRow[] | null }) {
       </InlineNote>
     );
   }
-  if (talks.length === 0) return <p className={styles.quiet}>No talks at our meetups yet.</p>;
   return (
     <ul className={styles.talks}>
       {talks.map(({ id, eventId, title, when, about }) => (

@@ -1,4 +1,5 @@
 import { ageOf } from "~/core/age";
+import { jobPath } from "~/features/jobs/jobs";
 import { eventPath } from "~/features/meetup/meetup";
 import { memberPath } from "~/features/members/members";
 import { talkPath } from "~/features/speak/talk-steps";
@@ -50,11 +51,12 @@ const categories: Record<string, Category> = {
 };
 
 // Remove one when its page lands.
-const onlyInApp = ["JOB", "TOPIC"];
+const onlyInApp = ["TOPIC"];
 
 function pathOf({ type, id, eventId }: Target): string | null {
   if (type === "EVENT" && id) return eventPath(id);
   if (type === "SESSION" && eventId) return eventPath(eventId);
+  if (type === "JOB" && id) return jobPath(id);
   if (type === "MEMBER" && id) return memberPath(id);
   if (type === "TALK_SUBMISSION" && id) return talkPath(id);
   return null;
