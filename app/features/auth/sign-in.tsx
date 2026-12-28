@@ -41,7 +41,7 @@ export function SignIn({ content, returnTo }: SignInProps) {
         <span className={styles.wordmark}>Android254</span>
       </Link>
       <div className={styles.badge}>
-        <MeetupBadge firstRole={content.role} />
+        <MeetupBadge roles={content.roles} />
       </div>
       <section className={styles.content}>
         <h1 className={styles.title}>

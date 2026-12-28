@@ -27,8 +27,8 @@ export function meta() {
 
 export default function SignInRoute({ loaderData: { returnTo } }: Route.ComponentProps) {
   // A form that isn't built yet can't keep its promises, so it gets the general page.
-  // The sponsor pitch is built, but it takes emails until its form exists.
+  // The pages that introduce a form are open to everyone, so they get it too.
   const page = returnTo.split(/[?#]/)[0] ?? "";
-  const hasNoForm = page === "/sponsor" || page in plannedPages;
+  const hasNoForm = page === "/speak" || page === "/sponsor" || page in plannedPages;
   return <SignIn content={signInContentFor(hasNoForm ? "/" : returnTo)} returnTo={returnTo} />;
 }

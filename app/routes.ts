@@ -5,6 +5,8 @@ export default [
   index("routes/home.tsx"),
   route("about", "routes/about.tsx"),
   route("sponsor", "routes/sponsor.tsx"),
+  route("speak", "routes/speak.tsx"),
+  route("speak/:step", "routes/talk-form.tsx"),
   route("privacy", "routes/privacy.tsx"),
   route("terms", "routes/terms.tsx"),
   route("delete-account", "routes/delete-account.tsx"),
