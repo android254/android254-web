@@ -75,7 +75,7 @@ What the website does today. Update this file in the same pull request as any ch
 - The live address and `http://localhost:5173` are the only ones staging returns to. Another port won't work.
 
 - Signed in, the top bar shows the member's GitHub photo, and their first name on wide screens, from their profile in the app. Without a photo it shows their initials. "Sign in" and "Get the Android app" leave the bar. The app button stays in the mobile menu.
-- Below 344px wide, the theme button leaves the signed-in bar. The menu still has the theme setting.
+- The theme button is only in the wide bar. On small screens the menu has the theme setting.
 - Clicking the name or photo opens a small menu with "Sign out", which works without JavaScript. The mobile menu has "Sign out" too.
 - If Supabase can't be reached, pages still load, and show the signed-out bar.
 
