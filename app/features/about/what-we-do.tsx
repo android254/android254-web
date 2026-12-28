@@ -14,11 +14,6 @@ const activities: { icon: IconName; title: string; text: string }[] = [
     title: "Workshops & codelabs",
     text: "Hands-on Compose, KMP and testing labs. Bring a laptop; mentors walk the room.",
   },
-  {
-    icon: "emojiEvents",
-    title: "droidconKE",
-    text: "An annual Android conference in Nairobi, hosted by droidcon, our community partner.",
-  },
 ];
 
 export function WhatWeDo() {

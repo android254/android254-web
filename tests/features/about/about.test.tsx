@@ -42,11 +42,9 @@ describe("About us", () => {
     expect(titles.map((title) => title.textContent)).toEqual([
       "Monthly meetups",
       "Workshops & codelabs",
-      "droidconKE",
     ]);
     expect(within(section).getByText(/Last Saturday of every month in Nairobi/)).toBeTruthy();
     expect(within(section).getByText(/Hands-on Compose, KMP and testing labs/)).toBeTruthy();
-    expect(within(section).getByText(/hosted by droidcon, our community partner/)).toBeTruthy();
   });
 
   it("asks for photos while there are none", async () => {
