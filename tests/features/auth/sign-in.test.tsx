@@ -43,7 +43,7 @@ describe("sign-in page", () => {
   });
 
   it.each(["/speak", "/sponsor", "/donate?from=menu"])(
-    "gives %s the general welcome until it has a form",
+    "gives %s the general welcome, because it has no form",
     async (returnTo) => {
       const Stub = createRoutesStub([
         { path: "/sign-in", Component: SignInRoute, loader: () => ({ returnTo }) },
@@ -107,8 +107,10 @@ describe("badge", () => {
 
   it.each([
     ["/", ["Member", "Speaker", "Sponsor", "Supporter", "Member"]],
-    ["/sponsor", ["Sponsor", "Supporter", "Member", "Speaker", "Sponsor"]],
-  ])("for %s shows every role once and stops where it began", (returnTo, roles) => {
+    ["/speak/pitch", ["Speaker"]],
+    ["/sponsor", ["Sponsor"]],
+    ["/donate", ["Supporter"]],
+  ])("for %s shows only the roles that fit, once each", (returnTo, roles) => {
     vi.useFakeTimers();
     renderSignIn(returnTo);
     expect(rolesSeen(60)).toEqual(roles);

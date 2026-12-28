@@ -38,6 +38,5 @@ export const footerGroups: { title: string; links: { label: string; to: string }
 // Pages that are linked but not built yet. Remove an entry when its real route lands.
 export const plannedPages: Record<string, string> = {
   "/sponsors": "Our sponsors",
-  "/speak": "Call for Speakers",
   "/donate": "Make a gift",
 };
