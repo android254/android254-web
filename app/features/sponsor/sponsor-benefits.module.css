@@ -1,0 +1,42 @@
+.section {
+  display: grid;
+  gap: 16px;
+}
+
+.header {
+  display: grid;
+  gap: 4px;
+}
+
+.header h2 {
+  font-size: 1.5rem;
+  line-height: 1.3333;
+}
+
+/* One column on phones, and when enlarged text needs the room. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.cards li {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.text {
+  color: var(--on-surface-variant);
+}

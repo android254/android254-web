@@ -1,11 +1,12 @@
 import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
+import { StatusBadge } from "~/ui/status-badge";
 import styles from "./get-app.module.css";
 
 function ComingSoonPill({ label }: { label: string }) {
   return (
     <p className={styles.comingSoon}>
-      {label} <span className={styles.badge}>Coming soon</span>
+      {label} <StatusBadge label="Coming soon" />
     </p>
   );
 }

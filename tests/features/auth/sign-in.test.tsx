@@ -3,6 +3,7 @@ import { createRoutesStub } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SignIn } from "~/features/auth/sign-in";
 import { signInContentFor } from "~/features/auth/sign-in-content";
+import SignInRoute from "~/routes/sign-in";
 
 let prefersReducedMotion = false;
 
@@ -40,6 +41,19 @@ describe("sign-in page", () => {
     renderSignIn(returnTo);
     expect(screen.getByRole("heading", { level: 1, name: title })).toBeDefined();
   });
+
+  it.each(["/speak", "/sponsor", "/donate?from=menu"])(
+    "gives %s the general welcome until it has a form",
+    async (returnTo) => {
+      const Stub = createRoutesStub([
+        { path: "/sign-in", Component: SignInRoute, loader: () => ({ returnTo }) },
+      ]);
+      render(<Stub initialEntries={["/sign-in"]} />);
+      expect(
+        await screen.findByRole("heading", { level: 1, name: "Karibu Android254" }),
+      ).toBeDefined();
+    },
+  );
 
   it("offers GitHub only and remembers the page to return to", () => {
     renderSignIn("/speak?step=2");
