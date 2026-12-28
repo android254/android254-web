@@ -69,8 +69,12 @@ export function TalkDetails({ talk, topics, deleteProblem }: TalkDetailsProps) {
       </header>
       <div className={styles.columns}>
         {stages.length > 0 && (
-          <section aria-label="Progress">
-            <TalkStages stages={stages} current={current} />
+          <section className={styles.progress} aria-label="Progress">
+            <TalkStages stages={stages} current={current} rowOnSmallScreens />
+            {/* The row has no room for the texts, but screen readers still get them all from it. */}
+            <p className={styles.now} aria-hidden="true">
+              {stages[0]?.name} {stages[0]?.text}. {stages[current]?.text}
+            </p>
           </section>
         )}
         <Answers talk={talk} topics={topics} />

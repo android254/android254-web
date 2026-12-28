@@ -45,6 +45,27 @@
   gap: 40px;
 }
 
+.progress {
+  container-type: inline-size;
+}
+
+.now {
+  display: none;
+  margin-top: 16px;
+  color: var(--on-surface-variant);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The same widths as the row in talk-stages.module.css. */
+@media (max-width: 1099px) {
+  @container (min-width: 17rem) {
+    .now {
+      display: block;
+    }
+  }
+}
+
 .answers {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

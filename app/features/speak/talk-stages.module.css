@@ -134,3 +134,47 @@
 .name button:focus-visible::after {
   outline: 2px solid var(--primary);
 }
+
+/* The container's width is in rem, so large text goes back to one stage below the other. */
+@media (max-width: 1099px) {
+  @container (min-width: 17rem) {
+    .row {
+      display: grid;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+    }
+
+    .row li {
+      display: grid;
+      align-content: start;
+      justify-items: center;
+      gap: 8px;
+      padding: 0 2px;
+      text-align: center;
+    }
+
+    /* From the middle of this stage to the middle of the next. */
+    .row li:not(:last-child)::before {
+      top: 14px;
+      right: calc(-50% + 20px);
+      bottom: auto;
+      left: calc(50% + 20px);
+      width: auto;
+      height: 4px;
+    }
+
+    .row .name {
+      font-size: 0.8125rem;
+      line-height: 1.3;
+    }
+
+    .row .text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
