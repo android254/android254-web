@@ -23,7 +23,7 @@
   color: var(--on-primary);
 }
 
-.filled:hover {
+.filled:hover:not(:disabled, [aria-disabled]) {
   background: color-mix(in srgb, var(--primary) 92%, var(--on-primary));
 }
 
@@ -33,6 +33,44 @@
   color: var(--primary);
 }
 
-.outlined:hover {
+.outlined:hover:not(:disabled, [aria-disabled]) {
   background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.button[aria-disabled] {
+  cursor: progress;
+}
+
+.button:disabled {
+  color: color-mix(in srgb, var(--on-surface) 38%, transparent);
+  cursor: not-allowed;
+}
+
+.filled:disabled {
+  background: color-mix(in srgb, var(--on-surface) 12%, transparent);
+}
+
+.outlined:disabled {
+  border-color: var(--outline-variant);
+}
+
+.spinner {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  border: 2px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-top-color: currentColor;
+  border-radius: var(--radius-full);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: spin 0.8s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
