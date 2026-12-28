@@ -12,7 +12,7 @@ const collected: Fact[] = [
   {
     term: "Profile details",
     detail: "To show your profile and suggest people and events.",
-    note: "From you: headline, bio, location, links, chapter, topics, and whether you’re open to work, collaborating or mentoring",
+    note: "From you: headline, bio, location, links, chapter, topics, and whether you're open to work, collaborating or mentoring",
   },
   {
     term: "RSVPs, waitlist places and badges",
@@ -43,7 +43,7 @@ const collected: Fact[] = [
   },
   {
     term: "Screens opened and actions taken",
-    detail: "To learn what’s useful.",
+    detail: "To learn what's useful.",
     note: "From the Android app",
   },
 ];
@@ -89,13 +89,15 @@ const sections: ArticleSection[] = [
     body: (
       <>
         <FactList facts={collected} />
-        <p>The location on your profile is text you type. We don’t track where your phone is.</p>
+        <p>The location on your profile is text you type. We don't track where your phone is.</p>
         <p>
           You can look around as a guest. We then create an account with a random ID and no name or
-          email address.
+          email address. If you later sign in with GitHub, we link that guest activity to your new
+          account where we can; if you never sign in, it stays only as long as described under "How
+          long we keep it" below.
         </p>
         <p>
-          The camera is used only to scan QR codes. Scanning happens on your phone, and we don’t
+          The camera is used only to scan QR codes. Scanning happens on your phone, and we don't
           save or upload the images.
         </p>
       </>
@@ -107,7 +109,7 @@ const sections: ArticleSection[] = [
     body: (
       <p>
         No law requires you to give us this data. Without a GitHub sign-in you can browse as a
-        guest, but you can’t RSVP, connect with members or propose a talk. Everything you add to
+        guest, but you can't RSVP, connect with members or propose a talk. Everything you add to
         your profile beyond that is optional.
       </p>
     ),
@@ -122,7 +124,7 @@ const sections: ArticleSection[] = [
           RSVPs, saved jobs, blocks or reports.
         </li>
         <li>
-          <strong>Member search:</strong> choose “No one” under Settings &gt; Developer network to
+          <strong>Member search:</strong> choose "No one" under Settings &gt; Developer network to
           leave search and suggestions. Members who already have your profile, such as your
           connections, can still open it.
         </li>
@@ -148,7 +150,7 @@ const sections: ArticleSection[] = [
           profile you opened or contacted.
         </p>
         <p>
-          If Android backup is on, your phone may include the app’s saved data in your Google
+          If Android backup is on, your phone may include the app's saved data in your Google
           backup.
         </p>
         <p>We may also share data when the law requires it.</p>
@@ -157,18 +159,19 @@ const sections: ArticleSection[] = [
   },
   {
     id: "why-were-allowed",
-    title: "Why we’re allowed to use it",
+    title: "Why we're allowed to use it",
     body: (
       <>
         <p>
           We use your account, RSVP, talk and connection data to provide the service you asked for.
           We use crash reports, usage data, blocks and reports because we have a legitimate interest
           in keeping the app safe and working. Push notifications need your permission, which you
-          can withdraw in your phone’s settings.
+          can withdraw in your phone's settings.
         </p>
         <p>
           Most of our providers are outside Kenya. We send them only what they need to provide the
-          service.
+          service, under contracts that require them to protect your data, or because sending it is
+          necessary to provide the service you asked for.
         </p>
       </>
     ),
@@ -180,7 +183,8 @@ const sections: ArticleSection[] = [
       <p>
         Data is encrypted while it travels between the app and our servers. Database rules limit
         what each member can read and change. The app encrypts your sign-in keys on your phone. If a
-        breach puts you at real risk, we’ll tell you and the Data Commissioner, as the law requires.
+        breach puts you at real risk, we'll tell you and the Data Commissioner within 72 hours of
+        finding out, as the law requires.
       </p>
     ),
   },
@@ -211,16 +215,16 @@ const sections: ArticleSection[] = [
     title: "Your rights",
     body: (
       <>
-        <p>Under Kenya’s Data Protection Act, 2019 you can:</p>
+        <p>Under Kenya's Data Protection Act, 2019 you can:</p>
         <ul>
           <li>know how we use your data</li>
-          <li>get a copy of it</li>
+          <li>get a copy of it, in a format you can take elsewhere</li>
           <li>object to how we use some or all of it</li>
           <li>have wrong or misleading data corrected or deleted</li>
         </ul>
         <p>
           You can change most of your data in the app. For anything else, write to <ContactEmail />.
-          We’ll send a copy of your data within 7 days, and answer requests to correct, delete or
+          We'll send a copy of your data within 7 days, and answer requests to correct, delete or
           stop using it within 14 days.
         </p>
         <p>
@@ -236,7 +240,7 @@ const sections: ArticleSection[] = [
     body: (
       <p>
         You must be 18 or older to have an account. If you think someone younger has one, tell us
-        and we’ll delete it.
+        and we'll delete it.
       </p>
     ),
   },
@@ -247,7 +251,7 @@ const sections: ArticleSection[] = [
       <p>
         The website only uses cookies it needs to work. One remembers whether you chose the light or
         dark theme. If you sign in, others keep you signed in until you sign out, and short-lived
-        ones take you back to the page you came from. It doesn’t use tracking cookies.
+        ones take you back to the page you came from. It doesn't use tracking cookies.
       </p>
     ),
   },
@@ -256,7 +260,7 @@ const sections: ArticleSection[] = [
     title: "Changes",
     body: (
       <p>
-        We’ll update this page when the policy changes and put the new date at the top. We’ll tell
+        We'll update this page when the policy changes and put the new date at the top. We'll tell
         you in the app before an important change takes effect.
       </p>
     ),
@@ -273,8 +277,8 @@ export function PrivacyPolicy() {
         <>
           <p>
             Android254 is a volunteer-run community for Android and Kotlin developers in East
-            Africa. This policy covers the Android254 app and website. We don’t sell your data, and
-            we don’t show ads.
+            Africa. This policy covers the Android254 app and website. We don't sell your data, and
+            we don't show ads.
           </p>
           <p>
             Android254 is responsible for your data. For any privacy question or request, write to{" "}
