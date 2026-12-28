@@ -2,6 +2,12 @@
 
 Choices that shape the website, newest first. Add one when a pull request settles something the next person would otherwise ask about. Brand and app decisions are in the [app's decisions](https://github.com/android254/android254-app/blob/main/docs/decisions.md).
 
+## 2026-12-28 · Sign-in with GitHub only
+
+- **Decision:** the website signs people in with GitHub, the same as the app.
+- **Why:** members keep one account, and it matches the designs.
+- **Tradeoff:** sponsors and donors need a GitHub account to use the forms. The sponsor pitch can still give an email address.
+
 ## 2026-12-26 · Hosted as `www` on a workers.dev address
 
 - **Decision:** the site is live at `www.android254.workers.dev` until we have a domain.

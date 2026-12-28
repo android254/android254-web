@@ -5,7 +5,7 @@ What the website does today. Update this file in the same pull request as any ch
 ## Every page
 
 - The server sends the finished page, so its content shows with JavaScript turned off.
-- Works from 320px wide without sideways scrolling. With text alone at 200%, pages are still too wide on both desktop and mobile (roadmap task 2.11).
+- Works from 320px wide without sideways scrolling. With text alone at 200%, pages are still too wide on both desktop and mobile ([#37](https://github.com/android254/android254-web/issues/37)).
 - Has one `h1`, a page title, a description and a link preview.
 - The first stop for the keyboard is "Skip to content".
 - Unknown addresses return a 404 page in the site's layout.
