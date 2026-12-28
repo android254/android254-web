@@ -14,8 +14,9 @@ export type SaveStatus = "idle" | "changed" | "saving" | "saved" | "failed" | "s
 
 export type Draft = {
   talk: Talk;
-  // Only the first step loads the topics.
+  // Only the first step loads the topics and the open months.
   topics: readonly Topic[] | null;
+  months: readonly string[] | null;
   unsaved: TalkAnswers;
   // The backend changed the talk, so the copy here is out of date.
   stale: boolean;
@@ -39,7 +40,7 @@ export function draftOf(id: string | null): Draft | null {
   return draft?.talk.id === id ? draft : null;
 }
 
-export function keepDraft(loaded: Pick<Draft, "talk" | "topics">): Draft {
+export function keepDraft(loaded: Pick<Draft, "talk" | "topics" | "months">): Draft {
   const open = draftOf(loaded.talk.id);
   if (!open) show("idle");
   const unsaved = open?.unsaved ?? {};
@@ -47,6 +48,7 @@ export function keepDraft(loaded: Pick<Draft, "talk" | "topics">): Draft {
     ...loaded,
     talk: { ...loaded.talk, ...unsaved },
     topics: loaded.topics ?? open?.topics ?? null,
+    months: loaded.months ?? open?.months ?? null,
     unsaved,
     stale: false,
   };

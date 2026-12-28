@@ -15,7 +15,7 @@ export const talkSteps: readonly TalkStep[] = [
     label: "The pitch",
     title: "Got a code story? Share it.",
     subtitle: "Pitch your talk to the Kotlin Kenya and Android254 meetup in a few quick steps.",
-    hint: "Title, format and tracks",
+    hint: "Title, format, month and tracks",
   },
   {
     name: "panel",

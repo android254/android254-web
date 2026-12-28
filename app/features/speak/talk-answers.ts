@@ -1,4 +1,5 @@
 import { formats, isPanelComplete, levels, type Talk, type Topic } from "./talk";
+import { isMonth } from "./talk-months";
 import { stepsFor, type StepName } from "./talk-steps";
 
 export const TITLE_MAX = 65;
@@ -14,6 +15,7 @@ export type TalkField =
   | "newTopic"
   | "title"
   | "topicIds"
+  | "preferredMonth"
   | "abstract"
   | "outline"
   | "level"
@@ -39,6 +41,10 @@ export function readAnswers(step: StepName, form: FormData): TalkAnswers {
         title: text("title"),
         format: formats.find(({ value }) => value === text("format"))?.value ?? "FULL_SESSION",
         topicIds: list("topic"),
+        // The form leaves it out when the months can't be loaded, and the saved one stays.
+        ...(form.has("month") && {
+          preferredMonth: isMonth(text("month")) ? text("month") : null,
+        }),
       };
     case "panel":
       return { ownRole: text("ownRole") === "MODERATOR" ? "MODERATOR" : "PANELIST" };
@@ -115,11 +121,21 @@ const steps: Record<string, StepName> = {
   title: "pitch",
   format: "pitch",
   topicIds: "pitch",
+  preferredMonth: "pitch",
   abstract: "content",
   outline: "content",
   level: "content",
   panelists: "panel",
 };
+
+// A month can pass, or be closed, after someone chose it.
+export function findMonthError(
+  { preferredMonth }: TalkAnswers,
+  openMonths: readonly string[],
+): TalkErrors {
+  if (!preferredMonth || openMonths.length === 0 || openMonths.includes(preferredMonth)) return {};
+  return { preferredMonth: "This month isn’t open any more. Choose another." };
+}
 
 // Upper and lower case, and extra spaces, don't make a different topic.
 export function topicNamed(name: string, topics: readonly Topic[]): Topic | undefined {

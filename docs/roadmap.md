@@ -81,7 +81,7 @@ gantt
 - **Form components come first.** Tracks 1 and 3 both use them. The button ([#41](https://github.com/android254/android254-web/issues/41)) is needed for the sign-in page, so build it first.
 - **Designs:** the home page ([#6](https://github.com/android254/android254-web/issues/6)), Our sponsors ([#7](https://github.com/android254/android254-web/issues/7)) and the rest of the dashboard ([#9](https://github.com/android254/android254-web/issues/9)) are needed before their weeks start.
 - **Decisions:** the sponsor tiers ([#34](https://github.com/android254/android254-web/issues/34)) and where money is paid ([#57](https://github.com/android254/android254-web/issues/57)) are needed by January 25, and the domain ([#38](https://github.com/android254/android254-web/issues/38)) by February 1.
-- **The call for speakers stays open all year.** Speakers choose the month they want, so a late talk form misses no deadline. The backend still closes it on February 10, until the app repo changes that.
+- **The call for speakers stays open all year.** Speakers choose the month they want, so a late talk form misses no deadline.
 
 ## 1. Store-ready
 
@@ -152,7 +152,7 @@ The parts every form uses. Each one is separate, so several people can work at o
 | [#43](https://github.com/android254/android254-web/issues/43) | Form component: option card    | Done      | [Step 1 of the talk form](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=493-460) · [Sponsor form](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=496-1562)        |
 | [#44](https://github.com/android254/android254-web/issues/44) | Form component: chip           | Done      | [Step 2 of the talk form](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=493-672) · [Sponsor form](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=496-1562)        |
 | [#45](https://github.com/android254/android254-web/issues/45) | Form component: step indicator | Done      | [Step 1 of the talk form](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=493-460)                                                                                                                |
-| [#46](https://github.com/android254/android254-web/issues/46) | Form component: note           | **Ready** | [Sponsor form](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=496-1562)                                                                                                                          |
+| [#46](https://github.com/android254/android254-web/issues/46) | Form component: note           | In review | [Sponsor form](https://www.figma.com/design/DsYW3jrxkn1IyYGIQKwstT/Kotlin-Kenya-app?node-id=496-1562)                                                                                                                          |
 
 ### Sign-in ([#20](https://github.com/android254/android254-web/issues/20))
 

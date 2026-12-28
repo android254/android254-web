@@ -11,7 +11,7 @@ const failure = (reason: "unavailable" | "signedOut" | "invalid", field: string 
 async function openForm(draft: Talk = newTalk("t1"), step = "pitch") {
   vi.resetModules();
   const routes = await import("~/routes/talk-form");
-  const serverLoader = vi.fn(async () => ({ talk: draft, topics }));
+  const serverLoader = vi.fn(async () => ({ talk: draft, topics, months: ["2027-01", "2027-02"] }));
   const serverAction = vi.fn(async () => ({ from: "server" }));
   const load = (name: string, query = "?talk=t1") => {
     const request = new Request(`https://site.test/speak/${name}${query}`);
@@ -55,6 +55,17 @@ describe("the draft in the browser", () => {
     const { send } = await openForm();
     expect((await send("pitch", { intent: "save", ...pitch })).to).toBe("/speak/talks");
     expect(saves[0]).toMatchObject({ answers: { title: "Ktor in anger" }, submit: false });
+  });
+
+  it("sends the talk back to the pitch when the backend refuses its month", async () => {
+    const { send, load } = await openForm({ ...finished, preferredMonth: "2026-12" });
+    answer = () => failure("invalid", "preferredMonth");
+    const { to } = await send("materials", { intent: "continue" });
+    expect(to).toBe("/speak/pitch?talk=t1&check=1");
+    const back = (await load("pitch", "?talk=t1&check=1")) as { errors: object };
+    expect(back.errors).toEqual({
+      preferredMonth: "This month isn’t open any more. Choose another.",
+    });
   });
 
   it("leaves with what was typed, but makes no draft of an empty talk", async () => {
