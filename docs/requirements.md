@@ -26,6 +26,8 @@ What the website does today. Update this file in the same pull request as any ch
 
 - `/about` says who we are and shows the community's numbers: developers, meetups, talks and cities.
 - "What we do" covers monthly meetups, workshops and DevFest. The design's links from each one are left out until they have somewhere to go ([#87](https://github.com/android254/android254-web/issues/87)).
+- "Get involved" links to the talk, sponsor and gift pages, which say "Coming soon" until they're built.
+- "Talk to a human" shows the same email address as the legal pages. The design's three `android254.dev` addresses are left out, because that domain isn't registered.
 - It links to the Android app once `PLAY_STORE_URL` is set. Until then both apps say "Coming soon".
 - "Join the next meetup" from the design is left out until it has somewhere to go ([#87](https://github.com/android254/android254-web/issues/87)).
 

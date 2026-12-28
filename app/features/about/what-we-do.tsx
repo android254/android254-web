@@ -1,4 +1,5 @@
 import { Icon, type IconName } from "~/ui/icon";
+import { SectionHeader } from "./section-header";
 import styles from "./what-we-do.module.css";
 
 const activities: { icon: IconName; title: string; text: string }[] = [
@@ -22,12 +23,11 @@ const activities: { icon: IconName; title: string; text: string }[] = [
 export function WhatWeDo() {
   return (
     <section className={`page ${styles.section}`} aria-labelledby="what-we-do">
-      <div className={styles.header}>
-        <p className="overline">What we do</p>
-        <h2 className="headline" id="what-we-do">
-          Learn, build and share the stage
-        </h2>
-      </div>
+      <SectionHeader
+        id="what-we-do"
+        overline="What we do"
+        title="Learn, build and share the stage"
+      />
       <ul className={styles.cards}>
         {activities.map(({ icon, title, text }) => (
           <li key={title}>

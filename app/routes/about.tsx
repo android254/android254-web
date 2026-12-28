@@ -3,7 +3,10 @@ import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { AboutHero } from "~/features/about/about-hero";
 import { CommunityNumbers } from "~/features/about/community-numbers";
+import { ConductAndContact } from "~/features/about/conduct-and-contact";
+import { GetInvolved } from "~/features/about/get-involved";
 import { WhatWeDo } from "~/features/about/what-we-do";
+import { legalDetails } from "~/features/legal/details";
 import { AndroidApp, IosApp } from "~/shell/get-app";
 
 export function meta() {
@@ -30,6 +33,8 @@ export default function About({ loaderData: { playStoreUrl } }: Route.ComponentP
       />
       <CommunityNumbers />
       <WhatWeDo />
+      <GetInvolved />
+      <ConductAndContact contactEmail={legalDetails.contactEmail} />
     </>
   );
 }

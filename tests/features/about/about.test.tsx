@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
+import { legalDetails } from "~/features/legal/details";
 import About from "~/routes/about";
 
 afterEach(cleanup);
@@ -46,6 +47,33 @@ describe("About us", () => {
     expect(within(section).getByText(/Last Saturday of every month in Nairobi/)).toBeTruthy();
     expect(within(section).getByText(/Hands-on Compose, KMP and testing labs/)).toBeTruthy();
     expect(within(section).getByText(/a hackathon every November/)).toBeTruthy();
+  });
+
+  it("links each way to get involved to its page", async () => {
+    await renderAbout();
+    const section = screen.getByRole("region", {
+      name: "There’s a seat, a stage or a role for you",
+    });
+    const links = within(section).getAllByRole("link");
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Submit a talk", "/speak"],
+      ["Sponsor us", "/sponsor"],
+      ["Make a gift", "/donate"],
+    ]);
+    expect(within(section).getByText(/in front of 4,000\+ developers/)).toBeTruthy();
+  });
+
+  it("links to the code of conduct", async () => {
+    await renderAbout();
+    const link = screen.getByRole("link", { name: "Read the code of conduct" });
+    expect(link.getAttribute("href")).toBe("/code-of-conduct");
+  });
+
+  it("gives the same contact address as the legal pages", async () => {
+    await renderAbout();
+    const section = screen.getByRole("region", { name: "Talk to a human" });
+    const link = within(section).getByRole("link", { name: /General/ });
+    expect(link.getAttribute("href")).toBe(`mailto:${legalDetails.contactEmail}`);
   });
 
   it("links to the Android app once it's in the store", async () => {

@@ -4,11 +4,6 @@
   padding-block: 16px 40px;
 }
 
-.header {
-  display: grid;
-  gap: 8px;
-}
-
 .cards {
   display: grid;
   gap: 16px;
