@@ -6,6 +6,8 @@ export default [
   route("about", "routes/about.tsx"),
   route("events", "routes/events.tsx"),
   route("events/:id", "routes/event.tsx"),
+  route("members", "routes/members.tsx"),
+  route("members/:id", "routes/member.tsx"),
   route("notifications", "routes/notifications.tsx"),
   route("sponsor", "routes/sponsor.tsx"),
   route("speak", "routes/speak.tsx"),

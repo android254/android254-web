@@ -10,6 +10,14 @@ export const primaryLinks: NavItem[] = [
   { label: "Donate", to: "/donate", icon: "star" },
 ];
 
+const communityLink: NavItem = { label: "Community", to: "/members", icon: "groups" };
+
+// Visitors can't open the members, so only members get the link.
+export function mainLinks(signedIn: boolean): NavItem[] {
+  const [events, ...others] = primaryLinks;
+  return signedIn && events ? [events, communityLink, ...others] : primaryLinks;
+}
+
 // In the menu under the member's name.
 export const memberLinks: { label: string; to: string }[] = [
   { label: "Your profile", to: "/profile" },

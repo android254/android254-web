@@ -6,7 +6,7 @@ import { Icon } from "~/ui/icon";
 import { IconButton } from "~/ui/icon-button";
 import { AndroidApp, IosApp } from "./get-app";
 import styles from "./mobile-menu.module.css";
-import { legalLinks, primaryLinks, type NavItem } from "./navigation";
+import { legalLinks, mainLinks, type NavItem } from "./navigation";
 import { useSignInPath } from "./sign-in-path";
 import { SignOutButton } from "./sign-out-form";
 
@@ -50,7 +50,7 @@ export function MobileMenu({ signedIn, playStoreUrl, theme, onThemeChange }: Mob
           </IconButton>
         </div>
         <nav aria-label="Menu">
-          <ul>{primaryLinks.map(row)}</ul>
+          <ul>{mainLinks(signedIn).map(row)}</ul>
           <p className={`overline ${styles.group}`}>Legal</p>
           <ul>{legalLinks.map(row)}</ul>
         </nav>

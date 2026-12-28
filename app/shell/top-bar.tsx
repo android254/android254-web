@@ -6,7 +6,7 @@ import { ButtonLink } from "~/ui/button";
 import { AccountMenu } from "./account-menu";
 import { AndroidApp } from "./get-app";
 import { MobileMenu } from "./mobile-menu";
-import { primaryLinks } from "./navigation";
+import { mainLinks } from "./navigation";
 import { NotificationBell } from "./notification-bell";
 import { useSignInPath } from "./sign-in-path";
 import { ThemeToggle } from "./theme-toggle";
@@ -30,7 +30,7 @@ export function TopBar({ viewer, playStoreUrl, theme, onThemeChange }: TopBarPro
         <Brand compact />
         <nav className={styles.nav} aria-label="Primary">
           <ul>
-            {primaryLinks.map((item) => (
+            {mainLinks(viewer !== null).map((item) => (
               <li key={item.to}>
                 <NavLink to={item.to}>{item.label}</NavLink>
               </li>
