@@ -1,5 +1,6 @@
 import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
+import { IconTile } from "~/ui/icon-tile";
 import styles from "./conduct-and-contact.module.css";
 
 export function ConductAndContact({ contactEmail }: { contactEmail: string | null }) {
@@ -26,9 +27,7 @@ export function ConductAndContact({ contactEmail }: { contactEmail: string | nul
           </p>
           <div className={styles.addresses}>
             <a href={`mailto:${contactEmail}`}>
-              <span className={styles.icon}>
-                <Icon name="campaign" />
-              </span>
+              <IconTile icon="campaign" size="small" />
               <span className={styles.address}>
                 <span className={styles.name}>General</span>
                 <span className={styles.email}>

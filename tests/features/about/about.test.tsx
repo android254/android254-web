@@ -49,6 +49,18 @@ describe("About us", () => {
     expect(within(section).getByText(/a hackathon every November/)).toBeTruthy();
   });
 
+  it("asks for photos while there are none", async () => {
+    await renderAbout();
+    const section = screen.getByRole("region", { name: "From our meetups" });
+    expect(
+      within(section).getByRole("heading", { level: 3, name: "Photos are on their way" }),
+    ).toBeTruthy();
+    const link = within(section).getByRole("link", { name: "Share your photos" });
+    expect(link.getAttribute("href")).toBe(
+      `mailto:${legalDetails.contactEmail}?subject=Meetup%20photos`,
+    );
+  });
+
   it("links each way to get involved to its page", async () => {
     await renderAbout();
     const section = screen.getByRole("region", {
