@@ -26,6 +26,7 @@ What the website does today. Update this file in the same pull request as any ch
 
 - `/privacy`, `/terms` and `/delete-account` cover both the app and the website.
 - While the effective date or the usage data period in `app/features/legal/details.ts` is missing, the pages show a note in its place and ask search engines not to list them.
+- `/code-of-conduct` covers events, the app, the website and online community spaces, and says how to report a problem.
 - Account deletion explains the steps in the app first, then how to ask by email.
 - The site doesn't store deletion requests.
 

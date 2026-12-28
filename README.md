@@ -13,8 +13,8 @@ It shares its design system, accounts and Supabase backend with the [Android254 
 | Area             | What it covers                                                                | Status  |
 | ---------------- | ----------------------------------------------------------------------------- | ------- |
 | **Foundation**   | Home page, navigation, light and dark themes                                  | Built   |
-| **Community**    | About us, code of conduct, our sponsors                                       | Planned |
-| **Legal**        | Privacy policy, terms of service, account deletion                            | Draft   |
+| **Community**    | About us, our sponsors                                                        | Planned |
+| **Legal**        | Privacy policy, terms of service, account deletion, code of conduct           | Draft   |
 | **Get involved** | Call for Speakers, sponsorship and donations, with GitHub sign-in             | Planned |
 | **Organisers**   | Dashboard for reviewing talks, sponsors and gifts, and tracking their payment | Planned |
 | **Events**       | Big-screen display for live panel Q&A                                         | Planned |
