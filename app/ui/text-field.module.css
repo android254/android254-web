@@ -1,0 +1,105 @@
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+}
+
+.label {
+  font: 600 0.875rem/1.4286 var(--font-body);
+}
+
+.box {
+  position: relative;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 15px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  font: inherit;
+}
+
+textarea.input {
+  min-height: 136px;
+  resize: vertical;
+}
+
+.input::placeholder {
+  color: var(--on-surface-variant);
+  opacity: 1;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.below {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+}
+
+.message {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.counter {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+/* It can't count without scripts. */
+@media (scripting: none) {
+  .counter {
+    display: none;
+  }
+}
+
+.invalid .label,
+.invalid .message,
+.invalid .box svg {
+  color: var(--error);
+}
+
+.invalid .box svg {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  pointer-events: none;
+}
+
+.invalid .input {
+  padding: 14px 50px 14px 14px;
+  border: 2px solid var(--error);
+  caret-color: var(--error);
+}
+
+/* The border already shows the error, so focus uses the ring that buttons have. */
+.invalid .input:focus-visible {
+  outline: 3px solid var(--on-surface);
+  outline-offset: 2px;
+}
+
+.field:has(:disabled) :is(.label, .below) {
+  opacity: 0.38;
+}
+
+.input:disabled {
+  border-color: var(--outline-variant);
+  resize: none;
+  background: var(--surface-container-highest);
+  opacity: 0.6;
+}
