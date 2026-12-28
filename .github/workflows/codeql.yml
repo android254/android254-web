@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: "17 3 * * 1" # catches newly-disclosed Advisories even in Weeks with no Commits...
+    - cron: "17 3 * * 1" # catches newly-disclosed advisories even in weeks with no commits
 
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@v4
