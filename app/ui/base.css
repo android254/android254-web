@@ -9,8 +9,8 @@ html {
   color: var(--on-surface);
   font: 400 1rem/1.5 var(--font-body);
   -webkit-text-size-adjust: 100%;
-  /* Keeps anchors and focused fields clear of the sticky top bar. */
-  scroll-padding-top: calc(var(--top-bar-height) + 16px);
+  /* Keeps anchors and focused fields clear of the sticky top bar, which is taller with large text. */
+  scroll-padding-top: max(var(--top-bar-height) + 16px, 5rem);
 }
 
 body {
@@ -75,7 +75,7 @@ a {
 .display {
   font: 700 2rem/1.25 var(--font-display);
   letter-spacing: -0.5px;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .headline {
