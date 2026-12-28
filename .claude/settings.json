@@ -1,0 +1,27 @@
+{
+  "enabledPlugins": {
+    "donatello@donatello": true,
+    "superpowers@claude-plugins-official": true,
+    "cloudflare@cloudflare": true
+  },
+  "extraKnownMarketplaces": {
+    "donatello": {
+      "source": {
+        "source": "github",
+        "repo": "donald-okara/donatello"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "cloudflare": {
+      "source": {
+        "source": "github",
+        "repo": "cloudflare/skills"
+      }
+    }
+  }
+}
