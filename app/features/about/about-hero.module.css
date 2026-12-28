@@ -4,6 +4,12 @@
   color: var(--on-primary-container);
 }
 
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
 .content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -29,6 +35,22 @@
 @media (min-width: 1100px) {
   .hero {
     padding-block: 80px 88px;
+  }
+
+  /* The card moves below when enlarged text needs the room. */
+  .columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .content {
+    flex: 1 1 32rem;
+  }
+
+  .meetup {
+    flex: 0 1 24.875rem;
   }
 
   .content h1 {
