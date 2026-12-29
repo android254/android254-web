@@ -2,7 +2,10 @@ import { Icon } from "~/ui/icon";
 import styles from "./date-tile.module.css";
 import type { MeetupSummary } from "./meetup";
 
-type DateTileProps = { meetup: MeetupSummary | null; small?: boolean };
+type DateTileProps = {
+  meetup: Pick<MeetupSummary, "startsAt" | "day" | "isOver" | "isCancelled"> | null;
+  small?: boolean;
+};
 
 export function DateTile({ meetup, small = false }: DateTileProps) {
   return (

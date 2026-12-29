@@ -2,7 +2,7 @@ import { data, redirect } from "react-router";
 import { configContext } from "~/core/config.server";
 import type { PhotoResult } from "~/features/profile/edit-photo";
 import { orFailed } from "~/core/or-failed";
-import { problemOf } from "~/features/profile/problems";
+import { problemOf } from "~/features/editing/problems";
 import { profilePath } from "~/features/profile/profile";
 import { openProfile } from "~/features/profile/profile.server";
 import type { Route } from "./+types/profile-photo";

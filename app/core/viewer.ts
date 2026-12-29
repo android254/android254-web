@@ -3,6 +3,8 @@ export type Viewer = {
   photoUrl: string | null;
   // Of their notifications. 0 too when it couldn't be loaded.
   unreadCount: number;
+  // False too when it couldn't be checked. Pages for organisers check it themselves.
+  isOrganiser: boolean;
 };
 
 // Pages may load pictures from here and from our own storage. The security policy in

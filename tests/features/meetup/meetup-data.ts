@@ -35,6 +35,9 @@ export const details: MeetupDetails = {
   directions: "Bring an ID.",
   mapUrl: null,
   joinUrl: null,
+  posterUrl: null,
+  topics: [{ id: "top_compose", name: "Jetpack Compose" }],
+  organisers: [{ id: "njeri", name: "Njeri Mwangi", photoUrl: null }],
   sessions: [
     {
       id: "ses",

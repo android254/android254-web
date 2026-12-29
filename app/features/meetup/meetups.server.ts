@@ -1,7 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SiteConfig } from "~/core/config.server";
 import { createPublicSupabase } from "~/core/supabase.server";
+import { photoUrlOf } from "~/core/viewer";
 import type { Meetup, MeetupDetails, MeetupSummary, Session } from "./meetup";
+import { dateOf, dayOf, timeOf } from "./meetup-dates.server";
 
 type SummaryRow = {
   id: string;
@@ -38,6 +40,7 @@ type DetailsRow = Omit<SummaryRow, "venue" | "sessions"> & {
   description: string;
   doors_open_at: string;
   join_url: string | null;
+  cover_image_url: string | null;
   chapter: { name: string };
   venue: {
     name: string;
@@ -54,15 +57,6 @@ const TIMEOUT_MILLIS = 3_000;
 const PAST_SHOWN = 20;
 const UPCOMING_SHOWN = 50;
 const SUMMARY = "id, title, starts_at, ends_at, capacity, status, venue:venues(name, address)";
-
-const timeZone = "Africa/Nairobi";
-const dateFormat = new Intl.DateTimeFormat("en-US", { timeZone, dateStyle: "medium" });
-const timeFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone,
-  hour: "2-digit",
-  minute: "2-digit",
-});
-const timeOf = (instant: string) => timeFormat.format(new Date(instant));
 
 // The earliest one in any chapter. The page still works without it, so a problem isn't an error.
 export async function loadNextMeetup(config: SiteConfig): Promise<Meetup | null> {
@@ -138,12 +132,12 @@ export type MeetupAnswer = { ok: true; value: MeetupDetails | null } | { ok: fal
 // The value is null when there's no such event.
 export const loadMeetup = (config: SiteConfig, id: string): Promise<MeetupAnswer> =>
   attempt(config, "Couldn't load the event", async (client, signal) => {
-    const [{ data: event, error }, counts] = await Promise.all([
+    const [{ data: event, error }, counts, topics, organisers] = await Promise.all([
       client
         .from("events")
         .select(
           `id, title, starts_at, ends_at, capacity, status, description, doors_open_at, join_url,
-          chapter:chapters(name), venue:venues(name, address, directions, map_url),
+          cover_image_url, chapter:chapters(name), venue:venues(name, address, directions, map_url),
           sessions(id, title, description, format, starts_at, ends_at, room,
             speakers:session_speakers(speaker:speakers(id, name, headline, company))),
           sponsors:event_sponsors(role, sponsor:sponsors(name, website_url))`,
@@ -155,10 +149,43 @@ export const loadMeetup = (config: SiteConfig, id: string): Promise<MeetupAnswer
         .abortSignal(signal)
         .maybeSingle<DetailsRow>(),
       countsOf(client, [id], signal),
+      topicsOf(client, id, signal),
+      organisersOf(client, id, signal),
     ]);
     if (error) throw new Error(error.message);
-    return event && toDetails(event, counts);
+    return event && { ...toDetails(event, counts), topics, organisers };
   });
+
+// The page is still useful without its topics and organisers, so a problem isn't an error.
+async function topicsOf(client: SupabaseClient, id: string, signal: AbortSignal) {
+  const { data, error } = await client
+    .from("event_topics")
+    .select("topic:topics(id, name)")
+    .eq("event_id", id)
+    .abortSignal(signal)
+    .overrideTypes<{ topic: { id: string; name: string } | null }[], { merge: false }>();
+  if (error) logMissing("topics", error.message);
+  return (data ?? [])
+    .flatMap(({ topic }) => topic ?? [])
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+type OrganiserRow = { id: string; display_name: string; avatar_url: string | null };
+
+async function organisersOf(client: SupabaseClient, id: string, signal: AbortSignal) {
+  const { data, error } = await client
+    .rpc("event_organiser_summaries", { p_event_ids: [id] })
+    .abortSignal(signal);
+  if (error) logMissing("organisers", error.message);
+  return ((data ?? []) as OrganiserRow[]).map((row) => ({
+    id: row.id,
+    name: row.display_name,
+    photoUrl: photoUrlOf(row.avatar_url),
+  }));
+}
+
+const logMissing = (what: string, error: string) =>
+  console.error(JSON.stringify({ message: `Couldn't load the event's ${what}`, error }));
 
 async function attempt<T>(
   { supabase }: SiteConfig,
@@ -188,24 +215,16 @@ async function countsOf(
   return new Map((data as CountsRow[]).map((row) => [row.event_id, row]));
 }
 
-// Dates are written here because a browser can format them differently from the server.
 function toSummary(event: SummaryRow, counts: Map<string, CountsRow>): MeetupSummary {
   const { id, title, starts_at, ends_at, capacity, status, venue } = event;
   const { going_count: goingCount = 0, session_count: sessionCount = 0 } = counts.get(id) ?? {};
-  const start = new Date(starts_at);
-  const partOfDate = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat("en-US", { timeZone, ...options }).format(start);
   return {
     id,
     title,
-    startsAt: start.toISOString(),
-    date: dateFormat.format(start),
+    startsAt: new Date(starts_at).toISOString(),
+    date: dateOf(starts_at),
     time: `${timeOf(starts_at)} EAT`,
-    day: {
-      month: partOfDate({ month: "short" }),
-      date: partOfDate({ day: "numeric" }),
-      weekday: partOfDate({ weekday: "short" }),
-    },
+    day: dayOf(starts_at),
     venue: venue && `${venue.name}, ${venue.address}`,
     seatsLeft: capacity === null ? null : Math.max(0, capacity - goingCount),
     goingCount,
@@ -239,7 +258,10 @@ const toSession = (session: SessionRow): Session => ({
   })),
 });
 
-function toDetails(event: DetailsRow, counts: Map<string, CountsRow>): MeetupDetails {
+function toDetails(
+  event: DetailsRow,
+  counts: Map<string, CountsRow>,
+): Omit<MeetupDetails, "topics" | "organisers"> {
   return {
     ...toSummary(event, counts),
     chapter: event.chapter.name,
@@ -249,6 +271,7 @@ function toDetails(event: DetailsRow, counts: Map<string, CountsRow>): MeetupDet
     directions: event.venue?.directions ?? null,
     mapUrl: secureUrl(event.venue?.map_url ?? null),
     joinUrl: secureUrl(event.join_url),
+    posterUrl: event.cover_image_url,
     sessions: event.sessions.map(toSession),
     sponsors: event.sponsors
       .map(({ role, sponsor }) => ({

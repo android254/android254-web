@@ -2,7 +2,7 @@ import { data, redirect, useSearchParams } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { orFailed } from "~/core/or-failed";
-import { problemOf } from "~/features/profile/problems";
+import { problemOf } from "~/features/editing/problems";
 import { profilePath } from "~/features/profile/profile";
 import { readVisibility, toVisibilityUpdate } from "~/features/profile/profile-answers";
 import { ProfilePage } from "~/features/profile/profile-page";

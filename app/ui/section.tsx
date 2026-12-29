@@ -28,7 +28,7 @@ export function Section({ title, action, note, control, children }: SectionProps
             </ButtonLink>
           </div>
         )}
-        {control && <div className={styles.action}>{control}</div>}
+        {control}
       </div>
       {children}
     </section>

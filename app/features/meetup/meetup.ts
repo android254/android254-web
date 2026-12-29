@@ -47,13 +47,19 @@ export type MeetupDetails = MeetupSummary & {
   mapUrl: string | null;
   // Only for members who are going.
   joinUrl: string | null;
+  posterUrl: string | null;
+  topics: { id: string; name: string }[];
+  organisers: { id: string; name: string; photoUrl: string | null }[];
   sessions: Session[];
   sponsors: { name: string; url: string | null; isHost: boolean }[];
 };
 
-// "none" is a member who hasn't answered, or who cancelled.
+// "none" is a member who hasn't answered, or who cancelled. Organisers don't RSVP to their own.
 export type Rsvp =
-  { status: "none" } | { status: "going" } | { status: "waitlisted"; position: number };
+  | { status: "none" }
+  | { status: "going" }
+  | { status: "organising" }
+  | { status: "waitlisted"; position: number };
 
 export function seatsLabel(seatsLeft: number | null): string {
   if (seatsLeft === null) return "Free";

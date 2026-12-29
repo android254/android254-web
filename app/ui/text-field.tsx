@@ -5,7 +5,9 @@ import styles from "./text-field.module.css";
 type TextFieldProps = {
   name: string;
   label: string;
-  type?: "text" | "email" | "url";
+  type?: "text" | "email" | "url" | "date" | "time" | "number";
+  // The earliest date, or the smallest number.
+  min?: string;
   multiline?: boolean;
   required?: boolean;
   disabled?: boolean;
@@ -22,6 +24,7 @@ export function TextField({
   name,
   label,
   type = "text",
+  min,
   multiline = false,
   required = false,
   disabled = false,
@@ -68,7 +71,11 @@ export function TextField({
         {required && " (required)"}
       </label>
       <div className={styles.box}>
-        {multiline ? <textarea {...shared} rows={4} /> : <input {...shared} type={type} />}
+        {multiline ? (
+          <textarea {...shared} rows={4} />
+        ) : (
+          <input {...shared} type={type} min={min} />
+        )}
         {error && <Icon name="error" />}
       </div>
       {(message || maxLength) && (

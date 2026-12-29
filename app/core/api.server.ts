@@ -12,7 +12,8 @@ export type ApiResult<T> = { ok: true; value: T } | ApiFailure;
 
 const failures: Record<number, Failure> = {
   401: "signedOut",
-  403: "signedOut",
+  // A page that only organisers can open looks like it isn't there.
+  403: "notFound",
   404: "notFound",
   409: "conflict",
   422: "invalid",
@@ -21,6 +22,8 @@ const failures: Record<number, Failure> = {
 type ApiRequest = {
   method?: "GET" | "PUT" | "POST" | "DELETE";
   body?: Record<string, unknown> | Blob;
+  // Sending the same one again returns the first answer, so nothing is created twice.
+  idempotencyKey?: string;
 };
 
 const SIGNED_OUT: ApiFailure = { ok: false, reason: "signedOut", field: null };
@@ -42,11 +45,12 @@ export function openApi(request: Request, config: SiteConfig) {
 export async function callApi<T>(
   client: SupabaseClient,
   path: string,
-  { method = "GET", body }: ApiRequest = {},
+  { method = "GET", body, idempotencyKey }: ApiRequest = {},
 ): Promise<ApiResult<T>> {
   const { data, error } = await client.functions.invoke<T>(path, {
     method,
     body,
+    headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
     signal: AbortSignal.timeout(TIMEOUT_MILLIS),
   });
   // An answer without a body, such as a delete, has no data.

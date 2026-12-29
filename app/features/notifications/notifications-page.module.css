@@ -21,6 +21,11 @@
   outline: none;
 }
 
+/* The text of the button ends where the rows below it do. */
+.markAll {
+  margin-inline-end: -9px;
+}
+
 .problem:empty {
   display: none;
 }

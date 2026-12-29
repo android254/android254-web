@@ -6,6 +6,13 @@ import { Shell } from "~/shell/shell";
 
 afterEach(cleanup);
 
+const zawadi: Viewer = {
+  name: "Zawadi Otieno",
+  photoUrl: null,
+  unreadCount: 0,
+  isOrganiser: false,
+};
+
 function renderShell(
   playStoreUrl: string | null,
   viewer: Viewer | null = null,
@@ -60,13 +67,13 @@ describe("Shell", () => {
     expect(screen.getAllByText("Sign in").length).toBeGreaterThan(0);
     expect(screen.queryByText("Sign out")).toBeNull();
     cleanup();
-    renderShell(null, { name: "Zawadi Otieno", photoUrl: null, unreadCount: 0 });
+    renderShell(null, zawadi);
     expect(screen.queryByText("Sign in")).toBeNull();
     expect(screen.getByRole("button", { name: "Signed in as Zawadi" })).toBeTruthy();
   });
 
   it("signs out from both menus and comes back to the same page", () => {
-    renderShell(null, { name: "Zawadi Otieno", photoUrl: null, unreadCount: 0 });
+    renderShell(null, zawadi);
     const forms = screen
       .getAllByText("Sign out")
       .map((button) => button.closest("form") as HTMLFormElement);
@@ -96,8 +103,16 @@ describe("Shell", () => {
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 
+  it("links to the meetups for organisers only", () => {
+    renderShell(null, zawadi);
+    expect(screen.queryByText("Your meetups")).toBeNull();
+    cleanup();
+    renderShell(null, { ...zawadi, isOrganiser: true });
+    expect(screen.getByText("Your meetups").getAttribute("href")).toBe("/organise");
+  });
+
   it("shows that signing out has started", () => {
-    renderShell(null, { name: "Zawadi Otieno", photoUrl: null, unreadCount: 0 });
+    renderShell(null, zawadi);
     for (const button of screen.getAllByText("Sign out")) {
       fireEvent.submit(button.closest("form") as HTMLFormElement);
       expect(button.textContent).toBe("Signing out…");
@@ -106,7 +121,7 @@ describe("Shell", () => {
 
   it("shows the member's photo over their initials", () => {
     const photoUrl = "https://avatars.githubusercontent.com/u/1?s=96";
-    renderShell(null, { name: "Zawadi Otieno", photoUrl, unreadCount: 0 });
+    renderShell(null, { ...zawadi, photoUrl });
     expect(screen.getByText("ZO").querySelector("img")?.src).toBe(photoUrl);
   });
 
@@ -114,7 +129,7 @@ describe("Shell", () => {
     renderShell(null);
     expect(screen.queryByRole("link", { name: /Notifications/ })).toBeNull();
     cleanup();
-    renderShell(null, { name: "Zawadi Otieno", photoUrl: null, unreadCount: 2 });
+    renderShell(null, { ...zawadi, unreadCount: 2 });
     const bell = screen.getByRole("link", { name: "Notifications, 2 unread" });
     expect(bell.getAttribute("href")).toBe("/notifications");
   });

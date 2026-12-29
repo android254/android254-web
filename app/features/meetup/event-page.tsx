@@ -1,4 +1,7 @@
+import { initialsOf } from "~/core/viewer";
+import { Avatar } from "~/ui/avatar";
 import { BackLink } from "~/ui/back-link";
+import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import { Section, Sections } from "~/ui/section";
 import { StatusBadge } from "~/ui/status-badge";
@@ -19,11 +22,13 @@ type EventPageProps = {
   event: MeetupDetails;
   rsvp: Rsvp | null;
   signedIn: boolean;
+  // Where its organisers change it. Null for everyone else.
+  managePath: string | null;
   result?: RsvpResult;
 };
 
-export function EventPage({ event, rsvp, signedIn, result }: EventPageProps) {
-  const { description, sessions, sponsors } = event;
+export function EventPage({ event, rsvp, signedIn, managePath, result }: EventPageProps) {
+  const { description, posterUrl, topics, organisers, sessions, sponsors } = event;
   return (
     <TwoColumns
       side={
@@ -43,12 +48,29 @@ export function EventPage({ event, rsvp, signedIn, result }: EventPageProps) {
           )}
           <RsvpButton meetup={event} rsvp={rsvp} signedIn={signedIn} canCancel result={result} />
           {event.isOver && !event.isCancelled && <StatusBadge label="This event is over" />}
+          {managePath && (
+            <ButtonLink to={managePath} emphasis="tonal">
+              Manage meetup
+            </ButtonLink>
+          )}
         </>
       }
     >
       <Sections>
+        {posterUrl && (
+          <img className={styles.poster} src={posterUrl} alt="" width={1200} height={675} />
+        )}
         <Section title="About">
-          <p>{description}</p>
+          <p className={styles.description}>{description}</p>
+          {topics.length > 0 && (
+            <ul className={styles.topics} aria-label="Topics">
+              {topics.map(({ id, name }) => (
+                <li key={id}>
+                  <StatusBadge label={name} />
+                </li>
+              ))}
+            </ul>
+          )}
         </Section>
         <Section
           title="Sessions"
@@ -64,6 +86,18 @@ export function EventPage({ event, rsvp, signedIn, result }: EventPageProps) {
             <p className={styles.quiet}>The programme isn’t out yet.</p>
           )}
         </Section>
+        {organisers.length > 0 && (
+          <Section title="Organisers">
+            <ul className={styles.people}>
+              {organisers.map(({ id, name, photoUrl }) => (
+                <li key={id}>
+                  <Avatar initials={initialsOf(name)} photoUrl={photoUrl} />
+                  {name}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
         {sponsors.length > 0 && (
           <Section title="Sponsors">
             <ul className={styles.sponsors}>
@@ -83,6 +117,7 @@ export function EventPage({ event, rsvp, signedIn, result }: EventPageProps) {
 
 function WhenAndWhere({ event }: { event: MeetupDetails }) {
   const { venue, directions, mapUrl, joinUrl } = event;
+  const starts = event.time.replace(" EAT", "");
   return (
     <ul className={styles.facts}>
       <li>
@@ -92,8 +127,8 @@ function WhenAndWhere({ event }: { event: MeetupDetails }) {
             {event.day.weekday}, {event.date}
           </time>
           <p className={styles.quiet}>
-            {event.time.replace(" EAT", "")} – {event.ends} EAT
-            {venue && `. Doors open at ${event.doorsOpen}.`}
+            {starts} – {event.ends} EAT
+            {venue && event.doorsOpen !== starts && `. Doors open at ${event.doorsOpen}.`}
           </p>
         </div>
       </li>

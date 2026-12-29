@@ -178,9 +178,23 @@ describe("The calendar", () => {
 });
 
 describe("An event", () => {
-  const page = (changes = {}) => (
-    <EventPage event={{ ...details, ...changes }} rsvp={null} signedIn={false} />
+  const page = (changes = {}, managePath: string | null = null) => (
+    <EventPage
+      event={{ ...details, ...changes }}
+      rsvp={managePath ? { status: "organising" } : null}
+      signedIn={false}
+      managePath={managePath}
+    />
   );
+
+  it("lets its organisers manage it instead of giving an RSVP", () => {
+    open(page({}, "/organise/evt"));
+    expect(screen.getByText("You’re organising")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Manage meetup" }).getAttribute("href")).toBe(
+      "/organise/evt",
+    );
+    expect(screen.queryByRole("link", { name: "RSVP" })).toBeNull();
+  });
 
   it("says when and where it is, who's going, and what's on", () => {
     open(page());
@@ -194,12 +208,19 @@ describe("An event", () => {
       "Panel · Hall A",
       "What broke, and why.",
       "Kasha Health",
+      "Jetpack Compose",
+      "Njeri Mwangi",
     ]) {
       expect(screen.getByText(text)).toBeTruthy();
     }
     expect(screen.getByRole("list", { name: "Speakers" }).textContent).toBe(
       "Wanjiru Kamau · Android lead, Safaricom",
     );
+  });
+
+  it("leaves out when doors open if it's when the meetup starts", () => {
+    open(page({ doorsOpen: "09:30 AM" }));
+    expect(screen.getByText("09:30 AM – 01:00 PM EAT")).toBeTruthy();
   });
 
   it("only gives the call's link when there is one", () => {

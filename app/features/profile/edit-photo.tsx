@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useFetcher } from "react-router";
+import type { CroppedImage } from "~/core/cropped-image";
 import { initialsOf, isOwnPhoto, photoUrlOf } from "~/core/viewer";
+import form from "~/features/editing/edit-form.module.css";
+import { problems, type Problem } from "~/features/editing/problems";
 import { Avatar } from "~/ui/avatar";
 import { Button } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import styles from "./edit-photo.module.css";
-import { squarePhoto, type ChosenPhoto } from "./photo-file";
-import { problems, type Problem } from "./problems";
+import { squarePhoto } from "./photo-file";
 import { photoPath, type Profile } from "./profile";
-import form from "./profile-form.module.css";
 
 const PHOTO_PIXELS = 192;
 
@@ -19,7 +20,7 @@ export function EditPhoto({ profile }: { profile: Profile }) {
   const fetcher = useFetcher<PhotoResult>();
   const dialog = useRef<HTMLDialogElement>(null);
   const picker = useRef<HTMLInputElement>(null);
-  const [chosen, setChosen] = useState<ChosenPhoto | null>(null);
+  const [chosen, setChosen] = useState<CroppedImage | null>(null);
   const [unreadable, setUnreadable] = useState(false);
   const saving = fetcher.state !== "idle";
   const restoring = saving && fetcher.formData?.get("intent") === "github";

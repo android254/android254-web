@@ -14,7 +14,11 @@ export const notificationOptions: readonly {
     title: "Meetup reminders",
     description: "For events you RSVP’d to.",
   },
-  { name: "events", title: "Events", description: "Waitlist spots and cancelled events." },
+  {
+    name: "events",
+    title: "Events",
+    description: "New meetups, waitlist spots and cancelled events.",
+  },
 ];
 
 export type SettingsGroup = "notifications" | "chapter" | "blocked";

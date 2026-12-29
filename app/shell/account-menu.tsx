@@ -22,7 +22,7 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
         </span>
       </button>
       <div ref={menu} id={MENU_ID} popover="auto" className={styles.menu}>
-        {memberLinks.map(({ label, to }) => (
+        {memberLinks(viewer.isOrganiser).map(({ label, to }) => (
           <NavLink
             key={to}
             className={styles.item}

@@ -43,7 +43,7 @@ export function NotificationsPage({
   }, [unreadHere]);
 
   const markAll = (unreadHere > 0 || unreadCount > 0) && (
-    <Form method="post" action={notificationsPath} preventScrollReset>
+    <Form className={styles.markAll} method="post" action={notificationsPath} preventScrollReset>
       <input type="hidden" name="to" value={path} />
       <Button
         type="submit"
