@@ -3,6 +3,7 @@ import { Avatar } from "~/ui/avatar";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
+import { InlineNote } from "~/ui/inline-note";
 import { Section, Sections } from "~/ui/section";
 import { StatusBadge } from "~/ui/status-badge";
 import { TwoColumns } from "~/ui/two-columns";
@@ -18,19 +19,46 @@ import {
 } from "./meetup";
 import { RsvpButton, type RsvpResult } from "./rsvp-button";
 
+export type Rating = {
+  path: string;
+  // Such as "Fri 29 Jan".
+  lastDay: string;
+  isRated: boolean;
+};
+
+export const ratingNotices = ["sent", "closed"] as const;
+type RatingNotice = (typeof ratingNotices)[number];
+
+const notices: Record<RatingNotice, { title: string; text: string }> = {
+  sent: {
+    title: "Thanks for your feedback",
+    text: "Speakers and organisers see it without your name.",
+  },
+  closed: {
+    title: "You can’t rate this meetup",
+    text: "Ratings are for people who came, and close a few days after the meetup.",
+  },
+};
+
 type EventPageProps = {
   event: MeetupDetails;
   rsvp: Rsvp | null;
   signedIn: boolean;
   // Where its organisers change it. Null for everyone else.
   managePath: string | null;
+  // Null for someone who can't rate it.
+  rating?: Rating | null;
+  ratingNotice?: RatingNotice;
   result?: RsvpResult;
 };
 
-export function EventPage({ event, rsvp, signedIn, managePath, result }: EventPageProps) {
+export function EventPage(props: EventPageProps) {
+  const { event, rsvp, signedIn, managePath, rating, ratingNotice, result } = props;
   const { description, posterUrl, topics, organisers, sessions, sponsors } = event;
+  const notice = ratingNotice && notices[ratingNotice];
   return (
     <TwoColumns
+      notice={notice && <InlineNote title={notice.title}>{notice.text}</InlineNote>}
       side={
         <>
           <BackLink to={eventsPath}>Events</BackLink>
@@ -48,6 +76,14 @@ export function EventPage({ event, rsvp, signedIn, managePath, result }: EventPa
           )}
           <RsvpButton meetup={event} rsvp={rsvp} signedIn={signedIn} canCancel result={result} />
           {event.isOver && !event.isCancelled && <StatusBadge label="This event is over" />}
+          {rating && (
+            <div className={styles.rating}>
+              <ButtonLink to={rating.path} emphasis={rating.isRated ? "tonal" : "filled"}>
+                {rating.isRated ? "Change your ratings" : "Rate this meetup"}
+              </ButtonLink>
+              <p className={styles.quiet}>Until {rating.lastDay}. About 30 seconds.</p>
+            </div>
+          )}
           {managePath && (
             <ButtonLink to={managePath} emphasis="tonal">
               Manage meetup

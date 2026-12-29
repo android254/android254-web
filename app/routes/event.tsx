@@ -1,13 +1,15 @@
-import { data, redirect, useRouteLoaderData } from "react-router";
-import { configContext } from "~/core/config.server";
+import { data, redirect, useRouteLoaderData, useSearchParams } from "react-router";
+import { configContext, type SiteConfig } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { orFailed } from "~/core/or-failed";
-import { EventPage } from "~/features/meetup/event-page";
+import { EventPage, ratingNotices, type Rating } from "~/features/meetup/event-page";
 import { eventPath } from "~/features/meetup/meetup";
 import { loadMeetup } from "~/features/meetup/meetups.server";
 import type { RsvpResult } from "~/features/meetup/rsvp-button";
 import { openRsvps } from "~/features/meetup/rsvps.server";
 import { managePath as manageMeetupPath } from "~/features/organise/organise";
+import { hasRated, ratePath } from "~/features/ratings/ratings";
+import { lastDayOf, openRatings } from "~/features/ratings/ratings.server";
 import type { loader as rootLoader } from "~/root";
 import { Unavailable } from "~/ui/unavailable";
 import type { Route } from "./+types/event";
@@ -22,7 +24,21 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
   const isOrganising = rsvp?.status === "organising";
   const joinUrl = isOrganising || rsvp?.status === "going" ? event.value.joinUrl : null;
   const managePath = isOrganising ? manageMeetupPath(id) : null;
-  return data({ event: { ...event.value, joinUrl }, rsvp, managePath, id }, { headers });
+  const { isOver, isCancelled } = event.value;
+  const mayRate = isOver && !isCancelled && rsvp !== null && !isOrganising;
+  const rating = mayRate ? await ratingFor(request, config, id) : null;
+  return data({ event: { ...event.value, joinUrl }, rsvp, managePath, rating, id }, { headers });
+}
+
+// Null for someone who can't rate it. The page is still useful when this can't be loaded.
+async function ratingFor(request: Request, config: SiteConfig, id: string): Promise<Rating | null> {
+  const mine = await openRatings(request, config).mine(id);
+  if (!mine.ok || !mine.value.canRate) return null;
+  return {
+    path: ratePath(id),
+    lastDay: lastDayOf(mine.value.closesAt),
+    isRated: hasRated(mine.value),
+  };
 }
 
 // Also used by the card on the home page.
@@ -53,15 +69,18 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function EventRoute({ loaderData, actionData }: Route.ComponentProps) {
   const root = useRouteLoaderData<typeof rootLoader>("root");
+  const [search] = useSearchParams();
   if (!loaderData.event) {
     return <Unavailable title="Couldn’t load the event" retry={eventPath(loaderData.id)} />;
   }
-  const { event, rsvp, managePath } = loaderData;
+  const { event, rsvp, managePath, rating } = loaderData;
   return (
     <EventPage
       event={event}
       rsvp={rsvp}
       managePath={managePath}
+      rating={rating}
+      ratingNotice={ratingNotices.find((notice) => notice === search.get("ratings"))}
       signedIn={Boolean(root?.viewer)}
       result={actionData}
     />

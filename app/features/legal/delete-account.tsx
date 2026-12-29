@@ -39,6 +39,7 @@ const sections: ArticleSection[] = [
         <ul>
           <li>your account, profile, topics and badges</li>
           <li>your RSVPs, and your place at any upcoming event</li>
+          <li>your ratings of meetups and talks, with their comments</li>
           <li>your connections, connection requests and mentorship requests</li>
           <li>your talk proposals, drafts and panel invites</li>
           <li>your saved jobs, notifications and notification settings</li>

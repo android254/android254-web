@@ -75,6 +75,16 @@ describe("A meetup", () => {
     ).toBeTruthy();
   });
 
+  it("links to its feedback once it's over", () => {
+    open(<MeetupPage meetup={meetup({ stage: "past", goingCount: 12 })} />);
+    expect(screen.getByRole("link", { name: "See feedback" }).getAttribute("href")).toBe(
+      "/organise/evt/feedback",
+    );
+    cleanup();
+    open(<MeetupPage meetup={meetup({ stage: "upcoming" })} />);
+    expect(screen.queryByRole("link", { name: "See feedback" })).toBeNull();
+  });
+
   it("is only announced once", () => {
     open(<MeetupPage meetup={meetup({ stage: "upcoming", isAnnounced: true })} />);
     expect(button("Announce it")).toBeNull();

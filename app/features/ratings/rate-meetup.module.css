@@ -1,0 +1,23 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 24px;
+}
+
+.row:first-child {
+  padding-top: 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--outline-variant);
+}
+
+/* A talk's comment needs a rating, so it appears with one. */
+.comment {
+  display: none;
+}
+
+.row:has([type="radio"]:checked:not([value=""])) .comment {
+  display: block;
+}

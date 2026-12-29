@@ -20,6 +20,11 @@ const collected: Fact[] = [
     note: "From your use of the app",
   },
   {
+    term: "Ratings and comments on meetups and talks",
+    detail: "To improve meetups and give speakers feedback.",
+    note: "From you",
+  },
+  {
     term: "Talk proposals, drafts and panel invites",
     detail: "To review talks and plan events.",
     note: "From you",
@@ -128,6 +133,10 @@ const sections: ArticleSection[] = [
         </li>
         <li>
           <strong>Everyone</strong> can see the name, photo and bio of a speaker on an event page.
+        </li>
+        <li>
+          <strong>Organisers and speakers</strong> see ratings and comments without your name.
+          Organisers read comments on a talk before its speaker does.
         </li>
         <li>
           <strong>The people who run Android254</strong> can see data when they need it to run

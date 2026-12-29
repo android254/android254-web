@@ -3,7 +3,13 @@ export type TalkFormat = "LIGHTNING" | "FULL_SESSION" | "WORKSHOP" | "PANEL";
 export type TalkStatus =
   | { type: "DRAFT"; lastSavedAt: string }
   | { type: "SUBMITTED"; at: string; editedAt?: string | null }
-  | { type: "ACCEPTED" | "DECLINED"; submittedAt: string };
+  // `slot` is null until the organisers place the talk in a meetup.
+  | {
+      type: "ACCEPTED";
+      submittedAt: string;
+      slot?: { sessionId: string; startsAt: string } | null;
+    }
+  | { type: "DECLINED"; submittedAt: string };
 
 export type PanelRole = "MODERATOR" | "PANELIST";
 
@@ -101,6 +107,12 @@ export function newTalk(id: string): Talk {
 // Sent, and still open to changes.
 export function isSent({ status }: Talk): boolean {
   return status.type === "SUBMITTED";
+}
+
+// The session of a talk that has been given, whose feedback the speaker can read.
+export function givenSessionId({ status }: Talk, now: number): string | null {
+  if (status.type !== "ACCEPTED" || !status.slot) return null;
+  return Date.parse(status.slot.startsAt) <= now ? status.slot.sessionId : null;
 }
 
 export function isActive({ status }: PanelInvite): boolean {

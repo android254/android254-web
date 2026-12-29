@@ -22,6 +22,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
         // Without them, the page only leaves out the tracks.
         topics: topics.ok ? topics.value.items : [],
         newTalkId: crypto.randomUUID(),
+        now: Date.now(),
       },
       { headers },
     );
@@ -29,7 +30,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   if (mine.reason === "signedOut") {
     return redirect(`/sign-in?${new URLSearchParams({ returnTo: talksPath })}`, { headers });
   }
-  return data({ talks: null, topics: [], newTalkId: "" }, { status: 503, headers });
+  return data({ talks: null, topics: [], newTalkId: "", now: 0 }, { status: 503, headers });
 }
 
 export async function action({ request, context }: Route.ActionArgs) {

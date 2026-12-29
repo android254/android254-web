@@ -42,6 +42,17 @@ What the website does today. Update this file in the same pull request as any ch
 - The link to an online event is only shown to members who are going, and to its organisers. The venue's Wi-Fi details are never loaded.
 - Everything works without JavaScript.
 
+## Rating meetups
+
+- Members rate a meetup and its talks at `/events/:id/rate`, from "Rate this meetup" on an event that's over. The ratings are the same as the app's, and the backend decides who can rate and until when: members who were checked in, or everyone going when nobody was, until the end of the first Friday that leaves at least three days. Organisers don't rate their own meetup, and speakers don't rate their own talk.
+- Each talk, and the meetup overall, has five faces from "Not for me" to "Loved it!". "No rating" takes one back. A rated talk gets an optional comment, and there's one for the organisers, each up to 600 characters. "Was this your first Android254 meetup?" starts without an answer.
+- Until it closes, the event has "Change your ratings", which opens the form as it was sent. Anyone else who opens the form goes back to the event, which says who can rate.
+- `/organise/:id/feedback` shows organisers the average, how many rated and came, how many came for the first time, a bar for each answer and the comments. "See feedback" on a past meetup opens it, and it links to the same page for each talk.
+- On a talk's page, organisers show or hide each comment. The speaker only sees the ones shown.
+- `/speak/feedback/:sessionId` is what the speaker sees. "See feedback" in My talks opens it once the talk has started.
+- Names are never shown. With fewer than five ratings, the pages only say that there aren't enough yet. Nothing is public.
+- Everything works without JavaScript.
+
 ## Organising meetups
 
 - `/organise` is for organisers. "Your meetups" in the account menu opens it. A signed-out visitor signs in first, and any other member gets "Page not found". The backend decides who is an organiser.

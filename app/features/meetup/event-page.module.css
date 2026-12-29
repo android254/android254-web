@@ -12,6 +12,12 @@
   font-weight: 600;
 }
 
+.rating {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
 .poster {
   width: 100%;
   height: auto;

@@ -1,0 +1,40 @@
+.comments {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comments li {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container);
+}
+
+/* Keeps the line breaks that were typed. */
+.text {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.screening,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.screening {
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.none {
+  color: var(--on-surface-variant);
+}
+
+.problem:not(:empty) {
+  margin-bottom: 16px;
+}
