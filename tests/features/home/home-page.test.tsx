@@ -59,6 +59,12 @@ describe("Home page", () => {
     expect(screen.getByRole("button", { name: "RSVP" })).toBeDefined();
   });
 
+  it("tells organisers they're organising instead of giving an RSVP", () => {
+    const ticket = open({ signedIn: true, rsvp: { status: "organising" } });
+    expect(ticket.getByText("You’re organising")).toBeDefined();
+    expect(ticket.queryByRole("button")).toBeNull();
+  });
+
   it("invites visitors to join, and takes members to the events", () => {
     open();
     expect(linkTo("Join the community")).toBe("/sign-in");

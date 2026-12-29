@@ -50,6 +50,18 @@ describe("An event", () => {
     expect(data).toMatchObject({ event: { joinUrl, goingCount: 2 } });
   });
 
+  it.each(["GOING", "NOT_RESPONDED"])(
+    "says its organisers are organising, whatever their RSVP: %s",
+    async (status) => {
+      backend(status, { "POST /rest/v1/rpc/manages_event": { status: 200, body: true } });
+      expect((await outcome(event.loader(args()))).data).toMatchObject({
+        rsvp: { status: "organising" },
+        managePath: "/organise/evt",
+        event: { joinUrl: "https://meet.example/a" },
+      });
+    },
+  );
+
   const over = { ...row, starts_at: "2020-01-24T15:00:00Z", ends_at: "2020-01-24T16:00:00Z" };
   const past = (canRate: boolean) => ({
     "GET /rest/v1/events": { status: 200, body: [over] },
