@@ -31,7 +31,6 @@ describe("About us", () => {
       ["4,000+", "developers in the community"],
       ["60+", "meetups since 2017"],
       ["250+", "talks by local speakers"],
-      ["3 cities", "Nairobi · Kampala · Kisumu"],
     ]);
   });
 

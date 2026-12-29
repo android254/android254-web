@@ -76,7 +76,7 @@ What the website does today. Update this file in the same pull request as any ch
 
 ## About us
 
-- `/about` says who we are and shows the community's numbers: developers, meetups, talks and cities.
+- `/about` says who we are and shows the community's numbers: developers, meetups and talks.
 - The top of the page shows the next meetup in any chapter: its date, place, seats left, how many are going and how many sessions it has. It says "Full" with no seats left and "Online" without a venue. With no upcoming meetup, or when it can't be loaded within three seconds, the card says "Date TBC" and "Venue and speakers coming soon". The design's "Get notified" is left out until it has somewhere to go.
 - "What we do" covers monthly meetups and workshops. The design's links from each one are left out until they have somewhere to go ([#87](https://github.com/android254/android254-web/issues/87)).
 - "From our meetups" says photos are on their way. "Share your photos" opens an email to our contact address. The gallery itself waits for photos that the people in them have agreed to.

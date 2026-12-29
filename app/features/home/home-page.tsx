@@ -24,7 +24,7 @@ export function HomePage({ meetup, rsvp, signedIn }: HomePageProps) {
         <div className={styles.intro}>
           <h1 className={styles.title}>East Africa&rsquo;s Android and Kotlin community</h1>
           <p className={styles.lead}>
-            Free monthly meetups in Nairobi, Kampala and beyond. Come to learn, stay for the people.
+            Free monthly meetups in Nairobi. Come to learn, stay for the people.
           </p>
           {signedIn ? (
             <ButtonLink to={eventsPath}>See all events</ButtonLink>

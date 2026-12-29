@@ -5,7 +5,6 @@ const numbers = [
   { value: developerCount, label: "developers in the community" },
   { value: "60+", label: `meetups since ${foundedYear}` },
   { value: "250+", label: "talks by local speakers" },
-  { value: "3 cities", label: "Nairobi · Kampala · Kisumu" },
 ];
 
 export function CommunityNumbers() {

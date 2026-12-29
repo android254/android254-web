@@ -10,7 +10,7 @@ import type { loader as rootLoader } from "~/root";
 export function meta() {
   return pageMeta(
     "Android254",
-    "East Africa's Android and Kotlin community. Free monthly meetups in Nairobi, Kampala and beyond.",
+    "East Africa's Android and Kotlin community. Free monthly meetups in Nairobi.",
   );
 }
 

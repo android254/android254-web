@@ -8,7 +8,7 @@ import { openRsvps } from "~/features/meetup/rsvps.server";
 import type { Route } from "./+types/events";
 
 export function meta() {
-  return pageMeta("Events", "Free Android and Kotlin meetups in Nairobi, Kampala and online.");
+  return pageMeta("Events", "Free Android and Kotlin meetups in Nairobi and online.");
 }
 
 export async function loader({ request, context }: Route.LoaderArgs) {
