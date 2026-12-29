@@ -1,7 +1,7 @@
 import { redirect } from "react-router";
 import { openApi, type ApiResult } from "~/core/api.server";
 import type { SiteConfig } from "~/core/config.server";
-import { dateOf, dayOf, timeOf } from "~/features/meetup/meetup-dates.server";
+import { dateOf, dayOf, hoursOf, timeOf } from "~/features/meetup/meetup-dates.server";
 import type { Profile } from "~/features/profile/profile";
 import type { Chapter } from "~/features/profile/settings";
 import type { Topic } from "~/features/topics/topics";
@@ -101,8 +101,9 @@ export function toMeetup(event: ManagedEvent): ManagedMeetup {
             ? "past"
             : "upcoming",
     startsAt,
-    date: `${day.weekday}, ${dateOf(startsAt)}`,
-    time: `${timeOf(startsAt)} – ${timeOf(endsAt)} EAT`,
+    date: `${day.weekday} ${dateOf(startsAt)}`,
+    time: `${hoursOf(startsAt, endsAt)} EAT`,
+    starts: `${timeOf(startsAt)} EAT`,
     day,
     venue: venue && `${venue.name}, ${venue.address}`,
     venueName: venue && venue.name,

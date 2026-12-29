@@ -8,6 +8,11 @@
   color: var(--on-surface-variant);
 }
 
+.preview {
+  margin-bottom: 12px;
+  color: var(--on-surface-variant);
+}
+
 .poster {
   width: 100%;
   height: auto;

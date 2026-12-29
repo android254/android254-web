@@ -2,7 +2,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 40px;
+  gap: 28px;
+}
+
+@media (min-width: 900px) {
+  .sections {
+    gap: 40px;
+  }
 }
 
 .heading {
@@ -12,6 +18,11 @@
   justify-content: space-between;
   gap: 4px 16px;
   min-height: 48px;
+}
+
+/* Keeps a button clear of what's below it. */
+.withControl {
+  margin-bottom: 8px;
 }
 
 .heading h2 {

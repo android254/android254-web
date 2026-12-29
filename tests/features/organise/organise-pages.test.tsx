@@ -67,14 +67,18 @@ describe("A meetup", () => {
     expect(button("Announce it")).toBeTruthy();
     expect(button("Cancel meetup")).toBeTruthy();
     expect(button("Remove")).toBeNull();
+    expect(screen.getByText(/^Not sent yet/)).toBeTruthy();
     expect(
-      screen.getByText("Fri 20 Feb at 9:00 AM EAT, at iHub Nairobi. RSVP to save your spot."),
+      screen.getByText(
+        "New meetup on Fri 20 Feb at 9:00 AM EAT, at iHub Nairobi. RSVP to save your spot.",
+      ),
     ).toBeTruthy();
   });
 
   it("is only announced once", () => {
     open(<MeetupPage meetup={meetup({ stage: "upcoming", isAnnounced: true })} />);
     expect(button("Announce it")).toBeNull();
+    expect(screen.queryByText(/^Not sent yet/)).toBeNull();
   });
 
   it("can only be copied once it's cancelled with people going", () => {

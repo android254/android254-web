@@ -105,6 +105,11 @@ export function MeetupPage({ meetup, done, notified = 0, result }: MeetupPagePro
             note={meetup.isAnnounced ? "Sent" : undefined}
             control={meetup.isAnnounced ? undefined : <AnnounceMeetup {...actions} />}
           >
+            {!meetup.isAnnounced && (
+              <p className={styles.preview}>
+                Not sent yet. This is what everyone in the chapter will get.
+              </p>
+            )}
             <Announcement meetup={meetup} />
           </Section>
         )}
@@ -179,17 +184,18 @@ function Facts({ meetup }: { meetup: ManagedMeetup }) {
 
 // As members see it on their phones. The backend writes the same.
 function Announcement({ meetup }: { meetup: ManagedMeetup }) {
-  const place = meetup.venueName ? `at ${meetup.venueName}` : "online";
+  const { title, day, starts, venueName } = meetup;
+  const place = venueName ? `at ${venueName}` : "online";
   return (
     <div className={styles.notification}>
       <Icon name="notifications" />
       <div>
         <p>
-          <strong>New meetup: {meetup.title}</strong>
+          <strong>{title}</strong>
         </p>
         <p className={styles.quiet}>
-          {meetup.day.weekday} {meetup.day.date} {meetup.day.month} at{" "}
-          {meetup.time.split(" – ")[0]?.replace(/^0/, "")} EAT, {place}. RSVP to save your spot.
+          New meetup on {day.weekday} {day.date} {day.month} at {starts}, {place}. RSVP to save your
+          spot.
         </p>
       </div>
     </div>

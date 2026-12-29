@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readConfig } from "~/core/config.server";
+import { hoursOf } from "~/features/meetup/meetup-dates.server";
 import { loadMeetups, loadNextMeetup } from "~/features/meetup/meetups.server";
 
 const config = readConfig({
@@ -52,8 +53,8 @@ describe("loadNextMeetup", () => {
       isOver: false,
       title: "January meetup",
       startsAt: "2027-01-24T06:30:00.000Z",
-      date: "Jan 24, 2027",
-      time: "09:30 AM EAT",
+      date: "24 Jan 2027",
+      time: "9:30 AM EAT",
       venue: "iHub Nairobi, Senteu Plaza",
       seatsLeft: 38,
       goingCount: 42,
@@ -64,7 +65,7 @@ describe("loadNextMeetup", () => {
         {
           id: "ses",
           title: "Ktor in anger",
-          time: "09:45 AM",
+          time: "9:45 AM",
           speakers: ["Wanjiru Kamau", "Otieno Were"],
         },
       ],
@@ -105,6 +106,16 @@ describe("loadNextMeetup", () => {
 
   it("is null when Supabase isn't configured", async () => {
     expect(await loadNextMeetup(readConfig({}))).toBeNull();
+  });
+});
+
+describe("hoursOf", () => {
+  it.each([
+    ["06:15", "06:45", "9:15 – 9:45 AM"],
+    ["08:15", "09:00", "11:15 AM – 12:00 PM"],
+    ["09:00", "10:30", "12:00 – 1:30 PM"],
+  ])("writes %s to %s UTC as %s", (start, end, hours) => {
+    expect(hoursOf(`2027-01-24T${start}:00Z`, `2027-01-24T${end}:00Z`)).toBe(hours);
   });
 });
 

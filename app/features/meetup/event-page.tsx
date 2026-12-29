@@ -72,20 +72,7 @@ export function EventPage({ event, rsvp, signedIn, managePath, result }: EventPa
             </ul>
           )}
         </Section>
-        <Section
-          title="Sessions"
-          note={sessions.length > 0 ? sessionsLabel(sessions.length) : undefined}
-        >
-          {sessions.length > 0 ? (
-            <ol className={styles.sessions}>
-              {sessions.map((session) => (
-                <SessionRow key={session.id} session={session} />
-              ))}
-            </ol>
-          ) : (
-            <p className={styles.quiet}>The programme isn’t out yet.</p>
-          )}
-        </Section>
+        <Programme sessions={sessions} />
         {organisers.length > 0 && (
           <Section title="Organisers">
             <ul className={styles.people}>
@@ -116,19 +103,18 @@ export function EventPage({ event, rsvp, signedIn, managePath, result }: EventPa
 }
 
 function WhenAndWhere({ event }: { event: MeetupDetails }) {
-  const { venue, directions, mapUrl, joinUrl } = event;
-  const starts = event.time.replace(" EAT", "");
+  const { venue, directions, mapUrl, joinUrl, doorsOpen } = event;
   return (
     <ul className={styles.facts}>
       <li>
         <Icon name="event" />
         <div>
           <time dateTime={event.startsAt}>
-            {event.day.weekday}, {event.date}
+            {event.day.weekday} {event.date}
           </time>
           <p className={styles.quiet}>
-            {starts} – {event.ends} EAT
-            {venue && event.doorsOpen !== starts && `. Doors open at ${event.doorsOpen}.`}
+            {event.hours}
+            {venue && doorsOpen && `. Doors open at ${doorsOpen}.`}
           </p>
         </div>
       </li>
@@ -153,23 +139,58 @@ function WhenAndWhere({ event }: { event: MeetupDetails }) {
   );
 }
 
-function SessionRow({ session }: { session: Session }) {
-  const { title, description, isBreak, format, time, room, speakers } = session;
+function Programme({ sessions }: { sessions: Session[] }) {
+  const talks = sessions.filter(({ isBreak }) => !isBreak);
+  const room = sharedRoom(talks);
+  const note = [talks.length > 0 && sessionsLabel(talks.length), room].filter(Boolean).join(" · ");
   return (
-    <li className={isBreak ? styles.break : undefined}>
+    <Section title="Sessions" note={note || undefined}>
+      {sessions.length > 0 ? (
+        <ol className={styles.sessions}>
+          {sessions.map((session) =>
+            session.isBreak ? (
+              <li key={session.id} className={styles.break}>
+                <p className={styles.time}>{session.time}</p>
+                <h3>{session.title}</h3>
+              </li>
+            ) : (
+              <SessionRow key={session.id} session={session} showRoom={!room} />
+            ),
+          )}
+        </ol>
+      ) : (
+        <p className={styles.quiet}>The programme isn’t out yet.</p>
+      )}
+    </Section>
+  );
+}
+
+// The room that every session is in, so it's only said once.
+function sharedRoom(sessions: Session[]): string | null {
+  const [first, ...others] = sessions;
+  if (!first || others.length === 0) return null;
+  return others.every(({ room }) => room === first.room) ? first.room : null;
+}
+
+function SessionRow({ session, showRoom }: { session: Session; showRoom: boolean }) {
+  const { title, description, format, time, room, speakers } = session;
+  const details = [format, showRoom && room].filter(Boolean).join(" · ");
+  return (
+    <li>
       <p className={styles.time}>{time}</p>
       <div className={styles.session}>
         <h3>{title}</h3>
-        {(format ?? room) && (
-          <p className={styles.quiet}>{[format, room].filter(Boolean).join(" · ")}</p>
-        )}
-        {!isBreak && <p>{description}</p>}
+        {details && <p className={styles.quiet}>{details}</p>}
+        <p>{description}</p>
         {speakers.length > 0 && (
           <ul className={styles.speakers} aria-label="Speakers">
-            {speakers.map(({ id, name, about }) => (
+            {speakers.map(({ id, name, about, photoUrl }) => (
               <li key={id}>
-                <strong>{name}</strong>
-                {about && <span className={styles.quiet}> · {about}</span>}
+                <Avatar initials={initialsOf(name)} photoUrl={photoUrl} size="large" />
+                <div>
+                  <p>{name}</p>
+                  {about && <p className={styles.about}>{about}</p>}
+                </div>
               </li>
             ))}
           </ul>

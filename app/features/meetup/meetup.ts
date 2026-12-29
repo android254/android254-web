@@ -24,7 +24,7 @@ export type MeetupTalk = { id: string; title: string; time: string; speakers: st
 // The next one, with what's on.
 export type Meetup = MeetupSummary & { talks: MeetupTalk[] };
 
-export type Speaker = { id: string; name: string; about: string };
+export type Speaker = { id: string; name: string; about: string; photoUrl: string | null };
 
 export type Session = {
   id: string;
@@ -41,8 +41,10 @@ export type Session = {
 export type MeetupDetails = MeetupSummary & {
   chapter: string;
   description: string;
-  doorsOpen: string;
-  ends: string;
+  // Null when it's as the meetup starts.
+  doorsOpen: string | null;
+  // Such as "9:30 AM – 1:00 PM EAT".
+  hours: string;
   directions: string | null;
   mapUrl: string | null;
   // Only for members who are going.

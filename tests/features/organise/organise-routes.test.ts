@@ -64,7 +64,7 @@ describe("the list", () => {
     expect((await outcome(organise.loader(args("/organise")))).data).toMatchObject({
       calendarFeed: "https://api.test/functions/v1/calendar/meetups.ics",
       meetups: [
-        { stage: "draft", date: "Fri, Feb 20, 2099", time: "09:00 AM – 01:00 PM EAT" },
+        { stage: "draft", date: "Fri 20 Feb 2099", time: "9:00 AM – 1:00 PM EAT" },
         { stage: "upcoming" },
         { stage: "past" },
         { stage: "cancelled" },
