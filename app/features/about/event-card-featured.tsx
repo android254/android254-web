@@ -1,7 +1,8 @@
+import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import { StatusBadge } from "~/ui/status-badge";
 import styles from "./event-card-featured.module.css";
-import { seatsLabel, type Meetup } from "~/features/meetup/meetup";
+import { eventPath, seatsLabel, type Meetup } from "~/features/meetup/meetup";
 
 export function EventCardFeatured({ meetup }: { meetup: Meetup | null }) {
   return (
@@ -30,7 +31,7 @@ function DateToConfirm() {
 }
 
 function Dated({ meetup }: { meetup: Meetup }) {
-  const { title, startsAt, date, time, venue, seatsLeft, goingCount, sessionCount } = meetup;
+  const { id, title, startsAt, date, time, venue, seatsLeft, goingCount, sessionCount } = meetup;
   return (
     <>
       <div className={styles.details}>
@@ -58,6 +59,11 @@ function Dated({ meetup }: { meetup: Meetup }) {
           )}
         </div>
       )}
+      <div className={styles.action}>
+        <ButtonLink to={eventPath(id)}>
+          {seatsLeft === 0 ? "Join the waitlist" : "RSVP: it’s free"}
+        </ButtonLink>
+      </div>
     </>
   );
 }
