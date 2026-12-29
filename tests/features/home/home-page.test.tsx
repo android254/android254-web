@@ -27,12 +27,12 @@ describe("Home page", () => {
     const ticket = open();
     expect(ticket.getByRole("heading", { name: "January meetup" })).toBeDefined();
     expect(ticket.getByText("iHub Nairobi, Senteu Plaza")).toBeDefined();
-    expect(ticket.getByText("09:30 AM EAT")).toBeDefined();
+    expect(ticket.getByText("9:30 AM EAT")).toBeDefined();
     expect(ticket.getByText("Free · 38 seats left")).toBeDefined();
     expect(ticket.getByText("42 going")).toBeDefined();
     expect(talksIn(ticket)).toEqual([
-      "09:45 AMTalk 1Wanjiru Kamau, Otieno Were",
-      "09:45 AMTalk 2Wanjiru Kamau, Otieno Were",
+      "9:45 AMTalk 1Wanjiru Kamau, Otieno Were",
+      "9:45 AMTalk 2Wanjiru Kamau, Otieno Were",
     ]);
   });
 

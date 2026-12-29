@@ -109,13 +109,38 @@
 }
 
 .speakers {
-  gap: 4px;
+  gap: 12px;
   margin-top: 8px;
+}
+
+.speakers li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.speakers div {
+  min-width: 0;
+}
+
+.about {
+  color: var(--on-surface-variant);
+  font: 400 0.875rem/1.4286 var(--font-body);
+}
+
+/* On one line, so a break takes less room than a session. */
+.sessions > .break {
+  padding-block: 12px;
 }
 
 .break .time,
 .break h3 {
   color: var(--on-surface-variant);
+}
+
+.break h3 {
+  font: 500 1rem/1.75rem var(--font-body);
 }
 
 .sponsors {

@@ -3,7 +3,7 @@ import type { SiteConfig } from "~/core/config.server";
 import { createPublicSupabase } from "~/core/supabase.server";
 import { photoUrlOf } from "~/core/viewer";
 import type { Meetup, MeetupDetails, MeetupSummary, Session } from "./meetup";
-import { dateOf, dayOf, timeOf } from "./meetup-dates.server";
+import { dateOf, dayOf, hoursOf, timeOf } from "./meetup-dates.server";
 
 type SummaryRow = {
   id: string;
@@ -33,7 +33,13 @@ type SessionRow = {
   ends_at: string;
   room: string | null;
   speakers: {
-    speaker: { id: string; name: string; headline: string | null; company: string | null };
+    speaker: {
+      id: string;
+      name: string;
+      headline: string | null;
+      company: string | null;
+      avatar_url: string | null;
+    };
   }[];
 };
 type DetailsRow = Omit<SummaryRow, "venue" | "sessions"> & {
@@ -139,7 +145,7 @@ export const loadMeetup = (config: SiteConfig, id: string): Promise<MeetupAnswer
           `id, title, starts_at, ends_at, capacity, status, description, doors_open_at, join_url,
           cover_image_url, chapter:chapters(name), venue:venues(name, address, directions, map_url),
           sessions(id, title, description, format, starts_at, ends_at, room,
-            speakers:session_speakers(speaker:speakers(id, name, headline, company))),
+            speakers:session_speakers(speaker:speakers(id, name, headline, company, avatar_url))),
           sponsors:event_sponsors(role, sponsor:sponsors(name, website_url))`,
         )
         .eq("id", id)
@@ -249,12 +255,13 @@ const toSession = (session: SessionRow): Session => ({
   description: session.description,
   isBreak: session.format === "BREAK",
   format: formats[session.format] ?? null,
-  time: `${timeOf(session.starts_at)} – ${timeOf(session.ends_at)}`,
+  time: hoursOf(session.starts_at, session.ends_at),
   room: session.room,
-  speakers: session.speakers.map(({ speaker: { id, name, headline, company } }) => ({
+  speakers: session.speakers.map(({ speaker: { id, name, headline, company, avatar_url } }) => ({
     id,
     name,
     about: [headline, company].filter(Boolean).join(", "),
+    photoUrl: photoUrlOf(avatar_url),
   })),
 });
 
@@ -266,8 +273,11 @@ function toDetails(
     ...toSummary(event, counts),
     chapter: event.chapter.name,
     description: event.description,
-    doorsOpen: timeOf(event.doors_open_at),
-    ends: timeOf(event.ends_at),
+    doorsOpen:
+      Date.parse(event.doors_open_at) === Date.parse(event.starts_at)
+        ? null
+        : timeOf(event.doors_open_at),
+    hours: `${hoursOf(event.starts_at, event.ends_at)} EAT`,
     directions: event.venue?.directions ?? null,
     mapUrl: secureUrl(event.venue?.map_url ?? null),
     joinUrl: secureUrl(event.join_url),

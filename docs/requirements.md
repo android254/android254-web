@@ -36,7 +36,7 @@ What the website does today. Update this file in the same pull request as any ch
 - A calendar beside the list marks the days with events: green when the member is going, grey when it's past or cancelled, and square for a workshop. It opens on the month of the next event that isn't cancelled.
 - It goes from the first event listed to a year from now. Pressing the month's name shows the whole year. A month without events says so and links to the next event.
 - Picking a day shows only its events. Days without one can't be picked, unlike in the app.
-- `/events/:id` has the poster, date, place, directions, how many are going, seats left, what it's about, its topics, the sessions with their speakers, the organisers and the sponsors.
+- `/events/:id` has the poster, date, place, directions, how many are going, seats left, what it's about, its topics, the sessions with their speakers, the organisers and the sponsors. Breaks are listed but not counted as sessions. A room that every session shares is only said once.
 - Its organisers see "You're organising" instead of an RSVP button, there and on the home page's card. The event also has "Manage meetup" for them.
 - Members RSVP on the event or on the home page's card, and cancel on the event. It's the same RSVP as in the app. A full event has a waitlist. A signed-out visitor signs in first and comes back to the event.
 - The link to an online event is only shown to members who are going, and to its organisers. The venue's Wi-Fi details are never loaded.
@@ -49,7 +49,7 @@ What the website does today. Update this file in the same pull request as any ch
 - "New meetup" saves a draft that only its organisers see. It has a title, description, date, start and end times, doors, a saved or a new venue or a link, seats, up to ten topics, a poster and other organisers. Times are always Nairobi's.
 - The poster is 1200 × 675 pixels (16:9), the shape Meetup uses. A larger picture is cropped from its middle in the browser. Without JavaScript it's sent as it is, and must be a JPEG, PNG or WebP under 2 MB.
 - "Copy" starts a new draft with everything filled in, also the organisers, topics and poster. Only the date is left out.
-- "Publish" puts it on the site and in the app. "Announce it" sends one notification to the chapter's members, once, after showing what they'll get.
+- "Publish" puts it on the site and in the app. "Announce it" sends one notification to the chapter's members, once, after showing what they'll get, marked as not sent yet.
 - "Cancel meetup" tells everyone who's going or on the waitlist, and can't be undone. "Remove" deletes a meetup for good, and is only offered while nobody is going.
 - Editing doesn't tell people who RSVP'd. The form says so.
 - Every published meetup is in one calendar, which `/organise` links to for Google Calendar, Apple Calendar and Outlook. After adding it once, new meetups and changes arrive by themselves, sometimes a few hours later.

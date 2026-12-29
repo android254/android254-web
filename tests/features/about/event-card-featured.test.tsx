@@ -25,8 +25,8 @@ describe("Next meetup card", () => {
   it("says when and where it is, and who's going", () => {
     const card = renderCard();
     expect(card.querySelector("time")?.dateTime).toBe("2027-01-24T06:30:00.000Z");
-    expect(screen.getByText("Jan 24, 2027")).toBeTruthy();
-    expect(screen.getByText("iHub Nairobi, Senteu Plaza · 09:30 AM EAT")).toBeTruthy();
+    expect(screen.getByText("24 Jan 2027")).toBeTruthy();
+    expect(screen.getByText("iHub Nairobi, Senteu Plaza · 9:30 AM EAT")).toBeTruthy();
     expect(screen.getByText("Free · 38 seats left")).toBeTruthy();
     expect(screen.getByText("42 going")).toBeTruthy();
     expect(screen.getByText("4 sessions")).toBeTruthy();
@@ -62,7 +62,7 @@ describe("Next meetup card", () => {
 
   it("says when it's online", () => {
     renderCard({ venue: null });
-    expect(screen.getByText("Online · 09:30 AM EAT")).toBeTruthy();
+    expect(screen.getByText("Online · 9:30 AM EAT")).toBeTruthy();
   });
 
   it("leaves out counts that are still zero", () => {

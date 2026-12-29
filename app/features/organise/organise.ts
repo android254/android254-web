@@ -45,10 +45,12 @@ export type ManagedMeetup = {
   description: string;
   stage: Stage;
   startsAt: string;
-  // Such as "Sat, Jan 24, 2027".
+  // Such as "Sat 24 Jan 2027".
   date: string;
-  // Such as "09:30 AM – 01:00 PM EAT".
+  // Such as "9:30 AM – 1:00 PM EAT".
   time: string;
+  // Such as "9:30 AM EAT".
+  starts: string;
   day: MeetupSummary["day"];
   // Null when it's online.
   venue: string | null;

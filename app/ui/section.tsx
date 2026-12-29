@@ -18,7 +18,7 @@ type SectionProps = {
 export function Section({ title, action, note, control, children }: SectionProps) {
   return (
     <section>
-      <div className={styles.heading}>
+      <div className={`${styles.heading} ${control ? styles.withControl : ""}`}>
         <h2>{title}</h2>
         {note && <span className={styles.note}>{note}</span>}
         {action && (

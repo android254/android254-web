@@ -199,8 +199,8 @@ describe("An event", () => {
   it("says when and where it is, who's going, and what's on", () => {
     open(page());
     for (const text of [
-      "Sun, Jan 24, 2027",
-      "09:30 AM – 01:00 PM EAT. Doors open at 09:00 AM.",
+      "Sun 24 Jan 2027",
+      "9:30 AM – 1:00 PM EAT. Doors open at 9:00 AM.",
       "iHub Nairobi, Senteu Plaza",
       "42 going",
       "Free · 38 seats left",
@@ -214,13 +214,30 @@ describe("An event", () => {
       expect(screen.getByText(text)).toBeTruthy();
     }
     expect(screen.getByRole("list", { name: "Speakers" }).textContent).toBe(
-      "Wanjiru Kamau · Android lead, Safaricom",
+      "WKWanjiru KamauAndroid lead, Safaricom",
     );
   });
 
+  it("doesn't count a break as a session, and says a shared room once", () => {
+    const [talk] = details.sessions;
+    const tea = { ...talk, id: "tea", title: "Tea break", isBreak: true, room: null, speakers: [] };
+    open(page({ sessions: [talk, tea, { ...talk, id: "two" }] }));
+    expect(screen.getByText("2 sessions · Hall A")).toBeTruthy();
+    expect(screen.getAllByText("Panel")).toHaveLength(2);
+    expect(screen.getByRole("heading", { name: "Tea break" })).toBeTruthy();
+  });
+
+  it("gives each session's room when they differ", () => {
+    const [talk] = details.sessions;
+    open(page({ sessions: [talk, { ...talk, id: "two", room: "Hall B" }] }));
+    expect(screen.getByText("2 sessions")).toBeTruthy();
+    expect(screen.getByText("Panel · Hall A")).toBeTruthy();
+    expect(screen.getByText("Panel · Hall B")).toBeTruthy();
+  });
+
   it("leaves out when doors open if it's when the meetup starts", () => {
-    open(page({ doorsOpen: "09:30 AM" }));
-    expect(screen.getByText("09:30 AM – 01:00 PM EAT")).toBeTruthy();
+    open(page({ doorsOpen: null }));
+    expect(screen.getByText("9:30 AM – 1:00 PM EAT")).toBeTruthy();
   });
 
   it("only gives the call's link when there is one", () => {
