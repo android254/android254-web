@@ -1,15 +1,23 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
+import { createRoutesStub } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 import { AboutHero } from "~/features/about/about-hero";
-import type { Meetup } from "~/features/meetup/meetup";
+import { eventPath, eventsPath, type Meetup } from "~/features/meetup/meetup";
 import { january } from "../meetup/meetup-data";
 
 afterEach(cleanup);
 
 const meetup: Meetup = { ...january, talks: [] };
 
+function renderHero(shown: Meetup | null) {
+  const Stub = createRoutesStub([
+    { path: "/", Component: () => <AboutHero actions={null} meetup={shown} /> },
+  ]);
+  render(<Stub />);
+}
+
 function renderCard(changes: Partial<Meetup> = {}) {
-  render(<AboutHero actions={null} meetup={{ ...meetup, ...changes }} />);
+  renderHero({ ...meetup, ...changes });
   return screen.getByRole("article", { name: "January meetup" });
 }
 
@@ -33,6 +41,25 @@ describe("Next meetup card", () => {
     expect(screen.getByText(label)).toBeTruthy();
   });
 
+  it.each([
+    [38, "RSVP: it’s free"],
+    [null, "RSVP: it’s free"],
+    [0, "Join the waitlist"],
+  ])("with %j seats left links to the meetup with %j", (seatsLeft, name) => {
+    const card = renderCard({ seatsLeft });
+    const link = within(card).getByRole("link", { name });
+    expect(link.getAttribute("href")).toBe(eventPath(meetup.id));
+  });
+
+  it.each([
+    ["the next meetup", meetup, eventPath(meetup.id)],
+    ["the events without one", null, eventsPath],
+  ])("opens %s from the top of the page", (_, shown, path) => {
+    renderHero(shown);
+    const link = screen.getByRole("link", { name: "Join the next meetup" });
+    expect(link.getAttribute("href")).toBe(path);
+  });
+
   it("says when it's online", () => {
     renderCard({ venue: null });
     expect(screen.getByText("Online · 09:30 AM EAT")).toBeTruthy();
@@ -45,10 +72,11 @@ describe("Next meetup card", () => {
   });
 
   it("says the date is to be confirmed when there's no meetup to show", () => {
-    render(<AboutHero actions={null} meetup={null} />);
+    renderHero(null);
     const card = screen.getByRole("article", { name: "Android254 & Kotlin Meetup" });
     expect(within(card).getByText("Upcoming meetup · Date TBC")).toBeTruthy();
     expect(within(card).getByText("Venue and speakers coming soon")).toBeTruthy();
     expect(within(card).queryByText(/Free|going|session/)).toBeNull();
+    expect(within(card).queryByRole("link")).toBeNull();
   });
 });

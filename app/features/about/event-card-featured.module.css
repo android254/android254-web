@@ -60,3 +60,8 @@
   font: 700 0.75rem/1.3333 var(--font-mono);
   text-transform: uppercase;
 }
+
+.action {
+  display: grid;
+  width: 100%;
+}

@@ -44,6 +44,10 @@ describe("About us", () => {
     ]);
     expect(within(section).getByText(/Last Saturday of every month in Nairobi/)).toBeTruthy();
     expect(within(section).getByText(/Hands-on Compose, KMP and testing labs/)).toBeTruthy();
+    const links = within(section).getAllByRole("link");
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["See upcoming meetups", "/events"],
+    ]);
   });
 
   it("asks for photos while there are none", async () => {

@@ -23,6 +23,11 @@
   color: var(--on-surface-variant);
 }
 
+/* Lines the label up with the text above, past the button's own padding and border. */
+.link {
+  margin-inline: -9px;
+}
+
 @media (min-width: 1100px) {
   .section {
     padding-block: 32px 64px;
