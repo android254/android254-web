@@ -12,6 +12,41 @@
   font-weight: 600;
 }
 
+.poster {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+
+/* Keeps the line breaks that the organisers typed. */
+.description {
+  white-space: pre-line;
+}
+
+.topics,
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topics {
+  margin-top: 16px;
+}
+
+.people {
+  gap: 12px 24px;
+}
+
+.people li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .facts,
 .sessions,
 .sponsors,

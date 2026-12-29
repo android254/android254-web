@@ -35,11 +35,14 @@ export function mainLinks(signedIn: boolean): NavItem[] {
 }
 
 // In the menu under the member's name.
-export const memberLinks: { label: string; to: string }[] = [
-  { label: "Your profile", to: "/profile" },
-  { label: "My talks", to: "/speak/talks" },
-  { label: "Settings", to: "/profile/settings" },
-];
+export function memberLinks(isOrganiser: boolean): { label: string; to: string }[] {
+  return [
+    { label: "Your profile", to: "/profile" },
+    { label: "My talks", to: "/speak/talks" },
+    ...(isOrganiser ? [{ label: "Your meetups", to: "/organise" }] : []),
+    { label: "Settings", to: "/profile/settings" },
+  ];
+}
 
 export const legalLinks: NavItem[] = [
   { label: "Privacy policy", to: "/privacy", icon: "visibility" },

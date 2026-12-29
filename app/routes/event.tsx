@@ -7,6 +7,7 @@ import { eventPath } from "~/features/meetup/meetup";
 import { loadMeetup } from "~/features/meetup/meetups.server";
 import type { RsvpResult } from "~/features/meetup/rsvp-button";
 import { openRsvps } from "~/features/meetup/rsvps.server";
+import { managePath as manageMeetupPath } from "~/features/organise/organise";
 import type { loader as rootLoader } from "~/root";
 import { Unavailable } from "~/ui/unavailable";
 import type { Route } from "./+types/event";
@@ -14,11 +15,14 @@ import type { Route } from "./+types/event";
 export async function loader({ request, context, params }: Route.LoaderArgs) {
   const config = context.get(configContext);
   const { headers, ...rsvps } = openRsvps(request, config);
-  const [event, rsvp] = await Promise.all([loadMeetup(config, params.id), rsvps.mine(params.id)]);
-  if (!event.ok) return data({ event: null, rsvp, id: params.id }, { status: 503, headers });
+  const { id } = params;
+  const [event, rsvp] = await Promise.all([loadMeetup(config, id), rsvps.mine(id)]);
+  if (!event.ok) return data({ event: null, rsvp, id }, { status: 503, headers });
   if (!event.value) throw data(null, { status: 404, headers });
-  const joinUrl = rsvp?.status === "going" ? event.value.joinUrl : null;
-  return data({ event: { ...event.value, joinUrl }, rsvp, id: params.id }, { headers });
+  const isOrganising = rsvp?.status === "organising";
+  const joinUrl = isOrganising || rsvp?.status === "going" ? event.value.joinUrl : null;
+  const managePath = isOrganising ? manageMeetupPath(id) : null;
+  return data({ event: { ...event.value, joinUrl }, rsvp, managePath, id }, { headers });
 }
 
 // Also used by the card on the home page.
@@ -49,9 +53,17 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function EventRoute({ loaderData, actionData }: Route.ComponentProps) {
   const root = useRouteLoaderData<typeof rootLoader>("root");
-  const { event, rsvp, id } = loaderData;
-  if (!event) return <Unavailable title="Couldn’t load the event" retry={eventPath(id)} />;
+  if (!loaderData.event) {
+    return <Unavailable title="Couldn’t load the event" retry={eventPath(loaderData.id)} />;
+  }
+  const { event, rsvp, managePath } = loaderData;
   return (
-    <EventPage event={event} rsvp={rsvp} signedIn={Boolean(root?.viewer)} result={actionData} />
+    <EventPage
+      event={event}
+      rsvp={rsvp}
+      managePath={managePath}
+      signedIn={Boolean(root?.viewer)}
+      result={actionData}
+    />
   );
 }

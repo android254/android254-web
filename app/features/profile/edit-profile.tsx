@@ -1,5 +1,8 @@
+import { EditForm } from "~/features/editing/edit-form";
+import styles from "~/features/editing/edit-form.module.css";
+import type { Problem } from "~/features/editing/problems";
 import { TextField } from "~/ui/text-field";
-import { editProfilePath } from "./profile";
+import { editProfilePath, profilePath } from "./profile";
 import {
   isChanged,
   LOCATION_MAX,
@@ -9,9 +12,6 @@ import {
   type ProfileAnswers,
   type ProfileErrors,
 } from "./profile-answers";
-import type { Problem } from "./problems";
-import { ProfileForm } from "./profile-form";
-import styles from "./profile-form.module.css";
 
 export type EditProfileResult = {
   // What was typed, for a page that loads again without scripts.
@@ -26,9 +26,10 @@ export function EditProfile({ answers: saved, result }: EditProfileProps) {
   const answers = result?.answers ?? saved;
   const errors = result?.errors ?? {};
   return (
-    <ProfileForm
+    <EditForm
       title="Edit profile"
       intro="Members see this in the app too."
+      back={{ to: profilePath, label: "Your profile" }}
       action={editProfilePath}
       save="Save changes"
       isChanged={(form) => isChanged(saved, readProfile(form))}
@@ -82,6 +83,6 @@ export function EditProfile({ answers: saved, result }: EditProfileProps) {
           error={errors.website}
         />
       </section>
-    </ProfileForm>
+    </EditForm>
   );
 }

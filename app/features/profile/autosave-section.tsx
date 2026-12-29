@@ -1,8 +1,8 @@
 import type { FormEventHandler, ReactNode } from "react";
 import type { FetcherWithComponents } from "react-router";
+import { problems, type Problem } from "~/features/editing/problems";
 import { Button } from "~/ui/button";
 import styles from "./autosave.module.css";
-import { problems, type Problem } from "./problems";
 
 export type SaveResult = { saved?: true; problem?: Problem };
 

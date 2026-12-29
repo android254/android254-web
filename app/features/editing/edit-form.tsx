@@ -3,34 +3,37 @@ import { Form, useBlocker, useNavigation } from "react-router";
 import { useHasScripts } from "~/core/has-scripts";
 import { BackLink } from "~/ui/back-link";
 import { Button, ButtonLink } from "~/ui/button";
-import { problems, type Problem } from "./problems";
-import { profilePath } from "./profile";
-import styles from "./profile-form.module.css";
 import { TwoColumns } from "~/ui/two-columns";
-import page from "./profile-page.module.css";
+import styles from "./edit-form.module.css";
+import { problems, type Problem } from "./problems";
 
-type ProfileFormProps = {
+type EditFormProps = {
   title: string;
   intro: string;
+  // Where the back link and "Cancel" lead.
+  back: { to: string; label: string };
   action: string;
   save: string;
   // Whether the form differs from what's saved.
   isChanged: (form: FormData) => boolean;
+  hasFile?: boolean;
   // Changes with every answer from the server.
   result?: { errors?: object; problem?: Problem };
   children: ReactNode;
 };
 
-// The page and buttons that both profile forms share.
-export function ProfileForm({
+// The page and buttons that every page for changing something shares.
+export function EditForm({
   title,
   intro,
+  back,
   action,
   save,
   isChanged,
+  hasFile = false,
   result,
   children,
-}: ProfileFormProps) {
+}: EditFormProps) {
   const hasScripts = useHasScripts();
   const form = useRef<HTMLFormElement>(null);
   const problem = useRef<HTMLDivElement>(null);
@@ -54,10 +57,10 @@ export function ProfileForm({
     <TwoColumns
       side={
         <>
-          <BackLink to={profilePath}>Your profile</BackLink>
-          <header>
-            <h1 className={page.title}>{title}</h1>
-            <p className={page.quiet}>{intro}</p>
+          <BackLink to={back.to}>{back.label}</BackLink>
+          <header className={styles.header}>
+            <h1>{title}</h1>
+            <p>{intro}</p>
           </header>
         </>
       }
@@ -67,6 +70,7 @@ export function ProfileForm({
         ref={form}
         method="post"
         action={action}
+        encType={hasFile ? "multipart/form-data" : undefined}
         noValidate
         preventScrollReset
         onChange={check}
@@ -79,7 +83,7 @@ export function ProfileForm({
           {result?.problem && !sending && problems[result.problem]}
         </div>
         <div className={styles.actions}>
-          <ButtonLink to={profilePath} emphasis="text">
+          <ButtonLink to={back.to} emphasis="text">
             Cancel
           </ButtonLink>
           <Button

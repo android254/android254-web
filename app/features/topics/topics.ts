@@ -8,6 +8,26 @@ export type Topic = {
   isCustom?: boolean;
 };
 
+const categories: { category: TopicCategory; label: string }[] = [
+  { category: "STACK", label: "Core Android & Kotlin" },
+  { category: "ARCHITECTURE", label: "Architecture & systems" },
+  { category: "EMERGING", label: "Advanced & emerging" },
+];
+
+export function topicGroups(topics: readonly Topic[]): { label: string; topics: Topic[] }[] {
+  const known = categories.map(({ category }) => category as string);
+  return [
+    ...categories.map(({ category, label }) => ({
+      label,
+      topics: topics.filter((topic) => topic.category === category),
+    })),
+    {
+      label: "More topics",
+      topics: topics.filter(({ category }) => !known.includes(category ?? "")),
+    },
+  ].filter((group) => group.topics.length > 0);
+}
+
 // The backend's limits for a topic that a member creates.
 export const TOPIC_NAME_MAX = 30;
 export const OWN_TOPICS_MAX = 10;

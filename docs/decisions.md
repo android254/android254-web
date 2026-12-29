@@ -2,6 +2,12 @@
 
 Choices that shape the website, newest first. Add one when a pull request settles something the next person would otherwise ask about. Brand and app decisions are in the [app's decisions](https://github.com/android254/android254-app/blob/main/docs/decisions.md).
 
+## 2026-12-29 · One calendar that people subscribe to
+
+- **Decision:** published meetups go into a calendar feed, which organisers add to their calendar app once.
+- **Why:** new meetups and changes show up by themselves, in Google, Apple and Outlook calendars, without asking anyone for access to their calendar.
+- **Tradeoff:** the calendar app decides when to look for changes, which can take a few hours.
+
 ## 2026-12-28 · Sign-in with GitHub only
 
 - **Decision:** the website signs people in with GitHub, the same as the app.

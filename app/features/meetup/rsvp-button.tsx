@@ -41,6 +41,8 @@ export function RsvpButton({ meetup, rsvp, signedIn, canCancel, result }: RsvpBu
 
   if (meetup.isCancelled) return <StatusBadge label="Cancelled" />;
   if (meetup.isOver) return null;
+  if (rsvp?.status === "organising")
+    return <StatusBadge tone="primary" label="You’re organising" />;
   const label = meetup.seatsLeft === 0 ? "Join the waitlist" : "RSVP";
   if (!signedIn) {
     return (

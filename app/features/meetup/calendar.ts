@@ -11,6 +11,16 @@ export const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const dateIn = (instant: string) =>
   new Date(Date.parse(instant) + NAIROBI_OFFSET_MILLIS).toISOString().slice(0, 10);
 
+// The time it is there, such as "09:30".
+export const timeIn = (instant: string) =>
+  new Date(Date.parse(instant) + NAIROBI_OFFSET_MILLIS).toISOString().slice(11, 16);
+
+// The other way round. Null when the date or time isn't a real one.
+export function instantOf(date: string, time: string): string | null {
+  const millis = DATE.test(date) ? Date.parse(`${date}T${time}:00+03:00`) : NaN;
+  return Number.isNaN(millis) ? null : new Date(millis).toISOString();
+}
+
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options }).format(new Date(date));
 

@@ -3,7 +3,7 @@ import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { EditTopics, type EditTopicsResult } from "~/features/profile/edit-topics";
 import { orFailed } from "~/core/or-failed";
-import { problemOf } from "~/features/profile/problems";
+import { problemOf } from "~/features/editing/problems";
 import { editTopicsPath, profilePath } from "~/features/profile/profile";
 import { openProfile } from "~/features/profile/profile.server";
 import {

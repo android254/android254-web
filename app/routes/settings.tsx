@@ -3,7 +3,7 @@ import type { ApiResult } from "~/core/api.server";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { orFailed } from "~/core/or-failed";
-import { problemOf } from "~/features/profile/problems";
+import { problemOf } from "~/features/editing/problems";
 import { openProfile } from "~/features/profile/profile.server";
 import { readNotifications, settingsPath, type SettingsGroup } from "~/features/profile/settings";
 import { SettingsPage, type SettingsResult } from "~/features/profile/settings-page";

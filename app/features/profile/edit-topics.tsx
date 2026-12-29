@@ -1,13 +1,13 @@
 import { useState, type MouseEvent } from "react";
-import { TOPIC_NAME_MAX, type Topic, type TopicCategory } from "~/features/topics/topics";
+import { EditForm } from "~/features/editing/edit-form";
+import styles from "~/features/editing/edit-form.module.css";
+import type { Problem } from "~/features/editing/problems";
+import { TOPIC_NAME_MAX, topicGroups, type Topic } from "~/features/topics/topics";
 import { Button } from "~/ui/button";
 import { Chips } from "~/ui/chips";
 import { Icon } from "~/ui/icon";
 import { TextField } from "~/ui/text-field";
-import { editTopicsPath } from "./profile";
-import type { Problem } from "./problems";
-import { ProfileForm } from "./profile-form";
-import styles from "./profile-form.module.css";
+import { editTopicsPath, profilePath } from "./profile";
 import { addTopic, isTopicsChanged, newTopicsIn, readTopics } from "./topic-answers";
 
 export type EditTopicsResult = {
@@ -23,12 +23,6 @@ type EditTopicsProps = {
   result?: EditTopicsResult;
 };
 
-const groups: { category: TopicCategory; label: string }[] = [
-  { category: "STACK", label: "Core Android & Kotlin" },
-  { category: "ARCHITECTURE", label: "Architecture & systems" },
-  { category: "EMERGING", label: "Advanced & emerging" },
-];
-
 export function EditTopics({ topics, picked: saved, result }: EditTopicsProps) {
   const [added, setAdded] = useState<readonly Topic[]>([]);
   const [typed, setTyped] = useState<{ error?: string; count: number }>({ count: 0 });
@@ -39,8 +33,6 @@ export function EditTopics({ topics, picked: saved, result }: EditTopicsProps) {
     ...added,
   ]);
   const shared = topics.filter(({ isCustom }) => !isCustom);
-  const categories = groups.map(({ category }) => category as string);
-  const others = shared.filter(({ category }) => !categories.includes(category ?? ""));
 
   // Without scripts, the button asks the server to add it.
   const add = (event: MouseEvent) => {
@@ -78,9 +70,10 @@ export function EditTopics({ topics, picked: saved, result }: EditTopicsProps) {
     );
 
   return (
-    <ProfileForm
+    <EditForm
       title="Your topics"
       intro="Pick the technologies you want to follow, speak about or get alerts for."
+      back={{ to: profilePath, label: "Your profile" }}
       action={editTopicsPath}
       save="Save topics"
       isChanged={(form) => isTopicsChanged(saved, form)}
@@ -88,13 +81,7 @@ export function EditTopics({ topics, picked: saved, result }: EditTopicsProps) {
     >
       <div className={styles.group}>
         {chipsOf("Your own", own)}
-        {groups.map(({ category, label }) =>
-          chipsOf(
-            label,
-            shared.filter((topic) => topic.category === category),
-          ),
-        )}
-        {chipsOf("More topics", others)}
+        {topicGroups(shared).map(({ label, topics: listed }) => chipsOf(label, listed))}
         <div className={styles.add}>
           <TextField
             key={typed.count}
@@ -112,7 +99,7 @@ export function EditTopics({ topics, picked: saved, result }: EditTopicsProps) {
           </Button>
         </div>
       </div>
-    </ProfileForm>
+    </EditForm>
   );
 }
 

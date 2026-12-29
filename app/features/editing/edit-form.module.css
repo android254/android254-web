@@ -1,3 +1,13 @@
+.header h1 {
+  font: 700 2.25rem/1.1 var(--font-display);
+  letter-spacing: -1px;
+}
+
+.header p {
+  margin-top: 8px;
+  color: var(--on-surface-variant);
+}
+
 .form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

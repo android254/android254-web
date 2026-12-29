@@ -17,13 +17,16 @@ export function openRsvps(request: Request, config: SiteConfig) {
     // Read straight from the database, because the home page waits for it. Null when it's not known.
     async mine(eventId: string): Promise<Rsvp | null> {
       if (!supabase) return null;
+      const signal = AbortSignal.timeout(TIMEOUT_MILLIS);
+      const event = { p_event_id: eventId };
       try {
-        const { data, error } = await supabase.client
-          .rpc("my_rsvp", { p_event_id: eventId })
-          .abortSignal(AbortSignal.timeout(TIMEOUT_MILLIS))
-          .maybeSingle<RsvpRow>();
-        if (error) throw new Error(error.message);
-        return data && toRsvp(data);
+        const [rsvp, manages] = await Promise.all([
+          supabase.client.rpc("my_rsvp", event).abortSignal(signal).maybeSingle<RsvpRow>(),
+          supabase.client.rpc("manages_event", event).abortSignal(signal),
+        ]);
+        if (manages.data === true) return { status: "organising" };
+        if (rsvp.error) throw new Error(rsvp.error.message);
+        return rsvp.data && toRsvp(rsvp.data);
       } catch (error) {
         console.error(JSON.stringify({ message: "Couldn't load the RSVP", error: String(error) }));
         return null;

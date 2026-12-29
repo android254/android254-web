@@ -1,0 +1,80 @@
+.header h1 {
+  margin-top: 8px;
+  font: 700 2rem/1.15 var(--font-display);
+  letter-spacing: -0.5px;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.poster {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+
+/* Keeps the line breaks that were typed. */
+.description {
+  white-space: pre-line;
+}
+
+.facts,
+.badges,
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts {
+  display: grid;
+  gap: 16px;
+}
+
+.facts li,
+.notification {
+  display: flex;
+  gap: 12px;
+}
+
+.facts svg,
+.notification svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.facts div,
+.notification div {
+  min-width: 0;
+}
+
+.buttons,
+.badges,
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Their text starts where the text above does. */
+.textButtons {
+  margin-inline-start: -9px;
+}
+
+.people {
+  gap: 12px 24px;
+}
+
+.people li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notification {
+  max-width: 32rem;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container);
+}

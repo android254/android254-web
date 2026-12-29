@@ -1,0 +1,28 @@
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 20px;
+}
+
+.inPerson,
+.newVenue,
+.topics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+/* Only the fields for what's picked. This works before scripts load. */
+.place:has(input[value="ONLINE"]:checked) .inPerson,
+.place:not(:has(input[value="ONLINE"]:checked)) .online,
+.inPerson:not(:has(input[value="new"]:checked)) .newVenue {
+  display: none;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.error {
+  color: var(--error);
+}
