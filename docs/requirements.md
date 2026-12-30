@@ -109,7 +109,7 @@ What the website does today. Update this file in the same pull request as any ch
 ## Notifications
 
 - `/notifications` has the same ones as the app, 30 at a time and newest first, under Today, Earlier this week and Earlier. "Older" shows the next 30. A signed-out visitor signs in first.
-- Opening an unread one marks it as read, here and in the app, then goes to its event, talk or member. One about running a meetup opens its agenda. One about something only the app has says so, and can be marked as read. "Mark all as read" covers every page of the list.
+- Opening an unread one marks it as read, here and in the app, then goes to its event, talk or member. One about running a meetup opens its agenda, and the thank-you after a meetup opens its rating form. One about something only the app has says so, and can be marked as read. "Mark all as read" covers every page of the list.
 - If marking one fails, it still opens and stays unread.
 - A bell in the top bar has a dot while something is unread, and screen readers hear how many. It's counted when a page loads, not while it's open. If counting takes over a second, there's no dot.
 - The app's filters are left out, because nearly everything sent today is about events.
@@ -204,7 +204,7 @@ What the website does today. Update this file in the same pull request as any ch
 - Without a location it shows the city of their chapter. The chips are Organiser, the API's tags and Open to work.
 - The journey numbers and badges come from `GET /v1/me/activity`. When they can't be loaded the page says so, and never shows a made-up zero. The numbers are 0 and the badges locked for everyone until the backend records check-ins.
 - "Your mentorships" shows how many there are, with a link to the members who mentor.
-- `/profile/settings` has the notifications sent to the member's phone, their chapter, the theme, signing out and deleting the account. Everything saves by itself. The theme stays in the browser.
+- `/profile/settings` has the notifications sent to the member's phone, their chapter, the theme, signing out and deleting the account. Everything saves by itself. Only organisers have the switch for new RSVPs. The theme stays in the browser.
 - "How others see you" has a switch for each setting, and each one saves as soon as it's flipped. Quick flips are saved one after the other. A switch that couldn't be saved goes back, with a message. Without JavaScript there's a Save button.
 - The photo comes from GitHub until the member chooses their own. The browser crops it to a square and makes it 512 pixels wide before sending it, which also removes where it was taken. "Use my GitHub photo" goes back. Changing the photo needs JavaScript.
 - "Edit profile" has the name, role, location and links, with the app's limits and messages, and a website link, which the app has no field for. Every save loads the latest profile first and sends back whatever wasn't asked for, such as the bio, because the API replaces the whole profile.

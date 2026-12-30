@@ -179,6 +179,15 @@ describe("Settings", () => {
     ]);
   });
 
+  it.each([
+    [{ rsvps: "on" }, true],
+    [{}, false],
+  ])("saves an organiser's RSVP switch from %j as %s", async (sent, rsvps) => {
+    const requests = fakeApi({ "PUT me/notification-settings": { status: 200, body: {} } });
+    await save({ group: "notifications", shown: "meetupReminders events rsvps", ...sent });
+    expect(requests[0]?.body).toMatchObject({ rsvps });
+  });
+
   it("saves the chapter", async () => {
     const requests = fakeApi({ "PUT me/home-chapter": { status: 200, body: profile } });
     const result = await save({ group: "chapter", chapterId: "chp_mombasa" });

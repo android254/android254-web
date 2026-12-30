@@ -58,7 +58,7 @@ export function SettingsPage(props: SettingsPageProps) {
             text="They’re sent to your phone, if you have the app."
             action={settingsPath}
             group="notifications"
-            options={notificationOptions}
+            options={notificationOptions(profile.isOrganiser)}
             saved={notifications}
             result={resultOf("notifications")}
           />

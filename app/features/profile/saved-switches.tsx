@@ -23,6 +23,7 @@ export function SavedSwitches<Name extends string>(props: SavedSwitchesProps<Nam
   const [wanted, setWanted] = useState<Record<Name, boolean> | null>(null);
   const latest = useRef<Record<Name, boolean> | null>(null);
   const settings = wanted ?? saved;
+  const shown = options.map(({ name }) => name).join(" ");
 
   // One save at a time: each one replaces every switch, so two at once could undo each other.
   const change = async (name: Name, checked: boolean) => {
@@ -36,7 +37,7 @@ export function SavedSwitches<Name extends string>(props: SavedSwitchesProps<Nam
       const on = options
         .filter((option) => sent?.[option.name])
         .map((option) => [option.name, "on"]);
-      await fetcher.submit({ group, ...Object.fromEntries(on) }, { method: "post", action });
+      await fetcher.submit({ group, shown, ...Object.fromEntries(on) }, { method: "post", action });
     }
     latest.current = null;
     // Together with the saved values, which arrive in a transition.
@@ -52,6 +53,7 @@ export function SavedSwitches<Name extends string>(props: SavedSwitchesProps<Nam
       saving={wanted !== null}
       result={fetcher.data ?? result}
     >
+      <input type="hidden" name="shown" value={shown} />
       <Switches
         label={heading.title}
         options={options.map((option) => ({ ...option, checked: settings[option.name] }))}

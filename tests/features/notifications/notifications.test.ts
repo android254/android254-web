@@ -52,6 +52,7 @@ describe("notifications", () => {
   it.each([
     [{ type: "EVENT", id: "evt" }, "/events/evt", false],
     [{ type: "SESSION", eventId: "evt", sessionId: "s1" }, "/events/evt", false],
+    [{ type: "RATING", id: "evt" }, "/events/evt/rate", false],
     [{ type: "TALK_SUBMISSION", id: "t1" }, "/speak/talks?talk=t1", false],
     [{ type: "MEMBER", id: "m1" }, "/members/m1", false],
     [{ type: "JOB", id: "j1" }, "/jobs/j1", false],
@@ -60,6 +61,10 @@ describe("notifications", () => {
     [{ type: "SOMETHING_NEW", id: "x" }, null, false],
   ])("leads from %j to %s", (target, to, isOnlyInApp) => {
     expect(only({ target })).toMatchObject({ to, isOnlyInApp });
+  });
+
+  it.each(["RSVP_RECEIVED", "RATE_MEETUP"])("puts %s with the events", (type) => {
+    expect(only({ type })).toMatchObject({ category: "Events", icon: "event" });
   });
 
   it("shows a type it doesn't know", () => {
