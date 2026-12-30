@@ -233,8 +233,19 @@ function open(element: React.ReactNode) {
 }
 
 describe("My talks", () => {
+  const now = Date.parse("2027-01-24T08:00:00Z");
+
+  it.each([
+    ["once it's been given", "2027-01-24T07:00:00Z", "/speak/feedback/ses"],
+    ["not before", "2027-01-24T09:00:00Z", undefined],
+  ])("links to a talk's feedback: %s", (_, startsAt, href) => {
+    const slot = { sessionId: "ses", startsAt };
+    show([talk({ status: { type: "ACCEPTED", submittedAt: sent.at, slot } })]);
+    expect(screen.queryByRole("link", { name: "See feedback" })?.getAttribute("href")).toBe(href);
+  });
+
   const show = (talks: Talk[] | null, openId: string | null = null) =>
-    open(<MyTalks talks={talks} topics={topics} newTalkId="n1" openId={openId} />);
+    open(<MyTalks talks={talks} topics={topics} newTalkId="n1" openId={openId} now={now} />);
   const draft = talk({ id: "d1", title: "Draft one", topicIds: ["Ktor"], level: "ADVANCED" });
   const submitted = talk({
     id: "s1",

@@ -187,6 +187,27 @@ describe("An event", () => {
     />
   );
 
+  it.each([
+    [false, "Rate this meetup"],
+    [true, "Change your ratings"],
+  ])("lets members rate it once it's over", (isRated, name) => {
+    const rating = { path: "/events/evt/rate", lastDay: "Fri 29 Jan", isRated };
+    const event = { ...details, isOver: true };
+    open(
+      <EventPage
+        event={event}
+        rsvp={{ status: "going" }}
+        signedIn
+        managePath={null}
+        rating={rating}
+        ratingNotice="sent"
+      />,
+    );
+    expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/events/evt/rate");
+    expect(screen.getByText("Until Fri 29 Jan. About 30 seconds.")).toBeTruthy();
+    expect(screen.getByText("Thanks for your feedback")).toBeTruthy();
+  });
+
   it("lets its organisers manage it instead of giving an RSVP", () => {
     open(page({}, "/organise/evt"));
     expect(screen.getByText("You’re organising")).toBeTruthy();

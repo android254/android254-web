@@ -1,0 +1,122 @@
+.title {
+  margin-block: 4px 8px;
+  font: 700 2rem/1.15 var(--font-display);
+  letter-spacing: -0.5px;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 0;
+}
+
+.numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.numbers dt {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.numbers dd {
+  margin: 0;
+  font: 700 1.75rem/1.2 var(--font-display);
+}
+
+.bars,
+.talks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.bars li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.answer {
+  font-weight: 600;
+}
+
+.track {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-highest);
+}
+
+.track rect {
+  fill: var(--primary);
+}
+
+.talks {
+  margin-top: 8px;
+}
+
+.talks li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.talks a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding-block: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.talks a:hover .talk {
+  text-decoration: underline;
+}
+
+.talks a > span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.talks svg {
+  flex: none;
+  color: var(--on-surface-variant);
+}
+
+.talk {
+  font-weight: 600;
+}
+
+.speakers {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+@media (forced-colors: active) {
+  .track {
+    border: 1px solid;
+  }
+
+  .track rect {
+    fill: Highlight;
+  }
+}

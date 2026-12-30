@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
+import { speakerFeedbackPath } from "~/features/ratings/ratings";
 import type { Topic } from "~/features/topics/topics";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
 import { StatusBadge } from "~/ui/status-badge";
 import { DeleteTalk, type DeleteProblem } from "./delete-talk";
-import { formats, levels, type Talk } from "./talk";
+import { formats, givenSessionId, levels, type Talk } from "./talk";
 import { firstUnfinishedStep } from "./talk-answers";
 import styles from "./talk-details.module.css";
 import { monthLabel } from "./talk-months";
@@ -19,14 +20,21 @@ const inviteStates = {
   EXPIRED: "Expired",
 };
 
-type TalkDetailsProps = { talk: Talk; topics: readonly Topic[]; deleteProblem?: DeleteProblem };
+type TalkDetailsProps = {
+  talk: Talk;
+  topics: readonly Topic[];
+  // The time the page was loaded.
+  now: number;
+  deleteProblem?: DeleteProblem;
+};
 
-export function TalkDetails({ talk, topics, deleteProblem }: TalkDetailsProps) {
+export function TalkDetails({ talk, topics, now, deleteProblem }: TalkDetailsProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const shown = useRef(talk.id);
   const format = formats.find(({ value }) => value === talk.format);
   const { state, note, stages, current } = progressOf(talk);
   const { type } = talk.status;
+  const sessionId = givenSessionId(talk, now);
 
   // Opening another talk moves the keyboard and screen readers to it.
   useEffect(() => {
@@ -62,6 +70,13 @@ export function TalkDetails({ talk, topics, deleteProblem }: TalkDetailsProps) {
                 </ButtonLink>
               )}
               <DeleteTalk key={talk.id} talk={talk} problem={deleteProblem} />
+            </div>
+          )}
+          {sessionId && (
+            <div className={styles.actions}>
+              <ButtonLink to={speakerFeedbackPath(sessionId)} emphasis="tonal">
+                See feedback
+              </ButtonLink>
             </div>
           )}
         </div>

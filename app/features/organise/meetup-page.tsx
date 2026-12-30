@@ -1,5 +1,6 @@
 import { initialsOf, photoUrlOf } from "~/core/viewer";
 import { eventPath } from "~/features/meetup/meetup";
+import { meetupFeedbackPath } from "~/features/ratings/ratings";
 import { Avatar } from "~/ui/avatar";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
@@ -111,6 +112,20 @@ export function MeetupPage({ meetup, done, notified = 0, result }: MeetupPagePro
               </p>
             )}
             <Announcement meetup={meetup} />
+          </Section>
+        )}
+        {stage === "past" && (
+          <Section
+            title="Feedback"
+            control={
+              <ButtonLink to={meetupFeedbackPath(id)} emphasis="tonal">
+                See feedback
+              </ButtonLink>
+            }
+          >
+            <p className={styles.quiet}>
+              See how people rated the meetup, and screen the comments on each talk.
+            </p>
           </Section>
         )}
         <Section title="About">

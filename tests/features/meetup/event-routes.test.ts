@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as event from "~/routes/event";
+import { mine } from "../ratings/ratings-data";
 import { fakeApi, outcome, routeArgs } from "../speak/talk-api";
 
 afterEach(() => {
@@ -47,6 +48,41 @@ describe("An event", () => {
     backend(status);
     const { data } = await outcome(event.loader(args()));
     expect(data).toMatchObject({ event: { joinUrl, goingCount: 2 } });
+  });
+
+  it.each(["GOING", "NOT_RESPONDED"])(
+    "says its organisers are organising, whatever their RSVP: %s",
+    async (status) => {
+      backend(status, { "POST /rest/v1/rpc/manages_event": { status: 200, body: true } });
+      expect((await outcome(event.loader(args()))).data).toMatchObject({
+        rsvp: { status: "organising" },
+        managePath: "/organise/evt",
+        event: { joinUrl: "https://meet.example/a" },
+      });
+    },
+  );
+
+  const over = { ...row, starts_at: "2020-01-24T15:00:00Z", ends_at: "2020-01-24T16:00:00Z" };
+  const past = (canRate: boolean) => ({
+    "GET /rest/v1/events": { status: 200, body: [over] },
+    "GET events/evt/rating": { status: 200, body: mine({ canRate }) },
+  });
+
+  it.each([
+    [true, { path: "/events/evt/rate", lastDay: "Fri 29 Jan", isRated: false }],
+    [false, null],
+  ])("can be rated by who the backend says: %s", async (canRate, rating) => {
+    backend("GOING", past(canRate));
+    expect((await outcome(event.loader(args()))).data).toMatchObject({ rating });
+  });
+
+  it("doesn't ask about ratings before it's over, or for visitors", async () => {
+    const upcoming = backend("GOING");
+    await outcome(event.loader(args()));
+    const visitor = backend("GOING", past(true));
+    await outcome(event.loader(args(undefined, false)));
+    const asked = [...upcoming, ...visitor].map(({ name }) => name);
+    expect(asked).not.toContain("GET events/evt/rating");
   });
 
   it("keeps the link from visitors", async () => {

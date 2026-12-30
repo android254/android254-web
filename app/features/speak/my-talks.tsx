@@ -17,10 +17,12 @@ type MyTalksProps = {
   newTalkId: string;
   // The talk in the address. Without one, wide screens open the first talk and phones show the list.
   openId: string | null;
+  // The time the page was loaded.
+  now: number;
   deleteProblem?: DeleteProblem;
 };
 
-export function MyTalks({ talks, topics, newTalkId, openId, deleteProblem }: MyTalksProps) {
+export function MyTalks({ talks, topics, newTalkId, openId, now, deleteProblem }: MyTalksProps) {
   if (!talks?.length) return <NoTalks failed={!talks} newTalkId={newTalkId} />;
   const picked = talks.find(({ id }) => id === openId);
   const open = picked ?? talks[0];
@@ -60,7 +62,9 @@ export function MyTalks({ talks, topics, newTalkId, openId, deleteProblem }: MyT
         </ul>
       </div>
       <div className={styles.details}>
-        {open && <TalkDetails talk={open} topics={topics} deleteProblem={deleteProblem} />}
+        {open && (
+          <TalkDetails talk={open} topics={topics} now={now} deleteProblem={deleteProblem} />
+        )}
       </div>
     </div>
   );

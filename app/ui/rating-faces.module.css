@@ -1,0 +1,100 @@
+.faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(3.25rem, 100%), 1fr));
+  gap: 8px 4px;
+  max-width: 22rem;
+}
+
+.face {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  min-height: 48px;
+  color: var(--on-surface-variant);
+  font: 500 0.75rem/1.333 var(--font-body);
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Covers the face, so it's pressed and announced where it's seen. */
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.face svg {
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  border-radius: var(--radius-full);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.face .filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+.face:hover svg {
+  background: color-mix(in srgb, transparent, var(--on-surface) 8%);
+}
+
+.face:has(:checked) {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.face:has(:checked) svg {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.face:has(:focus-visible) svg {
+  outline: 3px solid var(--on-surface);
+  outline-offset: 2px;
+}
+
+.none {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 48px;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.none input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.none input:focus-visible {
+  outline: 3px solid var(--on-surface);
+  outline-offset: 2px;
+}
+
+.faces:has(:checked) + .none,
+.none:has(:checked) {
+  display: flex;
+}
+
+@media (forced-colors: active) {
+  .face:has(:checked) svg {
+    border: 2px solid Highlight;
+  }
+}
