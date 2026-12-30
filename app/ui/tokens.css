@@ -59,6 +59,10 @@
   --logo-background: #ffffff;
   --logo-background-dark: #0d0e14;
 
+  /* A QR code, in both themes. */
+  --qr-plate: #ffffff;
+  --qr-module: #000000;
+
   --font-display: "Space Grotesk Variable", system-ui, sans-serif;
   --font-body: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;

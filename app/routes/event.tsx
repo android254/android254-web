@@ -10,6 +10,7 @@ import { openRsvps } from "~/features/meetup/rsvps.server";
 import { managePath as manageMeetupPath } from "~/features/organise/organise";
 import { hasRated, ratePath } from "~/features/ratings/ratings";
 import { lastDayOf, openRatings } from "~/features/ratings/ratings.server";
+import { ticketPath } from "~/features/ticket/ticket";
 import type { loader as rootLoader } from "~/root";
 import { Unavailable } from "~/ui/unavailable";
 import type { Route } from "./+types/event";
@@ -24,10 +25,15 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
   const isOrganising = rsvp?.status === "organising";
   const joinUrl = isOrganising || rsvp?.status === "going" ? event.value.joinUrl : null;
   const managePath = isOrganising ? manageMeetupPath(id) : null;
-  const { isOver, isCancelled } = event.value;
+  const { isOver, isCancelled, venue } = event.value;
+  const needsTicket = rsvp?.status === "going" && venue !== null && !isOver && !isCancelled;
+  const myTicketPath = needsTicket ? ticketPath(id) : null;
   const mayRate = isOver && !isCancelled && rsvp !== null && !isOrganising;
   const rating = mayRate ? await ratingFor(request, config, id) : null;
-  return data({ event: { ...event.value, joinUrl }, rsvp, managePath, rating, id }, { headers });
+  return data(
+    { event: { ...event.value, joinUrl }, rsvp, managePath, ticketPath: myTicketPath, rating, id },
+    { headers },
+  );
 }
 
 // Null for someone who can't rate it. The page is still useful when this can't be loaded.
@@ -74,11 +80,13 @@ export default function EventRoute({ loaderData, actionData }: Route.ComponentPr
     return <Unavailable title="Couldn’t load the event" retry={eventPath(loaderData.id)} />;
   }
   const { event, rsvp, managePath, rating } = loaderData;
+  const myTicketPath = loaderData.ticketPath;
   return (
     <EventPage
       event={event}
       rsvp={rsvp}
       managePath={managePath}
+      ticketPath={myTicketPath}
       rating={rating}
       ratingNotice={ratingNotices.find((notice) => notice === search.get("ratings"))}
       signedIn={Boolean(root?.viewer)}
