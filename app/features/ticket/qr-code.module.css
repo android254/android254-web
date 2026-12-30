@@ -1,0 +1,9 @@
+/* White in both themes, so scanners can read it. */
+.qr {
+  width: min(17rem, 100%);
+  height: auto;
+  border-radius: var(--radius-lg);
+  background: var(--qr-plate);
+  fill: var(--qr-module);
+  forced-color-adjust: none;
+}

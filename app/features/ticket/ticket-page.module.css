@@ -40,16 +40,6 @@
   text-align: center;
 }
 
-/* White in both themes, so scanners can read it. */
-.qr {
-  width: min(17rem, 100%);
-  height: auto;
-  border-radius: var(--radius-lg);
-  background: var(--qr-plate);
-  fill: var(--qr-module);
-  forced-color-adjust: none;
-}
-
 .name {
   font: 700 1.5rem/1.333 var(--font-display);
 }

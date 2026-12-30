@@ -29,19 +29,3 @@ export type Ticket = {
 
 // An SVG path of the dark squares, in a drawing `size` squares wide with its white margin.
 export type QrDrawing = { size: number; path: string };
-
-const nairobiDay = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Africa/Nairobi",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-type EventTimes = { startsAt: string; endsAt: string };
-
-export function isEventDay({ startsAt, endsAt }: EventTimes, now: Date): boolean {
-  const today = nairobiDay.format(now);
-  return (
-    nairobiDay.format(new Date(startsAt)) <= today && today <= nairobiDay.format(new Date(endsAt))
-  );
-}

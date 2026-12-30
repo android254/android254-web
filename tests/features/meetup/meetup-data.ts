@@ -18,6 +18,7 @@ export const summary: MeetupSummary = {
 
 export const january: Meetup = {
   ...summary,
+  isToday: false,
   talks: ["1", "2"].map((id) => ({
     id,
     title: `Talk ${id}`,

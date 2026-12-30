@@ -51,6 +51,7 @@ describe("loadNextMeetup", () => {
       id: "evt",
       isCancelled: false,
       isOver: false,
+      isToday: false,
       title: "January meetup",
       startsAt: "2027-01-24T06:30:00.000Z",
       date: "24 Jan 2027",
@@ -72,12 +73,12 @@ describe("loadNextMeetup", () => {
     });
   });
 
-  it("asks for the earliest meetup that's still to come and isn't cancelled", async () => {
+  it("asks for the earliest meetup that isn't over or cancelled", async () => {
     const requests = stubBackend(() => Response.json([event]));
     await loadNextMeetup(config);
     const [request] = requests;
     expect(request?.searchParams.get("status")).toBe("eq.SCHEDULED");
-    expect(request?.searchParams.get("starts_at")).toMatch(/^gt\./);
+    expect(request?.searchParams.get("ends_at")).toMatch(/^gt\./);
     expect(request?.searchParams.get("order")).toBe("starts_at.asc,id.asc");
     expect(request?.searchParams.get("sessions.format")).toBe("neq.BREAK");
   });

@@ -2,10 +2,11 @@ import { redirect } from "react-router";
 import { encode } from "uqr";
 import { openApi, type ApiResult } from "~/core/api.server";
 import type { SiteConfig } from "~/core/config.server";
+import { isEventDay } from "~/features/meetup/calendar";
 import { dayOf, timeOf } from "~/features/meetup/meetup-dates.server";
-import { isEventDay, type CheckedIn, type QrDrawing, type Ticket } from "./ticket";
+import type { CheckedIn, QrDrawing, Ticket } from "./ticket";
 
-type ApiTicket = {
+export type ApiTicket = {
   attendeeName: string;
   entryType: string;
   qrPayload: string;
@@ -57,7 +58,7 @@ export function openTickets(request: Request, config: SiteConfig) {
   };
 }
 
-function toTicket(ticket: ApiTicket, event: ApiEvent, now: Date): Ticket {
+export function toTicket(ticket: ApiTicket, event: ApiEvent, now: Date): Ticket {
   const { id, title, startsAt, endsAt } = event;
   const { weekday, date, month } = dayOf(startsAt);
   const day = `${weekday} ${date} ${month}`;

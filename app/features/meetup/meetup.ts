@@ -22,7 +22,7 @@ export type MeetupSummary = {
 export type MeetupTalk = { id: string; title: string; time: string; speakers: string[] };
 
 // The next one, with what's on.
-export type Meetup = MeetupSummary & { talks: MeetupTalk[] };
+export type Meetup = MeetupSummary & { talks: MeetupTalk[]; isToday: boolean };
 
 export type Speaker = { id: string; name: string; about: string; photoUrl: string | null };
 
