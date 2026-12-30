@@ -239,7 +239,7 @@ Track 1's buffer went to these, so there's no spare time left in it.
 
 ### Events ([#124](https://github.com/android254/android254-web/issues/124))
 
-It's the same RSVP as in the app. Tickets and check-in stay in the app.
+It's the same RSVP as in the app. Checking people in stays in the app. Tickets are on both ([#152](https://github.com/android254/android254-web/issues/152)).
 
 | Issue                                                           | Task                                            | Status      | Design    |
 | --------------------------------------------------------------- | ----------------------------------------------- | ----------- | --------- |

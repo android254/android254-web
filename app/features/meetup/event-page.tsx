@@ -46,6 +46,8 @@ type EventPageProps = {
   signedIn: boolean;
   // Where its organisers change it. Null for everyone else.
   managePath: string | null;
+  // Null for someone who doesn't need one to get in.
+  ticketPath?: string | null;
   // Null for someone who can't rate it.
   rating?: Rating | null;
   ratingNotice?: RatingNotice;
@@ -53,7 +55,7 @@ type EventPageProps = {
 };
 
 export function EventPage(props: EventPageProps) {
-  const { event, rsvp, signedIn, managePath, rating, ratingNotice, result } = props;
+  const { event, rsvp, signedIn, managePath, ticketPath, rating, ratingNotice, result } = props;
   const { description, posterUrl, topics, organisers, sessions, sponsors } = event;
   const notice = ratingNotice && notices[ratingNotice];
   return (
@@ -75,6 +77,7 @@ export function EventPage(props: EventPageProps) {
             </p>
           )}
           <RsvpButton meetup={event} rsvp={rsvp} signedIn={signedIn} canCancel result={result} />
+          {ticketPath && <ButtonLink to={ticketPath}>Show my ticket</ButtonLink>}
           {event.isOver && !event.isCancelled && <StatusBadge label="This event is over" />}
           {rating && (
             <div className={styles.rating}>

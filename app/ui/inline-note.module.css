@@ -17,6 +17,16 @@
   color: var(--error);
 }
 
+.success {
+  background: var(--success-container);
+  color: var(--on-success-container);
+}
+
+.success svg,
+.success .text {
+  color: inherit;
+}
+
 .content {
   display: grid;
   gap: 2px;

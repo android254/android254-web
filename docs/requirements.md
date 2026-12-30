@@ -42,6 +42,14 @@ What the website does today. Update this file in the same pull request as any ch
 - The link to an online event is only shown to members who are going, and to its organisers. The venue's Wi-Fi details are never loaded.
 - Everything works without JavaScript.
 
+## Tickets
+
+- A member who's going to an in-person event has "Show my ticket" on it, until it's over. It opens `/events/:id/ticket`, with the same QR code and short code as the app's ticket, so the app's scanner can check it in.
+- The backend decides who has a ticket. A signed-out visitor signs in first, and anyone else goes back to the event.
+- On the day, the open ticket asks every three seconds whether its holder is checked in. It then shows "Checked in" with the time, and welcomes them once by name with a link to the sessions. Someone checked in more than two minutes ago isn't welcomed.
+- It asks nothing while the tab is hidden, and stays on screen when the connection drops.
+- Without JavaScript, the ticket still shows. The check-in appears after loading the page again.
+
 ## Rating meetups
 
 - Members rate a meetup and its talks at `/events/:id/rate`, from "Rate this meetup" on an event that's over. The ratings are the same as the app's, and the backend decides who can rate and until when: members who were checked in, or everyone going when nobody was, until the end of the first Friday that leaves at least three days. Organisers don't rate their own meetup, and speakers don't rate their own talk.
@@ -171,7 +179,7 @@ What the website does today. Update this file in the same pull request as any ch
 - "Edit topics" follows up to 50 topics. Up to 10 can be the member's own, and one they untick is deleted when they save. A name that's already listed picks that topic.
 - Save is only active while something differs from what's saved. Leaving either form with changes asks first.
 - Deleting the account is explained on its own page.
-- The QR code is only in the app.
+- The QR code for connecting with other members is only in the app.
 
 ## Legal pages
 
