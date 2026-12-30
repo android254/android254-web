@@ -14,7 +14,7 @@ export function ConductAndContact({ contactEmail }: { contactEmail: string | nul
         </h2>
         <p className={styles.text}>
           Respectful, harassment-free and beginner-friendly, at every meetup, online and in the app.
-          Organisers act on every report within 24 hours.
+          Organisers read every report.
         </p>
         <ButtonLink to="/code-of-conduct" emphasis="outlined">
           Read the code of conduct
