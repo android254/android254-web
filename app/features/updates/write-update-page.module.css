@@ -1,0 +1,27 @@
+.title {
+  margin-bottom: 8px;
+  font: 700 2.25rem/1.1 var(--font-display);
+  letter-spacing: -1px;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 48px;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 16px;
+}
+
+.form form {
+  width: 100%;
+}

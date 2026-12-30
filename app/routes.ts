@@ -41,6 +41,7 @@ export default [
   route("organise/:id/agenda/:itemId", "routes/edit-agenda-item.tsx"),
   route("organise/:id/agenda/:itemId/times", "routes/change-times.tsx"),
   route("organise/:id/agenda/:itemId/start", "routes/start-session.tsx"),
+  route("organise/:id/updates", "routes/write-update.tsx"),
   route("organise/:id/feedback", "routes/meetup-feedback.tsx"),
   route("organise/:id/feedback/:sessionId", "routes/talk-feedback.tsx"),
   route("privacy", "routes/privacy.tsx"),

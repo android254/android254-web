@@ -114,6 +114,14 @@ describe("The home page", () => {
     expect(await load()).toMatchObject({ meetup: { id: "evt" }, day: null });
   });
 
+  it("has the newest update from the organisers", async () => {
+    const items = ["Hall B", "Hall A"].map((text) => ({ id: text, text, sentAt: times.startsAt }));
+    backend("GOING", { "GET events/evt/updates": ok({ items }) });
+    expect(await load()).toMatchObject({
+      day: { update: { text: "Hall B", sent: "Today, 9:00 AM" } },
+    });
+  });
+
   it("shows the day without its sessions when only they can't be loaded", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     backend("GOING", { "GET events/evt/sessions": { status: 500 } });

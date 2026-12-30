@@ -43,6 +43,8 @@ type ButtonProps = {
   // Sent with the form, to tell its submit buttons apart.
   name?: string;
   value?: string;
+  // The ID of the form it submits, when it's outside it.
+  form?: string;
   // Submits without the browser checking the fields first.
   formNoValidate?: boolean;
   emphasis?: Emphasis;
@@ -60,6 +62,7 @@ export function Button({
   type = "button",
   name,
   value,
+  form,
   formNoValidate,
   emphasis = "filled",
   large = false,
@@ -81,6 +84,7 @@ export function Button({
         type={type}
         name={name}
         value={value}
+        form={form}
         formNoValidate={formNoValidate}
         className={`${styles.button} ${styles[emphasis]} ${large ? styles.large : ""}`}
         disabled={disabled}

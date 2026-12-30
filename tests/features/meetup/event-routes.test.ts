@@ -85,6 +85,15 @@ describe("An event", () => {
     expect(asked).not.toContain("GET events/evt/rating");
   });
 
+  it.each([
+    ["GOING", 1],
+    ["WAITLISTED", 0],
+  ])("shows updates only to those going: %s", async (status, count) => {
+    const update = { id: "upd", text: "Hall B", sentAt: "2027-01-23T06:14:00Z" };
+    backend(status, { "GET events/evt/updates": { status: 200, body: { items: [update] } } });
+    expect((await outcome(event.loader(args()))).data?.updates).toHaveLength(count);
+  });
+
   it("keeps the link from visitors", async () => {
     backend("GOING");
     const { data } = await outcome(event.loader(args(undefined, false)));

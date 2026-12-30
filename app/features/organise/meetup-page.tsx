@@ -1,6 +1,7 @@
 import { initialsOf, photoUrlOf } from "~/core/viewer";
 import { eventPath } from "~/features/meetup/meetup";
 import { meetupFeedbackPath } from "~/features/ratings/ratings";
+import { writeUpdatePath } from "~/features/updates/updates";
 import { Avatar } from "~/ui/avatar";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
@@ -83,6 +84,11 @@ export function MeetupPage({ meetup, agenda, done, notified = 0, result }: Meetu
             {isOpen && (
               <ButtonLink to={editMeetupPath(id)} emphasis="tonal">
                 Edit
+              </ButtonLink>
+            )}
+            {stage === "upcoming" && meetup.canRun && (
+              <ButtonLink to={writeUpdatePath(id)} emphasis="tonal">
+                Write an update
               </ButtonLink>
             )}
             <ButtonLink to={copyMeetupPath(id)} emphasis="outlined">
@@ -221,8 +227,8 @@ function AgendaSection({ meetup, agenda }: AgendaSectionProps) {
       )}
       {isOpen && !canRun && (
         <p className={styles.quiet}>
-          Only this meetup’s own organisers can change it. Edit the meetup and save it to add
-          yourself.
+          Only this meetup’s own organisers can change it or send updates. Edit the meetup and save
+          it to add yourself.
         </p>
       )}
     </Section>

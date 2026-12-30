@@ -11,6 +11,7 @@ import { managePath as manageMeetupPath } from "~/features/organise/organise";
 import { hasRated, ratePath } from "~/features/ratings/ratings";
 import { lastDayOf, openRatings } from "~/features/ratings/ratings.server";
 import { ticketPath } from "~/features/ticket/ticket";
+import { openUpdates } from "~/features/updates/updates.server";
 import type { loader as rootLoader } from "~/root";
 import { Unavailable } from "~/ui/unavailable";
 import type { Route } from "./+types/event";
@@ -29,9 +30,14 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
   const needsTicket = rsvp?.status === "going" && venue !== null && !isOver && !isCancelled;
   const myTicketPath = needsTicket ? ticketPath(id) : null;
   const mayRate = isOver && !isCancelled && rsvp !== null && !isOrganising;
-  const rating = mayRate ? await ratingFor(request, config, id) : null;
+  const isComing = isOrganising || rsvp?.status === "going";
+  const [rating, updates] = await Promise.all([
+    mayRate ? ratingFor(request, config, id) : null,
+    isComing ? openUpdates(request, config, id).read() : [],
+  ]);
+  const details = { ...event.value, joinUrl };
   return data(
-    { event: { ...event.value, joinUrl }, rsvp, managePath, ticketPath: myTicketPath, rating, id },
+    { event: details, rsvp, managePath, ticketPath: myTicketPath, rating, updates, id },
     { headers },
   );
 }
@@ -79,7 +85,7 @@ export default function EventRoute({ loaderData, actionData }: Route.ComponentPr
   if (!loaderData.event) {
     return <Unavailable title="Couldn’t load the event" retry={eventPath(loaderData.id)} />;
   }
-  const { event, rsvp, managePath, rating } = loaderData;
+  const { event, rsvp, managePath, rating, updates } = loaderData;
   const myTicketPath = loaderData.ticketPath;
   return (
     <EventPage
@@ -88,6 +94,7 @@ export default function EventRoute({ loaderData, actionData }: Route.ComponentPr
       managePath={managePath}
       ticketPath={myTicketPath}
       rating={rating}
+      updates={updates}
       ratingNotice={ratingNotices.find((notice) => notice === search.get("ratings"))}
       signedIn={Boolean(root?.viewer)}
       result={actionData}

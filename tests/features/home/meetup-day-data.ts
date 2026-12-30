@@ -4,6 +4,7 @@ export const day = (changes: Partial<MeetupDay> = {}): MeetupDay => ({
   eventId: "evt",
   title: "January meetup",
   doorsOpen: "8:30 AM",
+  update: null,
   ticket: {
     eventId: "evt",
     eventTitle: "January meetup",
