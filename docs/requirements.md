@@ -85,6 +85,13 @@ What the website does today. Update this file in the same pull request as any ch
 - Wi-Fi for one meetup can be set in its form, and is used in place of the venue's. It needs both a name and a password. Picking another venue drops it, unless it was changed too.
 - Everything works without JavaScript, except that a poster isn't cropped.
 
+### Updates
+
+- "Write an update" on "Manage meetup" opens `/organise/:id/updates`. An update has up to 500 characters, and notifies everyone going except its writer. Before sending it says how many people that is. It can't be changed or taken back.
+- Only the meetup's own organisers can send one, from when it's published until it ends. Sending the same one again, such as after a dropped connection, tells nobody twice.
+- People who are going, and organisers, see the updates at the top of the event, newest first. The newest is also on the home page on the day.
+- Without JavaScript it all works.
+
 ### The agenda
 
 - "Manage meetup" lists the sessions and breaks. `/organise/:id/agenda` changes them. Only the meetup's own organisers can, also during the meetup. Other organisers can read it, and are told how to add themselves. It's closed once the meetup has ended or was cancelled.

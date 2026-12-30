@@ -1,5 +1,7 @@
 import { useFresh } from "~/core/use-fresh";
 import { initialsOf } from "~/core/viewer";
+import { UpdateList } from "~/features/updates/update-list";
+import type { Update } from "~/features/updates/updates";
 import { Avatar } from "~/ui/avatar";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
@@ -52,12 +54,15 @@ type EventPageProps = {
   ticketPath?: string | null;
   // Null for someone who can't rate it.
   rating?: Rating | null;
+  // From its organisers. Empty for someone who isn't going.
+  updates?: readonly Update[];
   ratingNotice?: RatingNotice;
   result?: RsvpResult;
 };
 
 export function EventPage(props: EventPageProps) {
-  const { event, rsvp, signedIn, managePath, ticketPath, rating, ratingNotice, result } = props;
+  const { event, rsvp, signedIn, managePath, ticketPath, rating, updates = [] } = props;
+  const { ratingNotice, result } = props;
   const { description, posterUrl, topics, organisers, sponsors } = event;
   const isOn = event.isToday && !event.isOver && !event.isCancelled;
   const sessions = useFresh(isOn ? eventSessionsPath(event.id) : null, event.sessions);
@@ -102,6 +107,13 @@ export function EventPage(props: EventPageProps) {
       <Sections>
         {posterUrl && (
           <img className={styles.poster} src={posterUrl} alt="" width={1200} height={675} />
+        )}
+        {updates.length > 0 && (
+          <div id="updates">
+            <Section title="Updates">
+              <UpdateList updates={updates} />
+            </Section>
+          </div>
         )}
         <Section title="About">
           <p className={styles.description}>{description}</p>

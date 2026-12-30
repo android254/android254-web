@@ -1,4 +1,5 @@
 import { eventPath } from "~/features/meetup/meetup";
+import type { Update } from "~/features/updates/updates";
 import type { Ticket } from "~/features/ticket/ticket";
 
 // What an open home page asks for again during the day.
@@ -18,6 +19,8 @@ export type MeetupDay = {
   eventId: string;
   title: string;
   doorsOpen: string;
+  // The newest one from its organisers.
+  update: Update | null;
   ticket: Ticket;
   now: DaySession | null;
   next: DaySession | null;

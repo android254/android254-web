@@ -7,6 +7,8 @@ import { managePath } from "~/features/organise/organise";
 import { QrCode } from "~/features/ticket/qr-code";
 import { ticketPath, type Ticket } from "~/features/ticket/ticket";
 import { useCheckIn } from "~/features/ticket/use-check-in";
+import { UpdateList } from "~/features/updates/update-list";
+import { updatesPath } from "~/features/updates/updates";
 import { ButtonLink } from "~/ui/button";
 import { CopyButton } from "~/ui/copy-button";
 import { Icon } from "~/ui/icon";
@@ -24,7 +26,7 @@ type MeetupDayPageProps = {
 
 export function MeetupDayPage({ day: loaded, name, isOrganising }: MeetupDayPageProps) {
   const day = useFresh(meetupDayPath(loaded.eventId), loaded);
-  const { eventId, title, doorsOpen, ticket, now, next, venue, host } = day;
+  const { eventId, title, doorsOpen, update, ticket, now, next, venue, host } = day;
   return (
     <TwoColumns
       side={
@@ -44,6 +46,11 @@ export function MeetupDayPage({ day: loaded, name, isOrganising }: MeetupDayPage
       }
     >
       <Sections>
+        {update && (
+          <Section title="Update" action={{ to: updatesPath(eventId), label: "See all" }}>
+            <UpdateList updates={[update]} />
+          </Section>
+        )}
         {(now || next) && (
           <Section title="Sessions" action={{ to: eventPath(eventId), label: "See all" }}>
             <ol className={styles.sessions}>
