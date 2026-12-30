@@ -1,0 +1,37 @@
+.result {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 12rem;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.good {
+  background: var(--success-container);
+  color: var(--on-success-container);
+}
+
+.warning {
+  background: var(--warning-container);
+  color: var(--on-warning-container);
+}
+
+.bad {
+  background: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.name {
+  font: 700 1.75rem/1.2 var(--font-display);
+}

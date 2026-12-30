@@ -1,6 +1,7 @@
 import { redirect } from "react-router";
 import { openApi, type ApiResult } from "~/core/api.server";
 import type { SiteConfig } from "~/core/config.server";
+import { isEventDay } from "~/features/meetup/calendar";
 import { dateOf, dayOf, hoursOf, timeOf } from "~/features/meetup/meetup-dates.server";
 import type { Profile } from "~/features/profile/profile";
 import type { Chapter } from "~/features/profile/settings";
@@ -94,6 +95,7 @@ export function toMeetup(event: ManagedEvent): ManagedMeetup {
     id: event.id,
     title: event.title,
     description: event.description,
+    isToday: isEventDay(event, new Date()),
     stage:
       status === "CANCELLED"
         ? "cancelled"

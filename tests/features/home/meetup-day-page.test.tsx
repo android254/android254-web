@@ -112,11 +112,13 @@ describe("The home page on the day", () => {
     expect(screen.getAllByRole("status").map((it) => it.textContent)).toContain("Copied");
   });
 
-  it("gives organisers a way to manage it", () => {
+  it("lets organisers check people in and manage it", () => {
     open();
     expect(screen.queryByRole("link", { name: "Manage meetup" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Check people in" })).toBeNull();
     cleanup();
     open({}, {}, true);
     expect(linkTo("Manage meetup")).toBe("/organise/evt");
+    expect(linkTo("Check people in")).toBe("/organise/evt/check-in");
   });
 });

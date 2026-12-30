@@ -14,7 +14,8 @@ export default {
     const secured = new Response(response.body, response);
     secured.headers.set("X-Content-Type-Options", "nosniff");
     secured.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-    secured.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    // Organisers scan tickets with it. Browsers still ask first.
+    secured.headers.set("Permissions-Policy", "camera=(self), microphone=(), geolocation=()");
     return secured;
   },
 } satisfies ExportedHandler<Env>;

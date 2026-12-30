@@ -8,6 +8,16 @@
   color: var(--on-surface-variant);
 }
 
+.organiser {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.organiser p {
+  flex-basis: 100%;
+}
+
 .ticket {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

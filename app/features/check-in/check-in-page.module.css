@@ -1,0 +1,93 @@
+.title {
+  margin-bottom: 8px;
+  font: 700 2.25rem/1.1 var(--font-display);
+  letter-spacing: -1px;
+}
+
+.count,
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.count strong {
+  color: var(--on-surface);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 40px;
+}
+
+.door,
+.typing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 16px;
+}
+
+.typing > div {
+  width: 100%;
+}
+
+/* What happened covers the camera, which stays on behind it. */
+.stage {
+  display: grid;
+  width: 100%;
+}
+
+.stage > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.answer {
+  display: grid;
+  position: relative;
+}
+
+.answer:empty {
+  display: none;
+}
+
+.idle {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 12rem;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+  text-align: center;
+}
+
+.checking {
+  align-self: start;
+  justify-self: center;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recent {
+  display: grid;
+  gap: 16px;
+}
+
+.recent li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}

@@ -239,7 +239,7 @@ Track 1's buffer went to these, so there's no spare time left in it.
 
 ### Events ([#124](https://github.com/android254/android254-web/issues/124))
 
-It's the same RSVP as in the app. Checking people in stays in the app. Tickets are on both ([#152](https://github.com/android254/android254-web/issues/152)), and so are the home page on the day of a meetup ([#153](https://github.com/android254/android254-web/issues/153)) its agenda ([#149](https://github.com/android254/android254-web/issues/149)), updates about it ([#151](https://github.com/android254/android254-web/issues/151)) and saved sessions ([#150](https://github.com/android254/android254-web/issues/150)).
+It's the same RSVP as in the app. Organisers check people in from both ([#154](https://github.com/android254/android254-web/issues/154)). Tickets are on both ([#152](https://github.com/android254/android254-web/issues/152)), and so are the home page on the day of a meetup ([#153](https://github.com/android254/android254-web/issues/153)) its agenda ([#149](https://github.com/android254/android254-web/issues/149)), updates about it ([#151](https://github.com/android254/android254-web/issues/151)) and saved sessions ([#150](https://github.com/android254/android254-web/issues/150)).
 
 | Issue                                                           | Task                                            | Status      | Design    |
 | --------------------------------------------------------------- | ----------------------------------------------- | ----------- | --------- |

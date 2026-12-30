@@ -68,6 +68,7 @@ export type ManagedMeetup = {
   topics: Topic[];
   organisers: Organiser[];
   isAnnounced: boolean;
+  isToday: boolean;
   canRun: boolean;
 };
 
