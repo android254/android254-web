@@ -1,4 +1,5 @@
 import { initialsOf, photoUrlOf } from "~/core/viewer";
+import { checkInDeskPath } from "~/features/check-in/check-in";
 import { eventPath } from "~/features/meetup/meetup";
 import { meetupFeedbackPath } from "~/features/ratings/ratings";
 import { writeUpdatePath } from "~/features/updates/updates";
@@ -79,6 +80,14 @@ export function MeetupPage({ meetup, agenda, done, notified = 0, result }: Meetu
             <h1>{title}</h1>
           </header>
           <Facts meetup={meetup} />
+          {stage === "upcoming" && meetup.isToday && meetup.venue && (
+            <div className={styles.next}>
+              <ButtonLink to={checkInDeskPath(id)}>
+                <Icon name="qrCodeScanner" />
+                Check people in
+              </ButtonLink>
+            </div>
+          )}
           <NextStep {...actions} />
           <div className={styles.buttons}>
             {isOpen && (

@@ -51,6 +51,7 @@ export const meetup = (changes: Partial<ManagedMeetup> = {}): ManagedMeetup => (
   topics: [{ id: "top_compose", name: "Jetpack Compose" }],
   organisers: [{ id: "njeri", displayName: "Njeri Mwangi", avatarUrl: null }],
   isAnnounced: false,
+  isToday: false,
   canRun: true,
   ...changes,
 });

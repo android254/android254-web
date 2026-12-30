@@ -29,3 +29,12 @@ export type Ticket = {
 
 // An SVG path of the dark squares, in a drawing `size` squares wide with its white margin.
 export type QrDrawing = { size: number; path: string };
+
+const entries: Record<string, string> = {
+  SPEAKER: "Speaker",
+  ORGANISER: "Organiser",
+  SPONSOR: "Sponsor",
+  VOLUNTEER: "Volunteer",
+};
+
+export const entryOf = (entryType: string) => entries[entryType] ?? "General admission";

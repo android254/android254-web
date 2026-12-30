@@ -50,6 +50,20 @@ describe("Your meetups", () => {
 });
 
 describe("A meetup", () => {
+  it("starts with checking people in on the day, when there's a door", () => {
+    const link = () => screen.queryByRole("link", { name: "Check people in" });
+    const show = (changes: Parameters<typeof meetup>[0]) => {
+      cleanup();
+      open(<MeetupPage agenda={agenda()} meetup={meetup({ stage: "upcoming", ...changes })} />);
+    };
+    show({ isToday: true });
+    expect(link()?.getAttribute("href")).toBe("/organise/evt/check-in");
+    show({ isToday: false });
+    expect(link()).toBeNull();
+    show({ isToday: true, venue: null });
+    expect(link()).toBeNull();
+  });
+
   it("can be published, edited, copied and removed as a draft", () => {
     open(<MeetupPage agenda={agenda()} meetup={meetup()} />);
     expect(button("Publish")).toBeTruthy();

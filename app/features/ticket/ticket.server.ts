@@ -4,7 +4,7 @@ import { openApi, type ApiResult } from "~/core/api.server";
 import type { SiteConfig } from "~/core/config.server";
 import { isEventDay } from "~/features/meetup/calendar";
 import { dayOf, timeOf } from "~/features/meetup/meetup-dates.server";
-import type { CheckedIn, QrDrawing, Ticket } from "./ticket";
+import { entryOf, type CheckedIn, type QrDrawing, type Ticket } from "./ticket";
 
 export type ApiTicket = {
   attendeeName: string;
@@ -15,13 +15,6 @@ export type ApiTicket = {
   checkedInAt: string | null;
 };
 type ApiEvent = { id: string; title: string; startsAt: string; endsAt: string };
-
-const entries: Record<string, string> = {
-  SPEAKER: "Speaker",
-  ORGANISER: "Organiser",
-  SPONSOR: "Sponsor",
-  VOLUNTEER: "Volunteer",
-};
 
 const WELCOME_WINDOW_MILLIS = 120_000;
 
@@ -70,7 +63,7 @@ export function toTicket(ticket: ApiTicket, event: ApiEvent, now: Date): Ticket 
     when: `${day}, ${timeOf(startsAt)}`,
     day: isEventDay(event, now) ? "Today" : day,
     attendeeName: ticket.attendeeName,
-    entry: entries[ticket.entryType] ?? "General admission",
+    entry: entryOf(ticket.entryType),
     shortCode: ticket.shortCode,
     qr: drawQr(ticket.qrPayload),
     checkedIn: toCheckedIn(ticket.checkedInAt, now),
