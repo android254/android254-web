@@ -15,6 +15,13 @@ export const dateIn = (instant: string) =>
 export const timeIn = (instant: string) =>
   new Date(Date.parse(instant) + NAIROBI_OFFSET_MILLIS).toISOString().slice(11, 16);
 
+type EventTimes = { startsAt: string; endsAt: string };
+
+export function isEventDay({ startsAt, endsAt }: EventTimes, now: Date): boolean {
+  const today = dateIn(now.toISOString());
+  return dateIn(startsAt) <= today && today <= dateIn(endsAt);
+}
+
 // The other way round. Null when the date or time isn't a real one.
 export function instantOf(date: string, time: string): string | null {
   const millis = DATE.test(date) ? Date.parse(`${date}T${time}:00+03:00`) : NaN;

@@ -32,11 +32,12 @@ function DateToConfirm() {
 
 function Dated({ meetup }: { meetup: Meetup }) {
   const { id, title, startsAt, date, time, venue, seatsLeft, goingCount, sessionCount } = meetup;
+  const when = meetup.isToday ? "Today" : "Upcoming meetup";
   return (
     <>
       <div className={styles.details}>
         <p className="overline">
-          Upcoming meetup · <time dateTime={startsAt}>{date}</time>
+          {when} · <time dateTime={startsAt}>{date}</time>
         </p>
         <h2 id="next-meetup" className={styles.title}>
           {title}

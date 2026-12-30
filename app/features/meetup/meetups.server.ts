@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SiteConfig } from "~/core/config.server";
 import { createPublicSupabase } from "~/core/supabase.server";
 import { photoUrlOf } from "~/core/viewer";
+import { isEventDay } from "./calendar";
 import type { Meetup, MeetupDetails, MeetupSummary, Session } from "./meetup";
 import { dateOf, dayOf, hoursOf, timeOf } from "./meetup-dates.server";
 
@@ -64,7 +65,7 @@ const PAST_SHOWN = 20;
 const UPCOMING_SHOWN = 50;
 const SUMMARY = "id, title, starts_at, ends_at, capacity, status, venue:venues(name, address)";
 
-// The earliest one in any chapter. The page still works without it, so a problem isn't an error.
+// The earliest one in any chapter that isn't over. The page still works without it, so a problem isn't an error.
 export async function loadNextMeetup(config: SiteConfig): Promise<Meetup | null> {
   const next = await attempt(config, "Couldn't load the next meetup", async (client, signal) => {
     const { data: event, error } = await client
@@ -77,7 +78,7 @@ export async function loadNextMeetup(config: SiteConfig): Promise<Meetup | null>
       .order("starts_at", { referencedTable: "sessions" })
       .order("position", { referencedTable: "sessions.speakers" })
       .eq("status", "SCHEDULED")
-      .gt("starts_at", new Date().toISOString())
+      .gt("ends_at", new Date().toISOString())
       .order("starts_at")
       .order("id")
       .limit(1)
@@ -88,6 +89,7 @@ export async function loadNextMeetup(config: SiteConfig): Promise<Meetup | null>
     const counts = await countsOf(client, [event.id], signal);
     return {
       ...toSummary(event, counts),
+      isToday: isEventDay({ startsAt: event.starts_at, endsAt: event.ends_at }, new Date()),
       talks: event.sessions.map(({ id, title, starts_at, speakers }) => ({
         id,
         title,

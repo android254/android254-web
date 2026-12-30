@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { checkInPath, isEventDay, type CheckedIn, type Ticket } from "./ticket";
+import { isEventDay } from "~/features/meetup/calendar";
+import { checkInPath, type CheckedIn, type Ticket } from "./ticket";
 
 const CHECK_EVERY_MILLIS = 3_000;
 const TIMEOUT_MILLIS = 10_000;

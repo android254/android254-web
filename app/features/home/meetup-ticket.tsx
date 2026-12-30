@@ -24,7 +24,7 @@ export function MeetupTicket({ meetup, rsvp, signedIn }: MeetupTicketProps) {
       <div className={styles.top}>
         <DateTile meetup={meetup} />
         <div className={styles.details}>
-          <p className="overline">Next meetup</p>
+          <p className="overline">{meetup?.isToday ? "Today" : "Next meetup"}</p>
           <h2 id="next-meetup" className={styles.title}>
             {meetup?.title ?? "Date to be confirmed"}
           </h2>

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { firstNameOf } from "~/core/viewer";
 import { eventPath } from "~/features/meetup/meetup";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
 import { InlineNote } from "~/ui/inline-note";
 import { StatusBadge } from "~/ui/status-badge";
 import { TwoColumns } from "~/ui/two-columns";
-import type { QrDrawing, Ticket } from "./ticket";
+import { QrCode } from "./qr-code";
+import type { Ticket } from "./ticket";
 import styles from "./ticket-page.module.css";
 import { useCheckIn } from "./use-check-in";
 
@@ -45,7 +47,7 @@ export function TicketPage({ ticket }: { ticket: Ticket }) {
         <article className={styles.ticket} aria-label="Ticket">
           <p className="overline">Your ticket · {day}</p>
           {checkedIn && <StatusBadge tone="success" label={`Checked in · ${checkedIn.time}`} />}
-          <QrCode qr={qr} label="Your ticket’s QR code" />
+          <QrCode qr={qr} />
           <h2 className={styles.name}>{attendeeName}</h2>
           <p className={styles.detail}>
             {eventTitle} · {when}
@@ -62,21 +64,5 @@ export function TicketPage({ ticket }: { ticket: Ticket }) {
         )}
       </div>
     </TwoColumns>
-  );
-}
-
-const firstNameOf = (name: string) => name.trim().split(/\s+/)[0];
-
-function QrCode({ qr, label }: { qr: QrDrawing; label: string }) {
-  return (
-    <svg
-      className={styles.qr}
-      viewBox={`0 0 ${qr.size} ${qr.size}`}
-      shapeRendering="crispEdges"
-      role="img"
-      aria-label={label}
-    >
-      <path d={qr.path} />
-    </svg>
   );
 }

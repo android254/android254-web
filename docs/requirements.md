@@ -29,6 +29,16 @@ What the website does today. Update this file in the same pull request as any ch
 - "Join the community" opens sign-in. Members see "See all events" instead.
 - The card shows how many are going, the seats left, and the member's RSVP or a button to give one. "View event and sessions" opens the event.
 - Below it are links to About us, the sponsor page and the gift page.
+- While a meetup is on, and earlier that day, its card says "Today".
+
+### On the day of a meetup
+
+- Someone who's going to an in-person meetup, or organises it, sees the day in place of the usual home page, until the meetup ends: when doors open, their ticket, what's on now and next, the venue with its directions and Wi-Fi, and the host. Everyone else sees the usual page.
+- Now and next follow what an organiser started, then the planned times, as in the app. The page checks for changes every 30 seconds while it's open.
+- The page notices the check-in within a few seconds. The ticket then shrinks to "Checked in" with the time, which still opens it.
+- The Wi-Fi password has a "Copy" button. The backend only sends the Wi-Fi to people who are going and to organisers.
+- When the day can't be loaded, the usual page shows. A connection that drops later keeps what's on screen.
+- Without JavaScript the same page shows, without "Copy", and changes after loading it again.
 
 ## Events
 
@@ -39,7 +49,7 @@ What the website does today. Update this file in the same pull request as any ch
 - `/events/:id` has the poster, date, place, directions, how many are going, seats left, what it's about, its topics, the sessions with their speakers, the organisers and the sponsors. Breaks are listed but not counted as sessions. A room that every session shares is only said once.
 - Its organisers see "You're organising" instead of an RSVP button, there and on the home page's card. The event also has "Manage meetup" for them.
 - Members RSVP on the event or on the home page's card, and cancel on the event. It's the same RSVP as in the app. A full event has a waitlist. A signed-out visitor signs in first and comes back to the event.
-- The link to an online event is only shown to members who are going, and to its organisers. The venue's Wi-Fi details are never loaded.
+- The link to an online event is only shown to members who are going, and to its organisers. The venue's Wi-Fi is only on the home page, on the day.
 - Everything works without JavaScript.
 
 ## Tickets

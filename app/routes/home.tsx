@@ -3,6 +3,8 @@ import type { Route } from "./+types/home";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { HomePage } from "~/features/home/home-page";
+import { openMeetupDay } from "~/features/home/meetup-day.server";
+import { MeetupDayPage } from "~/features/home/meetup-day-page";
 import { loadNextMeetup } from "~/features/meetup/meetups.server";
 import { openRsvps } from "~/features/meetup/rsvps.server";
 import type { loader as rootLoader } from "~/root";
@@ -16,13 +18,28 @@ export function meta() {
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const config = context.get(configContext);
-  const rsvps = openRsvps(request, config);
+  const { headers, ...rsvps } = openRsvps(request, config);
   const meetup = await loadNextMeetup(config);
   const rsvp = meetup && (await rsvps.mine(meetup.id));
-  return data({ meetup, rsvp }, { headers: rsvps.headers });
+  const isComing = rsvp?.status === "going" || rsvp?.status === "organising";
+  if (!meetup?.isToday || !isComing) return data({ meetup, rsvp, day: null }, { headers });
+  const day = await openMeetupDay(request, config).load(meetup.id);
+  // Without it, the usual page still leads to the event and the ticket.
+  return data({ meetup, rsvp, day: day.ok ? day.value : null }, { headers });
 }
 
-export default function Home({ loaderData: { meetup, rsvp } }: Route.ComponentProps) {
+export default function Home({ loaderData: { meetup, rsvp, day } }: Route.ComponentProps) {
   const root = useRouteLoaderData<typeof rootLoader>("root");
-  return <HomePage meetup={meetup} signedIn={Boolean(root?.viewer)} rsvp={rsvp} />;
+  const viewer = root?.viewer;
+  if (day) {
+    return (
+      <MeetupDayPage
+        key={day.eventId}
+        day={day}
+        name={viewer?.name ?? null}
+        isOrganising={rsvp?.status === "organising"}
+      />
+    );
+  }
+  return <HomePage meetup={meetup} signedIn={Boolean(viewer)} rsvp={rsvp} />;
 }
