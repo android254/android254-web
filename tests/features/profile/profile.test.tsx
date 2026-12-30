@@ -148,7 +148,13 @@ describe("How others see you", () => {
     expect(input.checked).toBe(true);
     expect(screen.getByText("Saving…")).toBeTruthy();
     await waitFor(() => expect(saves).toHaveLength(1));
-    expect(saves[0]?.sent).toEqual(["group", "showInNetwork", "openToWork", "acceptsMentees"]);
+    expect(saves[0]?.sent).toEqual([
+      "group",
+      "shown",
+      "showInNetwork",
+      "openToWork",
+      "acceptsMentees",
+    ]);
     saves[0]?.finish();
     expect(await screen.findByText("Saved")).toBeTruthy();
     expect(input.checked).toBe(true);
@@ -162,7 +168,7 @@ describe("How others see you", () => {
     await waitFor(() => expect(saves).toHaveLength(1));
     saves[0]?.finish();
     await waitFor(() => expect(saves).toHaveLength(2));
-    expect(saves[1]?.sent).toEqual(["group", "showInNetwork", "openToWork"]);
+    expect(saves[1]?.sent).toEqual(["group", "shown", "showInNetwork", "openToWork"]);
     saves[1]?.finish();
     expect(await screen.findByText("Saved")).toBeTruthy();
     expect(input.checked).toBe(true);
@@ -235,11 +241,11 @@ describe("Your topics", () => {
 });
 
 describe("Settings", () => {
-  const settings = { meetupReminders: true, events: false, savedSessions: true };
-  const openSettings = (notifications: typeof settings | null = settings) =>
+  const settings = { meetupReminders: true, events: false, savedSessions: true, rsvps: true };
+  const openSettings = (notifications: typeof settings | null = settings, isOrganiser = false) =>
     open(
       <SettingsPage
-        profile={profile}
+        profile={{ ...profile, isOrganiser }}
         chapters={chapters}
         notifications={notifications}
         blocked={[]}
@@ -261,6 +267,14 @@ describe("Settings", () => {
       ["chp_nairobi", true],
       ["chp_mombasa", false],
     ]);
+  });
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("has the RSVP switch only for organisers (%s)", (isOrganiser, count) => {
+    openSettings(settings, isOrganiser);
+    expect(screen.queryAllByRole("switch", { name: /^New RSVPs/ })).toHaveLength(count);
   });
 
   it("says when the notifications couldn't be loaded, and still shows the rest", () => {

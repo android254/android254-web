@@ -3,6 +3,7 @@ import { jobPath } from "~/features/jobs/jobs";
 import { eventPath } from "~/features/meetup/meetup";
 import { memberPath } from "~/features/members/members";
 import { agendaPath } from "~/features/organise/agenda";
+import { ratePath } from "~/features/ratings/ratings";
 import { talkPath } from "~/features/speak/talk-steps";
 import type { IconName } from "~/ui/icon";
 
@@ -49,6 +50,8 @@ const categories: Record<string, Category> = {
   EVENT_CANCELLED: events,
   EVENT_ANNOUNCED: events,
   EVENT_UPDATE: events,
+  RSVP_RECEIVED: events,
+  RATE_MEETUP: events,
   SAVED_SESSION: events,
   TIME_ALERT: events,
   TALK_ACCEPTED: talks,
@@ -61,6 +64,7 @@ const onlyInApp = ["TOPIC"];
 function pathOf({ type, id, eventId }: Target): string | null {
   if (type === "EVENT" && id) return eventPath(id);
   if (type === "SESSION" && eventId) return eventPath(eventId);
+  if (type === "RATING" && id) return ratePath(id);
   if (type === "RUN_DAY" && id) return agendaPath(id);
   if (type === "JOB" && id) return jobPath(id);
   if (type === "MEMBER" && id) return memberPath(id);

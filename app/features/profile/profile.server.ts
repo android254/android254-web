@@ -6,7 +6,7 @@ import type { Topic } from "~/features/topics/topics";
 import { sharedTopics } from "~/features/topics/topics.server";
 import type { Activity } from "./activity";
 import type { Profile, ProfileUpdate } from "./profile";
-import type { BlockedMember, Chapter, NotificationSettings } from "./settings";
+import type { BlockedMember, Chapter, NotificationSettings, NotificationsUpdate } from "./settings";
 
 // Return `headers` with the response, or refreshed sessions are lost.
 export function openProfile(request: Request, config: SiteConfig) {
@@ -26,7 +26,7 @@ export function openProfile(request: Request, config: SiteConfig) {
     saveChapter: (chapterId: string) =>
       call<Profile>("me/home-chapter", { method: "PUT", body: { chapterId } }),
     notifications: () => call<NotificationSettings>("me/notification-settings"),
-    saveNotifications: (body: NotificationSettings) =>
+    saveNotifications: (body: NotificationsUpdate) =>
       call<NotificationSettings>("me/notification-settings", { method: "PUT", body }),
     blocked: () => call<{ items: BlockedMember[] }>("me/blocks"),
     unblock: (id: string) => call(`me/blocks/${encodeURIComponent(id)}`, { method: "DELETE" }),
