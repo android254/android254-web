@@ -1,3 +1,4 @@
+import { useFresh } from "~/core/use-fresh";
 import { initialsOf } from "~/core/viewer";
 import { Avatar } from "~/ui/avatar";
 import { BackLink } from "~/ui/back-link";
@@ -9,6 +10,7 @@ import { StatusBadge } from "~/ui/status-badge";
 import { TwoColumns } from "~/ui/two-columns";
 import styles from "./event-page.module.css";
 import {
+  eventSessionsPath,
   eventsPath,
   goingLabel,
   seatsLabel,
@@ -56,7 +58,9 @@ type EventPageProps = {
 
 export function EventPage(props: EventPageProps) {
   const { event, rsvp, signedIn, managePath, ticketPath, rating, ratingNotice, result } = props;
-  const { description, posterUrl, topics, organisers, sessions, sponsors } = event;
+  const { description, posterUrl, topics, organisers, sponsors } = event;
+  const isOn = event.isToday && !event.isOver && !event.isCancelled;
+  const sessions = useFresh(isOn ? eventSessionsPath(event.id) : null, event.sessions);
   const notice = ratingNotice && notices[ratingNotice];
   return (
     <TwoColumns
@@ -111,7 +115,7 @@ export function EventPage(props: EventPageProps) {
             </ul>
           )}
         </Section>
-        <Programme sessions={sessions} />
+        <Programme sessions={sessions} isOn={isOn} />
         {organisers.length > 0 && (
           <Section title="Organisers">
             <ul className={styles.people}>
@@ -178,7 +182,7 @@ function WhenAndWhere({ event }: { event: MeetupDetails }) {
   );
 }
 
-function Programme({ sessions }: { sessions: Session[] }) {
+function Programme({ sessions, isOn }: { sessions: Session[]; isOn: boolean }) {
   const talks = sessions.filter(({ isBreak }) => !isBreak);
   const room = sharedRoom(talks);
   const note = [talks.length > 0 && sessionsLabel(talks.length), room].filter(Boolean).join(" · ");
@@ -191,9 +195,10 @@ function Programme({ sessions }: { sessions: Session[] }) {
               <li key={session.id} className={styles.break}>
                 <p className={styles.time}>{session.time}</p>
                 <h3>{session.title}</h3>
+                {isOn && session.isLive && <StatusBadge label="Live now" tone="success" />}
               </li>
             ) : (
-              <SessionRow key={session.id} session={session} showRoom={!room} />
+              <SessionRow key={session.id} session={session} showRoom={!room} isOn={isOn} />
             ),
           )}
         </ol>
@@ -211,7 +216,9 @@ function sharedRoom(sessions: Session[]): string | null {
   return others.every(({ room }) => room === first.room) ? first.room : null;
 }
 
-function SessionRow({ session, showRoom }: { session: Session; showRoom: boolean }) {
+type SessionRowProps = { session: Session; showRoom: boolean; isOn: boolean };
+
+function SessionRow({ session, showRoom, isOn }: SessionRowProps) {
   const { title, description, format, time, room, speakers } = session;
   const details = [format, showRoom && room].filter(Boolean).join(" · ");
   return (
@@ -219,6 +226,11 @@ function SessionRow({ session, showRoom }: { session: Session; showRoom: boolean
       <p className={styles.time}>{time}</p>
       <div className={styles.session}>
         <h3>{title}</h3>
+        {isOn && session.isLive && (
+          <p>
+            <StatusBadge label="Live now" tone="success" />
+          </p>
+        )}
         {details && <p className={styles.quiet}>{details}</p>}
         <p>{description}</p>
         {speakers.length > 0 && (

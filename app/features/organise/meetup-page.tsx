@@ -10,6 +10,9 @@ import { Section, Sections } from "~/ui/section";
 import { StatusBadge } from "~/ui/status-badge";
 import { TwoColumns } from "~/ui/two-columns";
 import { AnnounceMeetup, CancelMeetup, PublishMeetup, RemoveMeetup } from "./meetup-actions";
+import { agendaPath, newSessionPath, type Agenda } from "./agenda";
+import { AgendaRow } from "./agenda-row";
+import rows from "./agenda-page.module.css";
 import styles from "./meetup-page.module.css";
 import {
   copyMeetupPath,
@@ -38,13 +41,15 @@ const notices: Record<Done, { title: string; text: string; tone?: "error" }> = {
 
 type MeetupPageProps = {
   meetup: ManagedMeetup;
+  // Null when it couldn't be loaded.
+  agenda: Agenda | null;
   done?: Done;
   // How many members were notified.
   notified?: number;
   result?: MeetupActionResult;
 };
 
-export function MeetupPage({ meetup, done, notified = 0, result }: MeetupPageProps) {
+export function MeetupPage({ meetup, agenda, done, notified = 0, result }: MeetupPageProps) {
   const { id, title, stage, posterUrl, topics, organisers } = meetup;
   const isOpen = stage === "draft" || stage === "upcoming";
   const actions = { meetup, result };
@@ -73,6 +78,7 @@ export function MeetupPage({ meetup, done, notified = 0, result }: MeetupPagePro
             <h1>{title}</h1>
           </header>
           <Facts meetup={meetup} />
+          <NextStep {...actions} />
           <div className={styles.buttons}>
             {isOpen && (
               <ButtonLink to={editMeetupPath(id)} emphasis="tonal">
@@ -95,25 +101,7 @@ export function MeetupPage({ meetup, done, notified = 0, result }: MeetupPagePro
         {posterUrl && (
           <img className={styles.poster} src={posterUrl} alt="" width={1200} height={675} />
         )}
-        {stage === "draft" && (
-          <Section title="Ready to publish?" control={<PublishMeetup {...actions} />}>
-            <p className={styles.quiet}>Only its organisers can see this draft.</p>
-          </Section>
-        )}
-        {stage === "upcoming" && (
-          <Section
-            title="Announcement"
-            note={meetup.isAnnounced ? "Sent" : undefined}
-            control={meetup.isAnnounced ? undefined : <AnnounceMeetup {...actions} />}
-          >
-            {!meetup.isAnnounced && (
-              <p className={styles.preview}>
-                Not sent yet. This is what everyone in the chapter will get.
-              </p>
-            )}
-            <Announcement meetup={meetup} />
-          </Section>
-        )}
+        <AgendaSection meetup={meetup} agenda={agenda} />
         {stage === "past" && (
           <Section
             title="Feedback"
@@ -172,6 +160,75 @@ export function MeetupPage({ meetup, done, notified = 0, result }: MeetupPagePro
   );
 }
 
+type NextStepProps = { meetup: ManagedMeetup; result?: MeetupActionResult };
+
+// The one thing to do next, above everything else.
+function NextStep(props: NextStepProps) {
+  const { stage, isAnnounced } = props.meetup;
+  if (stage === "draft") {
+    return (
+      <div className={styles.next}>
+        <PublishMeetup {...props} />
+        <p className={styles.quiet}>Only its organisers can see this draft.</p>
+      </div>
+    );
+  }
+  if (stage !== "upcoming") return null;
+  if (isAnnounced) return <p className={styles.quiet}>Members have been told about it.</p>;
+  return (
+    <div className={styles.next}>
+      <AnnounceMeetup {...props} />
+      <p className={styles.quiet}>Members haven’t been told about it yet.</p>
+    </div>
+  );
+}
+
+type AgendaSectionProps = { meetup: ManagedMeetup; agenda: Agenda | null };
+
+function AgendaSection({ meetup, agenda }: AgendaSectionProps) {
+  const { id } = meetup;
+  if (!agenda) {
+    return (
+      <Section title="Agenda" action={{ to: agendaPath(id), label: "Open the agenda" }}>
+        <p className={styles.quiet}>Couldn’t load it. Check your connection and try again.</p>
+      </Section>
+    );
+  }
+  const { items, isOpen, canRun, isRunning } = agenda;
+  const canChange = isOpen && canRun;
+  const to = items.length > 0 ? agendaPath(id) : newSessionPath(id);
+  const label =
+    items.length === 0 ? "Add a session" : isRunning ? "Run the day" : "Edit the agenda";
+  return (
+    <Section
+      title="Agenda"
+      control={
+        canChange && (
+          <ButtonLink to={to} emphasis={isRunning ? "filled" : "tonal"}>
+            {label}
+          </ButtonLink>
+        )
+      }
+    >
+      {items.length > 0 ? (
+        <ol className={rows.items}>
+          {items.map((item) => (
+            <AgendaRow key={item.id} item={item} />
+          ))}
+        </ol>
+      ) : (
+        <p className={styles.quiet}>Nothing on it yet. People see it on the meetup’s page.</p>
+      )}
+      {isOpen && !canRun && (
+        <p className={styles.quiet}>
+          Only this meetup’s own organisers can change it. Edit the meetup and save it to add
+          yourself.
+        </p>
+      )}
+    </Section>
+  );
+}
+
 function Facts({ meetup }: { meetup: ManagedMeetup }) {
   const { startsAt, date, time, venue, stage } = meetup;
   return (
@@ -194,25 +251,5 @@ function Facts({ meetup }: { meetup: ManagedMeetup }) {
         </li>
       )}
     </ul>
-  );
-}
-
-// As members see it on their phones. The backend writes the same.
-function Announcement({ meetup }: { meetup: ManagedMeetup }) {
-  const { title, day, starts, venueName } = meetup;
-  const place = venueName ? `at ${venueName}` : "online";
-  return (
-    <div className={styles.notification}>
-      <Icon name="notifications" />
-      <div>
-        <p>
-          <strong>{title}</strong>
-        </p>
-        <p className={styles.quiet}>
-          New meetup on {day.weekday} {day.date} {day.month} at {starts}, {place}. RSVP to save your
-          spot.
-        </p>
-      </div>
-    </div>
   );
 }

@@ -35,7 +35,7 @@ export function talk(changes: Partial<Talk> = {}): Talk {
 }
 
 const session = encodeURIComponent(
-  JSON.stringify({ access_token: "token", refresh_token: "refresh", expires_at: 4_000_000_000 }),
+  JSON.stringify({ access_token: "token", refresh_token: "refresh", expires_at: 5_000_000_000 }),
 );
 
 export function routeArgs(path: string, form?: Record<string, string> | FormData, signedIn = true) {

@@ -8,11 +8,6 @@
   color: var(--on-surface-variant);
 }
 
-.preview {
-  margin-bottom: 12px;
-  color: var(--on-surface-variant);
-}
-
 .poster {
   width: 100%;
   height: auto;
@@ -37,20 +32,17 @@
   gap: 16px;
 }
 
-.facts li,
-.notification {
+.facts li {
   display: flex;
   gap: 12px;
 }
 
-.facts svg,
-.notification svg {
+.facts svg {
   flex: none;
   color: var(--primary);
 }
 
-.facts div,
-.notification div {
+.facts div {
   min-width: 0;
 }
 
@@ -77,9 +69,8 @@
   gap: 8px;
 }
 
-.notification {
-  max-width: 32rem;
-  padding: 16px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-container);
+.next {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
 }

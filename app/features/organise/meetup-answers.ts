@@ -1,5 +1,5 @@
 import { dateIn, instantOf, timeIn } from "~/features/meetup/calendar";
-import type { ManagedEvent } from "./organise";
+import type { ManagedEvent, Wifi } from "./organise";
 
 export const TITLE_MAX = 120;
 export const DESCRIPTION_MAX = 5_000;
@@ -7,6 +7,8 @@ export const TOPICS_MAX = 10;
 export const VENUE_NAME_MAX = 120;
 export const VENUE_ADDRESS_MAX = 300;
 export const VENUE_DIRECTIONS_MAX = 500;
+export const WIFI_NETWORK_MAX = 32;
+export const WIFI_PASSWORD_MAX = 63;
 
 const TITLE_MIN = 3;
 
@@ -26,6 +28,8 @@ const textFields = [
   "venueAddress",
   "venueDirections",
   "venueMapUrl",
+  "wifiNetwork",
+  "wifiPassword",
   "joinUrl",
   "capacity",
 ] as const;
@@ -53,6 +57,8 @@ export type EventForm = {
   venueId: string | null;
   newVenue: { name: string; address: string; directions: string; mapUrl: string } | null;
   joinUrl: string | null;
+  // Two empty texts use the venue's own.
+  wifi: Wifi | null;
   capacity: number | null;
   topicIds: string[];
   organiserIds: string[];
@@ -73,6 +79,7 @@ export function blankMeetup(chapterId: string, hasVenues: boolean): MeetupAnswer
 export function answersOf(event: ManagedEvent): MeetupAnswers {
   const { location, startsAt, doorsOpenAt } = event;
   const blank = blankMeetup(event.chapterId, true);
+  const wifi = location.type === "IN_PERSON" ? location.venue.wifi : null;
   return {
     ...blank,
     title: event.title,
@@ -83,6 +90,8 @@ export function answersOf(event: ManagedEvent): MeetupAnswers {
     doors: doorsOpenAt === startsAt ? "" : timeIn(doorsOpenAt),
     isOnline: location.type === "ONLINE",
     venueId: location.type === "IN_PERSON" ? location.venue.id : "",
+    wifiNetwork: wifi?.network ?? "",
+    wifiPassword: wifi?.password ?? "",
     joinUrl: location.type === "ONLINE" ? (location.joinUrl ?? "") : "",
     capacity: event.capacity === null ? "" : String(event.capacity),
     topicIds: event.topics.map(({ id }) => id),
@@ -101,6 +110,14 @@ export function readMeetup(form: FormData): MeetupAnswers {
   };
   const all = (name: string) => form.getAll(name).filter((value) => typeof value === "string");
   const answers = Object.fromEntries(textFields.map((field) => [field, text(field)]));
+  // The Wi-Fi that was filled in belongs to the venue before, so another venue brings its own.
+  const isFilledIn = ["wifiNetwork", "wifiPassword"].every(
+    (field) => text(field) === text(`${field}Before`),
+  );
+  if (isFilledIn && text("venueId") !== text("venueIdBefore")) {
+    answers.wifiNetwork = "";
+    answers.wifiPassword = "";
+  }
   return {
     ...(answers as Record<TextAnswer, string>),
     isOnline: form.get("place") === "ONLINE",
@@ -170,6 +187,17 @@ export function toEventForm(
       errors.venueMapUrl = "Add a link that starts with https://";
     }
   }
+  const { wifiNetwork, wifiPassword } = answers;
+  if (!isOnline) {
+    if (wifiPassword && !wifiNetwork) errors.wifiNetwork = "Add the name, or clear the password";
+    if (wifiNetwork && !wifiPassword) errors.wifiPassword = "Add the password, or clear the name";
+    if (wifiNetwork.length > WIFI_NETWORK_MAX) {
+      errors.wifiNetwork = `Use up to ${WIFI_NETWORK_MAX} characters`;
+    }
+    if (wifiPassword.length > WIFI_PASSWORD_MAX) {
+      errors.wifiPassword = `Use up to ${WIFI_PASSWORD_MAX} characters`;
+    }
+  }
   if (answers.topicIds.length > TOPICS_MAX) errors.topicIds = `Pick up to ${TOPICS_MAX} topics`;
 
   if (Object.keys(errors).length > 0 || !startsAt || !endsAt) return { ok: false, errors };
@@ -193,6 +221,7 @@ export function toEventForm(
           }
         : null,
       joinUrl: isOnline ? answers.joinUrl : null,
+      wifi: isOnline ? null : { network: wifiNetwork, password: wifiPassword },
       capacity: capacity ? Number(capacity) : null,
       topicIds: answers.topicIds,
       organiserIds: answers.organiserIds,
@@ -214,6 +243,8 @@ const refused: Record<string, MeetupErrors> = {
   venueAddress: { venueAddress: "Use a different address" },
   venueMapUrl: { venueMapUrl: "Use a different link" },
   joinUrl: { joinUrl: "Use a different link" },
+  wifiNetwork: { wifiNetwork: "Use a different name" },
+  wifiPassword: { wifiPassword: "Use a different password" },
   topicIds: { topicIds: "Pick topics from the list" },
   organiserIds: { organiserIds: "Someone here isn’t an organiser any more" },
   poster: { poster: "Use a JPG, PNG or WebP picture of up to 2 MB" },

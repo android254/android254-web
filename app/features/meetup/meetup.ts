@@ -1,5 +1,6 @@
 export const eventsPath = "/events";
 export const eventPath = (id: string) => `${eventsPath}/${encodeURIComponent(id)}`;
+export const eventSessionsPath = (id: string) => `${eventPath(id)}/sessions`;
 
 export type MeetupSummary = {
   id: string;
@@ -36,9 +37,12 @@ export type Session = {
   time: string;
   room: string | null;
   speakers: Speaker[];
+  isLive: boolean;
 };
 
 export type MeetupDetails = MeetupSummary & {
+  // It's today, or still on.
+  isToday: boolean;
   chapter: string;
   description: string;
   // Null when it's as the meetup starts.

@@ -1,3 +1,4 @@
+import type { Agenda, AgendaItem, ApiSession } from "~/features/organise/agenda";
 import type { ManagedEvent, ManagedMeetup } from "~/features/organise/organise";
 
 export const venue = {
@@ -6,6 +7,7 @@ export const venue = {
   address: "Senteu Plaza",
   directions: null,
   mapUrl: null,
+  wifi: null,
 };
 
 export const event = (changes: Partial<ManagedEvent> = {}): ManagedEvent => ({
@@ -27,6 +29,7 @@ export const event = (changes: Partial<ManagedEvent> = {}): ManagedEvent => ({
     { id: "amani", displayName: "Amani Kimani", avatarUrl: null },
   ],
   announcedAt: null,
+  canRun: true,
   ...changes,
 });
 
@@ -48,6 +51,7 @@ export const meetup = (changes: Partial<ManagedMeetup> = {}): ManagedMeetup => (
   topics: [{ id: "top_compose", name: "Jetpack Compose" }],
   organisers: [{ id: "njeri", displayName: "Njeri Mwangi", avatarUrl: null }],
   isAnnounced: false,
+  canRun: true,
   ...changes,
 });
 
@@ -75,3 +79,65 @@ export function filledForm(changes: Record<string, string | string[] | Blob> = {
   }
   return form;
 }
+
+// The first of the event's day, 9:00 to 9:30 AM.
+export const session = (changes: Partial<ApiSession> = {}): ApiSession => ({
+  id: "ktor",
+  title: "Ktor in anger",
+  description: "What broke, and why.",
+  format: "TALK",
+  startsAt: "2099-02-20T06:00:00.000Z",
+  endsAt: "2099-02-20T06:30:00.000Z",
+  stage: null,
+  room: "Hall A",
+  speakers: [{ id: "spk", name: "Wanjiru Kamau" }],
+  ...changes,
+});
+
+export const tea = session({
+  id: "tea",
+  title: "Tea break",
+  description: "",
+  format: "BREAK",
+  startsAt: "2099-02-20T06:30:00.000Z",
+  endsAt: "2099-02-20T06:45:00.000Z",
+  room: null,
+  speakers: [],
+});
+
+export const compose = session({
+  id: "compose",
+  title: "Compose, slowly",
+  startsAt: "2099-02-20T06:45:00.000Z",
+  endsAt: "2099-02-20T07:15:00.000Z",
+  speakers: [],
+});
+
+export const item = (changes: Partial<AgendaItem> = {}): AgendaItem => ({
+  id: "ktor",
+  title: "Ktor in anger",
+  isBreak: false,
+  time: "9:00 – 9:30 AM",
+  details: "Talk · Hall A · Wanjiru Kamau",
+  live: null,
+  isNext: false,
+  above: null,
+  below: "tea",
+  canEdit: true,
+  canStart: false,
+  canChangeTimes: true,
+  ...changes,
+});
+
+export const agenda = (changes: Partial<Agenda> = {}): Agenda => ({
+  meetup: { id: "evt", title: "Compose night" },
+  items: [
+    item(),
+    item({ id: "tea", title: "Tea break", isBreak: true, details: "", above: "ktor", below: null }),
+  ],
+  isOpen: true,
+  canRun: true,
+  isRunning: false,
+  isPicked: false,
+  ...changes,
+});

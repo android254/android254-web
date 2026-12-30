@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Form, useNavigation } from "react-router";
 import { Button } from "~/ui/button";
+import { Icon } from "~/ui/icon";
 import { InlineNote } from "~/ui/inline-note";
 import { PopoverDialog } from "~/ui/popover-dialog";
+import styles from "./meetup-actions.module.css";
 import {
   managePath,
   type ManagedMeetup,
@@ -20,6 +22,7 @@ type ConfirmActionProps = {
   emphasis: Emphasis;
   title: string;
   text: ReactNode;
+  detail?: ReactNode;
   // The button in the dialog.
   confirm: string;
   keep?: string;
@@ -29,7 +32,7 @@ type ConfirmActionProps = {
 };
 
 function ConfirmAction(props: ConfirmActionProps) {
-  const { meetup, action, label, emphasis, title, text, confirm, keep = "Not now" } = props;
+  const { meetup, action, label, emphasis, title, text, detail, confirm, keep = "Not now" } = props;
   const isSending = useNavigation().formData?.get("intent") === action;
   const id = `${action}-meetup`;
   const result = props.result?.action === action ? props.result : undefined;
@@ -48,7 +51,7 @@ function ConfirmAction(props: ConfirmActionProps) {
       <Button emphasis={emphasis} popoverTarget={id}>
         {label}
       </Button>
-      <PopoverDialog id={id} title={title} text={text} problem={problem}>
+      <PopoverDialog id={id} title={title} text={text} detail={detail} problem={problem}>
         <Form method="post" action={managePath(meetup.id)}>
           <Button emphasis="text" popoverTarget={id}>
             {keep}
@@ -83,6 +86,26 @@ export const PublishMeetup = (props: ActionProps) => (
   />
 );
 
+// As members see it on their phones. The backend writes the same.
+function Announcement({ meetup }: { meetup: ManagedMeetup }) {
+  const { title, day, starts, venueName } = meetup;
+  const place = venueName ? `at ${venueName}` : "online";
+  return (
+    <div className={styles.notification}>
+      <Icon name="notifications" />
+      <div>
+        <p>
+          <strong>{title}</strong>
+        </p>
+        <p className={styles.quiet}>
+          New meetup on {day.weekday} {day.date} {day.month} at {starts}, {place}. RSVP to save your
+          spot.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export const AnnounceMeetup = (props: ActionProps) => (
   <ConfirmAction
     {...props}
@@ -90,7 +113,8 @@ export const AnnounceMeetup = (props: ActionProps) => (
     label="Announce it"
     emphasis="filled"
     title="Announce this meetup?"
-    text="Everyone in the chapter gets a notification. You can only do this once."
+    text="Everyone in the chapter gets this notification. You can only do this once."
+    detail={<Announcement meetup={props.meetup} />}
     confirm="Send it"
     refused="It was announced already, or it has started."
   />

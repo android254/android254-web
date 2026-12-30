@@ -18,6 +18,8 @@ type TextFieldProps = {
   hint?: string;
   // Shown in place of the hint.
   error?: string;
+  // In place of sending the form.
+  onEnter?: () => void;
 };
 
 export function TextField({
@@ -34,6 +36,7 @@ export function TextField({
   maxLength,
   hint,
   error,
+  onEnter,
 }: TextFieldProps) {
   const id = useId();
   const messageId = `${id}-message`;
@@ -74,7 +77,16 @@ export function TextField({
         {multiline ? (
           <textarea {...shared} rows={4} />
         ) : (
-          <input {...shared} type={type} min={min} />
+          <input
+            {...shared}
+            type={type}
+            min={min}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || !onEnter) return;
+              event.preventDefault();
+              onEnter();
+            }}
+          />
         )}
         {error && <Icon name="error" />}
       </div>

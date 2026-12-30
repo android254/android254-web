@@ -46,7 +46,7 @@ What the website does today. Update this file in the same pull request as any ch
 - A calendar beside the list marks the days with events: green when the member is going, grey when it's past or cancelled, and square for a workshop. It opens on the month of the next event that isn't cancelled.
 - It goes from the first event listed to a year from now. Pressing the month's name shows the whole year. A month without events says so and links to the next event.
 - Picking a day shows only its events. Days without one can't be picked, unlike in the app.
-- `/events/:id` has the poster, date, place, directions, how many are going, seats left, what it's about, its topics, the sessions with their speakers, the organisers and the sponsors. Breaks are listed but not counted as sessions. A room that every session shares is only said once.
+- `/events/:id` has the poster, date, place, directions, how many are going, seats left, what it's about, its topics, the sessions with their speakers, the organisers and the sponsors. Breaks are listed but not counted as sessions. A room that every session shares is only said once. On the day, what's on says "Live now", and the page checks for changes every 30 seconds.
 - Its organisers see "You're organising" instead of an RSVP button, there and on the home page's card. The event also has "Manage meetup" for them.
 - Members RSVP on the event or on the home page's card, and cancel on the event. It's the same RSVP as in the app. A full event has a waitlist. A signed-out visitor signs in first and comes back to the event.
 - The link to an online event is only shown to members who are going, and to its organisers. The venue's Wi-Fi is only on the home page, on the day.
@@ -78,16 +78,27 @@ What the website does today. Update this file in the same pull request as any ch
 - "New meetup" saves a draft that only its organisers see. It has a title, description, date, start and end times, doors, a saved or a new venue or a link, seats, up to ten topics, a poster and other organisers. Times are always Nairobi's.
 - The poster is 1200 × 675 pixels (16:9), the shape Meetup uses. A larger picture is cropped from its middle in the browser. Without JavaScript it's sent as it is, and must be a JPEG, PNG or WebP under 2 MB.
 - "Copy" starts a new draft with everything filled in, also the organisers, topics and poster. Only the date is left out.
-- "Publish" puts it on the site and in the app. "Announce it" sends one notification to the chapter's members, once, after showing what they'll get, marked as not sent yet.
+- "Publish" puts it on the site and in the app. "Announce it" sends one notification to the chapter's members, once, after showing what they'll get. Whichever comes next is the main button, under the meetup's details.
 - "Cancel meetup" tells everyone who's going or on the waitlist, and can't be undone. "Remove" deletes a meetup for good, and is only offered while nobody is going.
 - Editing doesn't tell people who RSVP'd. The form says so.
 - Every published meetup is in one calendar, which `/organise` links to for Google Calendar, Apple Calendar and Outlook. After adding it once, new meetups and changes arrive by themselves, sometimes a few hours later.
+- Wi-Fi for one meetup can be set in its form, and is used in place of the venue's. It needs both a name and a password. Picking another venue drops it, unless it was changed too.
 - Everything works without JavaScript, except that a poster isn't cropped.
+
+### The agenda
+
+- "Manage meetup" lists the sessions and breaks. `/organise/:id/agenda` changes them. Only the meetup's own organisers can, also during the meetup. Other organisers can read it, and are told how to add themselves. It's closed once the meetup has ended or was cancelled.
+- A session has a title, description, kind, start and end times, room and up to ten speakers, who are members or anyone else by name. Two can't be on at once: the form says which one is on then. A break has a name, a length and what it follows, and everything after it moves.
+- "Move up" and "Move down" swap an item with its neighbour. Whatever has started keeps its place.
+- "Change times" sets the exact start and end. "Move everything after it" is on by default. The new times, and when the meetup would end, show before saving. Once an organiser has started something, only its end can change.
+- On the day, "Running the day" shows what's on and what's next. "Start now" makes a session or break live, after showing what would move. It stays live until the next one starts, even past its time. "Planned for now" is one whose time has come that nobody has started. "Go back to the planned times" undoes the picks.
+- The agenda checks for changes every 30 seconds on the day. When someone else changed it first, it says so and shows the latest.
+- Without JavaScript it all works, but the new times don't show before saving, members can't be searched and added speakers can't be removed.
 
 ## Notifications
 
 - `/notifications` has the same ones as the app, 30 at a time and newest first, under Today, Earlier this week and Earlier. "Older" shows the next 30. A signed-out visitor signs in first.
-- Opening an unread one marks it as read, here and in the app, then goes to its event, talk or member. One about something only the app has says so, and can be marked as read. "Mark all as read" covers every page of the list.
+- Opening an unread one marks it as read, here and in the app, then goes to its event, talk or member. One about running a meetup opens its agenda. One about something only the app has says so, and can be marked as read. "Mark all as read" covers every page of the list.
 - If marking one fails, it still opens and stays unread.
 - A bell in the top bar has a dot while something is unread, and screen readers hear how many. It's counted when a page loads, not while it's open. If counting takes over a second, there's no dot.
 - The app's filters are left out, because nearly everything sent today is about events.

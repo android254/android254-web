@@ -1,0 +1,77 @@
+.title {
+  font: 700 2.25rem/1.1 var(--font-display);
+  letter-spacing: -1px;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.empty {
+  font: 700 1.25rem/1.4 var(--font-display);
+}
+
+.items {
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.running {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  padding: 20px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+}
+
+.running h2 {
+  font: 700 1.25rem/1.4 var(--font-display);
+}
+
+.running p > span,
+.name {
+  display: block;
+}
+
+.name {
+  font: 600 1.125rem/1.75rem var(--font-body);
+}
+
+.note {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+}
+
+/* Their text starts where the text above does. */
+.back {
+  margin-inline-start: -9px;
+}
+
+.links {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  margin-inline-start: -9px;
+}
+
+.actions [aria-disabled="true"] {
+  opacity: 0.38;
+  cursor: default;
+}

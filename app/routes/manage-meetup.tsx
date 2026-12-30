@@ -2,6 +2,7 @@ import { data, redirect, useSearchParams } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
 import { orFailed } from "~/core/or-failed";
+import { toAgenda } from "~/features/organise/agenda.server";
 import { MeetupPage, type Done } from "~/features/organise/meetup-page";
 import {
   managePath,
@@ -20,11 +21,15 @@ export const handle: PageHandle = { hideFooter: true };
 export async function loader({ request, context, params: { id } }: Route.LoaderArgs) {
   const organiser = openOrganiser(request, context.get(configContext));
   const { headers } = organiser;
-  const event = await organiser.event(id);
-  if (event.ok) return data({ meetup: toMeetup(event.value), id }, { headers });
+  const [event, sessions] = await Promise.all([organiser.event(id), organiser.sessions(id)]);
+  if (event.ok) {
+    const programme = sessions.ok && { event: event.value, sessions: sessions.value.items };
+    const agenda = programme ? toAgenda(programme, new Date()) : null;
+    return data({ meetup: toMeetup(event.value), agenda, id }, { headers });
+  }
   if (event.reason === "signedOut") return organiser.signIn(managePath(id));
   if (event.reason === "notFound") throw data(null, { status: 404, headers });
-  return data({ meetup: null, id }, { status: 503, headers });
+  return data({ meetup: null, agenda: null, id }, { status: 503, headers });
 }
 
 const doneBy: Record<MeetupAction, Done | null> = {
@@ -77,11 +82,12 @@ const dones: readonly Done[] = ["saved", "posterFailed", "published", "announced
 
 export default function ManageMeetupRoute({ loaderData, actionData }: Route.ComponentProps) {
   const [search] = useSearchParams();
-  const { meetup, id } = loaderData;
+  const { meetup, agenda, id } = loaderData;
   if (!meetup) return <Unavailable title="Couldn’t load the meetup" retry={managePath(id)} />;
   return (
     <MeetupPage
       meetup={meetup}
+      agenda={agenda}
       done={dones.find((done) => done === search.get("done"))}
       notified={Number(search.get("notified")) || 0}
       result={actionData}

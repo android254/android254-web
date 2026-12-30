@@ -6,6 +6,7 @@ import type { Profile } from "~/features/profile/profile";
 import type { Chapter } from "~/features/profile/settings";
 import type { Topic } from "~/features/topics/topics";
 import { sharedTopics } from "~/features/topics/topics.server";
+import type { ApiSession } from "./agenda";
 import type { EventForm } from "./meetup-answers";
 import type { ManagedEvent, ManagedMeetup, Organiser, Venue } from "./organise";
 
@@ -22,6 +23,7 @@ export function openOrganiser(request: Request, config: SiteConfig) {
     headers,
     events: () => call<Items<ManagedEvent>>("organiser/events"),
     event: (id: string) => call<ManagedEvent>(pathOf(id)),
+    sessions: (id: string) => call<Items<ApiSession>>(`${pathOf(id)}/sessions`),
     create: (form: EventForm, copiedFromEventId: string | null, idempotencyKey: string) =>
       call<ManagedEvent>("organiser/events", {
         method: "POST",
@@ -113,5 +115,6 @@ export function toMeetup(event: ManagedEvent): ManagedMeetup {
     topics: event.topics,
     organisers: event.organisers,
     isAnnounced: event.announcedAt !== null,
+    canRun: event.canRun,
   };
 }
