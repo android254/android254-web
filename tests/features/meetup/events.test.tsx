@@ -269,3 +269,29 @@ describe("An event", () => {
     expect(screen.getByText("Join the call").getAttribute("href")).toBe("https://meet.example/a");
   });
 });
+
+describe("Saving a session", () => {
+  const page = (saved: { savedIds: string[]; counts: Record<string, number> } | null) => (
+    <EventPage event={details} rsvp={null} signedIn managePath={null} saved={saved} />
+  );
+  const bookmark = () => screen.queryByRole("button", { name: "Save Ktor in anger" });
+
+  it("has a bookmark for members only", async () => {
+    const sent = open(page({ savedIds: [], counts: {} }));
+    expect(bookmark()?.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Save Ktor in anger" }));
+    await waitFor(() => expect(sent).toEqual([["evt", "save"]]));
+    cleanup();
+    open(page({ savedIds: ["ses"], counts: {} }));
+    expect(bookmark()?.getAttribute("aria-pressed")).toBe("true");
+    cleanup();
+    open(page(null));
+    expect(bookmark()).toBeNull();
+  });
+
+  it("tells its speaker how many people did", () => {
+    open(page({ savedIds: [], counts: { ses: 1 } }));
+    expect(screen.getByText("1 person saved your session")).toBeTruthy();
+    expect(bookmark()).toBeNull();
+  });
+});

@@ -49,6 +49,7 @@ const categories: Record<string, Category> = {
   EVENT_CANCELLED: events,
   EVENT_ANNOUNCED: events,
   EVENT_UPDATE: events,
+  SAVED_SESSION: events,
   TIME_ALERT: events,
   TALK_ACCEPTED: talks,
   MENTOR_ASSIGNED: { category: "Mentorship", icon: "school" },

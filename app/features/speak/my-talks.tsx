@@ -5,7 +5,7 @@ import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import type { DeleteProblem } from "./delete-talk";
 import styles from "./my-talks.module.css";
-import { formats, type Talk } from "./talk";
+import { formats, sessionIdOf, type Talk } from "./talk";
 import { TalkDetails } from "./talk-details";
 import { progressOf } from "./talk-progress";
 import { stepPath, talkPath, talksPath } from "./talk-steps";
@@ -14,6 +14,8 @@ type MyTalksProps = {
   // Null when they couldn't be loaded.
   talks: readonly Talk[] | null;
   topics: readonly Topic[];
+  // How many people saved each session, by its id.
+  saveCounts?: Record<string, number>;
   newTalkId: string;
   // The talk in the address. Without one, wide screens open the first talk and phones show the list.
   openId: string | null;
@@ -22,10 +24,12 @@ type MyTalksProps = {
   deleteProblem?: DeleteProblem;
 };
 
-export function MyTalks({ talks, topics, newTalkId, openId, now, deleteProblem }: MyTalksProps) {
+export function MyTalks(props: MyTalksProps) {
+  const { talks, topics, saveCounts = {}, newTalkId, openId, now, deleteProblem } = props;
   if (!talks?.length) return <NoTalks failed={!talks} newTalkId={newTalkId} />;
   const picked = talks.find(({ id }) => id === openId);
   const open = picked ?? talks[0];
+  const sessionId = open && sessionIdOf(open);
   return (
     <div className={`${styles.columns} ${picked ? styles.picked : ""}`}>
       <div className={styles.list}>
@@ -63,7 +67,13 @@ export function MyTalks({ talks, topics, newTalkId, openId, now, deleteProblem }
       </div>
       <div className={styles.details}>
         {open && (
-          <TalkDetails talk={open} topics={topics} now={now} deleteProblem={deleteProblem} />
+          <TalkDetails
+            talk={open}
+            topics={topics}
+            saveCount={sessionId ? saveCounts[sessionId] : 0}
+            now={now}
+            deleteProblem={deleteProblem}
+          />
         )}
       </div>
     </div>

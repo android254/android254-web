@@ -1,5 +1,8 @@
+import type { ReactNode } from "react";
 import { useFresh } from "~/core/use-fresh";
 import { initialsOf } from "~/core/viewer";
+import { SaveIcon } from "~/features/saving/save-icon";
+import { saveCountLabel, type SavedSessions } from "~/features/saving/saved-sessions";
 import { UpdateList } from "~/features/updates/update-list";
 import type { Update } from "~/features/updates/updates";
 import { Avatar } from "~/ui/avatar";
@@ -12,6 +15,7 @@ import { StatusBadge } from "~/ui/status-badge";
 import { TwoColumns } from "~/ui/two-columns";
 import styles from "./event-page.module.css";
 import {
+  eventPath,
   eventSessionsPath,
   eventsPath,
   goingLabel,
@@ -56,12 +60,26 @@ type EventPageProps = {
   rating?: Rating | null;
   // From its organisers. Empty for someone who isn't going.
   updates?: readonly Update[];
+  // Null for visitors, and once it's over.
+  saved?: SavedSessions | null;
+  // The session that couldn't be saved.
+  unsavedId?: string | null;
   ratingNotice?: RatingNotice;
   result?: RsvpResult;
 };
 
 export function EventPage(props: EventPageProps) {
-  const { event, rsvp, signedIn, managePath, ticketPath, rating, updates = [] } = props;
+  const {
+    event,
+    rsvp,
+    signedIn,
+    managePath,
+    ticketPath,
+    rating,
+    updates = [],
+    saved,
+    unsavedId,
+  } = props;
   const { ratingNotice, result } = props;
   const { description, posterUrl, topics, organisers, sponsors } = event;
   const isOn = event.isToday && !event.isOver && !event.isCancelled;
@@ -127,7 +145,20 @@ export function EventPage(props: EventPageProps) {
             </ul>
           )}
         </Section>
-        <Programme sessions={sessions} isOn={isOn} />
+        <Programme
+          sessions={sessions}
+          isOn={isOn}
+          savingOf={(session) =>
+            saved && (
+              <SessionSaving
+                eventId={event.id}
+                session={session}
+                saved={saved}
+                hasFailed={session.id === unsavedId}
+              />
+            )
+          }
+        />
         {organisers.length > 0 && (
           <Section title="Organisers">
             <ul className={styles.people}>
@@ -194,7 +225,40 @@ function WhenAndWhere({ event }: { event: MeetupDetails }) {
   );
 }
 
-function Programme({ sessions, isOn }: { sessions: Session[]; isOn: boolean }) {
+type SessionSavingProps = {
+  eventId: string;
+  session: Session;
+  saved: SavedSessions;
+  hasFailed: boolean;
+};
+
+// Speakers don't save their own session. They see how many people did.
+function SessionSaving({ eventId, session, saved, hasFailed }: SessionSavingProps) {
+  const { id, title } = session;
+  const count = saved.counts[id];
+  if (count !== undefined) {
+    return count > 0 ? <p className={styles.quiet}>{saveCountLabel(count)}</p> : null;
+  }
+  return (
+    <SaveIcon
+      action={eventPath(eventId)}
+      title={title}
+      isSaved={saved.savedIds.includes(id)}
+      hasFailed={hasFailed}
+    >
+      <input type="hidden" name="sessionId" value={id} />
+    </SaveIcon>
+  );
+}
+
+type ProgrammeProps = {
+  sessions: Session[];
+  isOn: boolean;
+  // How it's saved, beside its title.
+  savingOf: (session: Session) => ReactNode;
+};
+
+function Programme({ sessions, isOn, savingOf }: ProgrammeProps) {
   const talks = sessions.filter(({ isBreak }) => !isBreak);
   const room = sharedRoom(talks);
   const note = [talks.length > 0 && sessionsLabel(talks.length), room].filter(Boolean).join(" · ");
@@ -210,7 +274,13 @@ function Programme({ sessions, isOn }: { sessions: Session[]; isOn: boolean }) {
                 {isOn && session.isLive && <StatusBadge label="Live now" tone="success" />}
               </li>
             ) : (
-              <SessionRow key={session.id} session={session} showRoom={!room} isOn={isOn} />
+              <SessionRow
+                key={session.id}
+                session={session}
+                showRoom={!room}
+                isOn={isOn}
+                saving={savingOf(session)}
+              />
             ),
           )}
         </ol>
@@ -228,16 +298,24 @@ function sharedRoom(sessions: Session[]): string | null {
   return others.every(({ room }) => room === first.room) ? first.room : null;
 }
 
-type SessionRowProps = { session: Session; showRoom: boolean; isOn: boolean };
+type SessionRowProps = {
+  session: Session;
+  showRoom: boolean;
+  isOn: boolean;
+  saving: ReactNode;
+};
 
-function SessionRow({ session, showRoom, isOn }: SessionRowProps) {
+function SessionRow({ session, showRoom, isOn, saving }: SessionRowProps) {
   const { title, description, format, time, room, speakers } = session;
   const details = [format, showRoom && room].filter(Boolean).join(" · ");
   return (
     <li>
       <p className={styles.time}>{time}</p>
       <div className={styles.session}>
-        <h3>{title}</h3>
+        <div className={styles.heading}>
+          <h3>{title}</h3>
+          {saving}
+        </div>
         {isOn && session.isLive && (
           <p>
             <StatusBadge label="Live now" tone="success" />

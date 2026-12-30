@@ -189,5 +189,3 @@ export type SaveIntent = "save" | "unsave";
 
 export const readIntent = (form: FormData): SaveIntent =>
   form.get("intent") === "unsave" ? "unsave" : "save";
-
-export type SaveJobResult = { done?: true; problem?: "failed" };

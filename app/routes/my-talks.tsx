@@ -1,8 +1,10 @@
 import { data, redirect, useSearchParams, type ShouldRevalidateFunctionArgs } from "react-router";
 import { configContext } from "~/core/config.server";
 import { pageMeta } from "~/core/meta";
+import { openSavedSessions } from "~/features/saving/saved-sessions.server";
 import type { DeleteProblem } from "~/features/speak/delete-talk";
 import { MyTalks } from "~/features/speak/my-talks";
+import { sessionIdOf } from "~/features/speak/talk";
 import { talksPath } from "~/features/speak/talk-steps";
 import { openTalks, talkIdIn } from "~/features/speak/talks.server";
 import { dropDraft, finishSaving } from "~/features/speak/talk-draft";
@@ -16,11 +18,14 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const { headers } = talks;
   const [mine, topics] = await Promise.all([talks.list(), talks.topics()]);
   if (mine.ok) {
+    const sessionIds = mine.value.items.flatMap((talk) => sessionIdOf(talk) ?? []);
+    const saved = openSavedSessions(request, context.get(configContext));
     return data(
       {
         talks: mine.value.items,
         // Without them, the page only leaves out the tracks.
         topics: topics.ok ? topics.value.items : [],
+        saveCounts: await saved.counts(sessionIds),
         newTalkId: crypto.randomUUID(),
         now: Date.now(),
       },
@@ -30,7 +35,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   if (mine.reason === "signedOut") {
     return redirect(`/sign-in?${new URLSearchParams({ returnTo: talksPath })}`, { headers });
   }
-  return data({ talks: null, topics: [], newTalkId: "", now: 0 }, { status: 503, headers });
+  return data(
+    { talks: null, topics: [], saveCounts: {}, newTalkId: "", now: 0 },
+    { status: 503, headers },
+  );
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
