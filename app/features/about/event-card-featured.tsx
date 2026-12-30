@@ -2,15 +2,18 @@ import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import { StatusBadge } from "~/ui/status-badge";
 import styles from "./event-card-featured.module.css";
-import { eventPath, seatsLabel, type Meetup } from "~/features/meetup/meetup";
+import { eventPath, seatsLabel, type Meetup, type RsvpAnswer } from "~/features/meetup/meetup";
+import { RsvpStatus } from "~/features/meetup/rsvp-status";
 
-export function EventCardFeatured({ meetup }: { meetup: Meetup | null }) {
+type EventCardFeaturedProps = { meetup: Meetup | null; answer: RsvpAnswer | null };
+
+export function EventCardFeatured({ meetup, answer }: EventCardFeaturedProps) {
   return (
     <article
       className={meetup ? `${styles.card} ${styles.dated}` : styles.card}
       aria-labelledby="next-meetup"
     >
-      {meetup ? <Dated meetup={meetup} /> : <DateToConfirm />}
+      {meetup ? <Dated meetup={meetup} answer={answer} /> : <DateToConfirm />}
     </article>
   );
 }
@@ -30,8 +33,9 @@ function DateToConfirm() {
   );
 }
 
-function Dated({ meetup }: { meetup: Meetup }) {
+function Dated({ meetup, answer }: { meetup: Meetup; answer: RsvpAnswer | null }) {
   const { id, title, startsAt, date, time, venue, seatsLeft, goingCount, sessionCount } = meetup;
+  const invitation = seatsLeft === 0 ? "Join the waitlist" : "RSVP: it’s free";
   const when = meetup.isToday ? "Today" : "Upcoming meetup";
   return (
     <>
@@ -60,10 +64,9 @@ function Dated({ meetup }: { meetup: Meetup }) {
           )}
         </div>
       )}
+      {answer && <RsvpStatus rsvp={answer} />}
       <div className={styles.action}>
-        <ButtonLink to={eventPath(id)}>
-          {seatsLeft === 0 ? "Join the waitlist" : "RSVP: it’s free"}
-        </ButtonLink>
+        <ButtonLink to={eventPath(id)}>{answer ? "View event" : invitation}</ButtonLink>
       </div>
     </>
   );
