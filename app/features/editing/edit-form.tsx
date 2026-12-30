@@ -17,8 +17,12 @@ type EditFormProps = {
   // Whether the form differs from what's saved.
   isChanged: (form: FormData) => boolean;
   hasFile?: boolean;
+  // Can be saved as it opens, so leaving it loses nothing.
+  hasDefaults?: boolean;
   // Changes with every answer from the server.
   result?: { errors?: object; problem?: Problem };
+  // Beside the title, such as a way to remove what's edited.
+  aside?: ReactNode;
   children: ReactNode;
 };
 
@@ -31,7 +35,9 @@ export function EditForm({
   save,
   isChanged,
   hasFile = false,
+  hasDefaults = false,
   result,
+  aside,
   children,
 }: EditFormProps) {
   const hasScripts = useHasScripts();
@@ -62,6 +68,7 @@ export function EditForm({
             <h1>{title}</h1>
             <p>{intro}</p>
           </header>
+          {aside}
         </>
       }
     >
@@ -97,7 +104,7 @@ export function EditForm({
           </Button>
         </div>
       </Form>
-      <DiscardChanges changed={changed} />
+      <DiscardChanges changed={changed && !hasDefaults} />
     </TwoColumns>
   );
 }

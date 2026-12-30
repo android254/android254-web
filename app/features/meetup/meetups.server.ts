@@ -5,6 +5,7 @@ import { photoUrlOf } from "~/core/viewer";
 import { isEventDay } from "./calendar";
 import type { Meetup, MeetupDetails, MeetupSummary, Session } from "./meetup";
 import { dateOf, dayOf, hoursOf, timeOf } from "./meetup-dates.server";
+import { phaseOf, type SessionPhase } from "./session-phase";
 
 type SummaryRow = {
   id: string;
@@ -32,6 +33,7 @@ type SessionRow = {
   format: string;
   starts_at: string;
   ends_at: string;
+  stage: SessionPhase | null;
   room: string | null;
   speakers: {
     speaker: {
@@ -64,6 +66,9 @@ const TIMEOUT_MILLIS = 3_000;
 const PAST_SHOWN = 20;
 const UPCOMING_SHOWN = 50;
 const SUMMARY = "id, title, starts_at, ends_at, capacity, status, venue:venues(name, address)";
+
+const SESSIONS = `sessions(id, title, description, format, starts_at, ends_at, stage, room,
+  speakers:session_speakers(speaker:speakers(id, name, headline, company, avatar_url)))`;
 
 // The earliest one in any chapter that isn't over. The page still works without it, so a problem isn't an error.
 export async function loadNextMeetup(config: SiteConfig): Promise<Meetup | null> {
@@ -146,8 +151,7 @@ export const loadMeetup = (config: SiteConfig, id: string): Promise<MeetupAnswer
         .select(
           `id, title, starts_at, ends_at, capacity, status, description, doors_open_at, join_url,
           cover_image_url, chapter:chapters(name), venue:venues(name, address, directions, map_url),
-          sessions(id, title, description, format, starts_at, ends_at, room,
-            speakers:session_speakers(speaker:speakers(id, name, headline, company, avatar_url))),
+          ${SESSIONS},
           sponsors:event_sponsors(role, sponsor:sponsors(name, website_url))`,
         )
         .eq("id", id)
@@ -162,6 +166,24 @@ export const loadMeetup = (config: SiteConfig, id: string): Promise<MeetupAnswer
     ]);
     if (error) throw new Error(error.message);
     return event && { ...toDetails(event, counts), topics, organisers };
+  });
+
+// The programme by itself, which changes while the meetup is on. The value is null when there's no
+// such event.
+export const loadSessions = (config: SiteConfig, id: string) =>
+  attempt(config, "Couldn't load the event's sessions", async (client, signal) => {
+    const { data: event, error } = await client
+      .from("events")
+      .select(SESSIONS)
+      .eq("id", id)
+      .order("starts_at", { referencedTable: "sessions" })
+      .order("id", { referencedTable: "sessions" })
+      .order("position", { referencedTable: "sessions.speakers" })
+      .abortSignal(signal)
+      .maybeSingle<Pick<DetailsRow, "sessions">>();
+    if (error) throw new Error(error.message);
+    const now = new Date();
+    return event && event.sessions.map((session) => toSession(session, now));
   });
 
 // The page is still useful without its topics and organisers, so a problem isn't an error.
@@ -251,7 +273,7 @@ const formats: Record<string, string> = {
 
 const secureUrl = (url: string | null) => (url?.startsWith("https://") ? url : null);
 
-const toSession = (session: SessionRow): Session => ({
+const toSession = (session: SessionRow, now: Date): Session => ({
   id: session.id,
   title: session.title,
   description: session.description,
@@ -259,6 +281,9 @@ const toSession = (session: SessionRow): Session => ({
   format: formats[session.format] ?? null,
   time: hoursOf(session.starts_at, session.ends_at),
   room: session.room,
+  isLive:
+    phaseOf({ startsAt: session.starts_at, endsAt: session.ends_at, stage: session.stage }, now) ===
+    "LIVE",
   speakers: session.speakers.map(({ speaker: { id, name, headline, company, avatar_url } }) => ({
     id,
     name,
@@ -271,8 +296,10 @@ function toDetails(
   event: DetailsRow,
   counts: Map<string, CountsRow>,
 ): Omit<MeetupDetails, "topics" | "organisers"> {
+  const now = new Date();
   return {
     ...toSummary(event, counts),
+    isToday: isEventDay({ startsAt: event.starts_at, endsAt: event.ends_at }, now),
     chapter: event.chapter.name,
     description: event.description,
     doorsOpen:
@@ -284,7 +311,7 @@ function toDetails(
     mapUrl: secureUrl(event.venue?.map_url ?? null),
     joinUrl: secureUrl(event.join_url),
     posterUrl: event.cover_image_url,
-    sessions: event.sessions.map(toSession),
+    sessions: event.sessions.map((session) => toSession(session, now)),
     sponsors: event.sponsors
       .map(({ role, sponsor }) => ({
         name: sponsor.name,

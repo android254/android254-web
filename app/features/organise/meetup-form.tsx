@@ -16,6 +16,8 @@ import {
   VENUE_ADDRESS_MAX,
   VENUE_DIRECTIONS_MAX,
   VENUE_NAME_MAX,
+  WIFI_NETWORK_MAX,
+  WIFI_PASSWORD_MAX,
   type MeetupAnswers,
   type MeetupErrors,
 } from "./meetup-answers";
@@ -236,6 +238,29 @@ export function MeetupForm({
               autoComplete="off"
               defaultValue={answers.venueMapUrl}
               error={errors.venueMapUrl}
+            />
+          </div>
+          <input type="hidden" name="venueIdBefore" value={answers.venueId} />
+          <input type="hidden" name="wifiNetworkBefore" value={answers.wifiNetwork} />
+          <input type="hidden" name="wifiPasswordBefore" value={answers.wifiPassword} />
+          <div className={fields.times}>
+            <TextField
+              name="wifiNetwork"
+              label="Wi-Fi name"
+              autoComplete="off"
+              defaultValue={answers.wifiNetwork}
+              maxLength={WIFI_NETWORK_MAX}
+              hint="Only for this meetup. Leave both empty to use the venue’s."
+              error={errors.wifiNetwork}
+            />
+            <TextField
+              name="wifiPassword"
+              label="Wi-Fi password"
+              autoComplete="off"
+              defaultValue={answers.wifiPassword}
+              maxLength={WIFI_PASSWORD_MAX}
+              hint="Only people who are going see it"
+              error={errors.wifiPassword}
             />
           </div>
         </div>

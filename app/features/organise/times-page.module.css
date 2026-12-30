@@ -1,0 +1,44 @@
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.heading {
+  margin-bottom: 8px;
+  font: 700 1.25rem/1.4 var(--font-display);
+}
+
+.changes li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-block: 12px;
+}
+
+.changes li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.name {
+  flex: 1 1 14rem;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ends {
+  margin-top: 12px;
+  font-weight: 600;
+}

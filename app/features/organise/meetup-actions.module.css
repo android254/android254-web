@@ -1,0 +1,20 @@
+.notification {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container);
+}
+
+.notification svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.notification div {
+  min-width: 0;
+}
+
+.quiet {
+  color: var(--on-surface-variant);
+}

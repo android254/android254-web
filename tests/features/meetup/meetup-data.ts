@@ -29,6 +29,7 @@ export const january: Meetup = {
 
 export const details: MeetupDetails = {
   ...summary,
+  isToday: false,
   chapter: "Nairobi",
   description: "Talks, and time to talk over tea.",
   doorsOpen: "9:00 AM",
@@ -48,6 +49,7 @@ export const details: MeetupDetails = {
       format: "Panel",
       time: "9:45 – 10:30 AM",
       room: "Hall A",
+      isLive: false,
       speakers: [
         { id: "spk", name: "Wanjiru Kamau", about: "Android lead, Safaricom", photoUrl: null },
       ],

@@ -29,6 +29,7 @@ describe("a meetup's answers", () => {
         venueId: "ven_ihub",
         newVenue: null,
         joinUrl: null,
+        wifi: { network: "", password: "" },
         capacity: 80,
         topicIds: ["top_compose"],
         organiserIds: ["amani"],
@@ -40,6 +41,36 @@ describe("a meetup's answers", () => {
     const venue = { venueId: "new", venueName: "KICC", venueAddress: "Harambee Avenue" };
     expect(send(venue)).toMatchObject({
       form: { venueId: null, newVenue: { name: "KICC", address: "Harambee Avenue" } },
+    });
+  });
+
+  it("takes Wi-Fi for this meetup only with both its name and password", () => {
+    const wifi = { wifiNetwork: "Meetup", wifiPassword: "karibu254" };
+    expect(send(wifi)).toMatchObject({
+      form: { wifi: { network: "Meetup", password: "karibu254" } },
+    });
+    expect(errorsOf({ ...wifi, wifiNetwork: "" })).toHaveProperty("wifiNetwork");
+    expect(errorsOf({ ...wifi, wifiPassword: "" })).toHaveProperty("wifiPassword");
+  });
+
+  it("leaves the last venue's Wi-Fi behind when the venue changes", () => {
+    const saved = {
+      wifiNetwork: "iHub",
+      wifiPassword: "karibu254",
+      wifiNetworkBefore: "iHub",
+      wifiPasswordBefore: "karibu254",
+      venueIdBefore: "ven_ihub",
+    };
+    const wifiOf = (changes: object) => {
+      const checked = send({ ...saved, ...changes });
+      return checked.ok ? checked.form.wifi : checked.errors;
+    };
+    const own = { network: "iHub", password: "karibu254" };
+    expect(wifiOf({})).toEqual(own);
+    expect(wifiOf({ venueId: "ven_other" })).toEqual({ network: "", password: "" });
+    expect(wifiOf({ venueId: "ven_other", wifiNetwork: "New" })).toEqual({
+      ...own,
+      network: "New",
     });
   });
 

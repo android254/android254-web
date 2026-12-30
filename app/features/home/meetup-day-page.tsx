@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { useHasScripts } from "~/core/has-scripts";
+import { useFresh } from "~/core/use-fresh";
 import { firstNameOf } from "~/core/viewer";
 import { eventPath } from "~/features/meetup/meetup";
 import { managePath } from "~/features/organise/organise";
@@ -11,9 +12,8 @@ import { CopyButton } from "~/ui/copy-button";
 import { Icon } from "~/ui/icon";
 import { Section, Sections } from "~/ui/section";
 import { TwoColumns } from "~/ui/two-columns";
-import type { DaySession, MeetupDay } from "./meetup-day";
+import { meetupDayPath, type DaySession, type MeetupDay } from "./meetup-day";
 import styles from "./meetup-day-page.module.css";
-import { useMeetupDay } from "./use-meetup-day";
 
 type MeetupDayPageProps = {
   day: MeetupDay;
@@ -23,7 +23,7 @@ type MeetupDayPageProps = {
 };
 
 export function MeetupDayPage({ day: loaded, name, isOrganising }: MeetupDayPageProps) {
-  const day = useMeetupDay(loaded);
+  const day = useFresh(meetupDayPath(loaded.eventId), loaded);
   const { eventId, title, doorsOpen, ticket, now, next, venue, host } = day;
   return (
     <TwoColumns

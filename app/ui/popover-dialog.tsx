@@ -6,13 +6,15 @@ type PopoverDialogProps = {
   id: string;
   title: string;
   text: ReactNode;
+  // Below the text, such as what will be sent.
+  detail?: ReactNode;
   // The form with its buttons.
   children: ReactNode;
   problem?: ReactNode;
 };
 
 // The browser opens and closes the popover itself, so this works before scripts load.
-export function PopoverDialog({ id, title, text, children, problem }: PopoverDialogProps) {
+export function PopoverDialog({ id, title, text, detail, children, problem }: PopoverDialogProps) {
   return (
     <div
       className={styles.dialog}
@@ -25,6 +27,7 @@ export function PopoverDialog({ id, title, text, children, problem }: PopoverDia
         {title}
       </h3>
       <p>{text}</p>
+      {detail && <div className={styles.detail}>{detail}</div>}
       <div className={styles.actions}>{children}</div>
       <div role="alert">{problem}</div>
     </div>

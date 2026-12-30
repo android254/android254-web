@@ -2,6 +2,7 @@ import { ageOf } from "~/core/age";
 import { jobPath } from "~/features/jobs/jobs";
 import { eventPath } from "~/features/meetup/meetup";
 import { memberPath } from "~/features/members/members";
+import { agendaPath } from "~/features/organise/agenda";
 import { talkPath } from "~/features/speak/talk-steps";
 import type { IconName } from "~/ui/icon";
 
@@ -47,6 +48,7 @@ const categories: Record<string, Category> = {
   WAITLIST_PROMOTED: events,
   EVENT_CANCELLED: events,
   EVENT_ANNOUNCED: events,
+  TIME_ALERT: events,
   TALK_ACCEPTED: talks,
   MENTOR_ASSIGNED: { category: "Mentorship", icon: "school" },
 };
@@ -57,6 +59,7 @@ const onlyInApp = ["TOPIC"];
 function pathOf({ type, id, eventId }: Target): string | null {
   if (type === "EVENT" && id) return eventPath(id);
   if (type === "SESSION" && eventId) return eventPath(eventId);
+  if (type === "RUN_DAY" && id) return agendaPath(id);
   if (type === "JOB" && id) return jobPath(id);
   if (type === "MEMBER" && id) return memberPath(id);
   if (type === "TALK_SUBMISSION" && id) return talkPath(id);

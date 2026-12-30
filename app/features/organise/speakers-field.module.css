@@ -1,0 +1,51 @@
+.speakers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+}
+
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+
+.name {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.quiet {
+  display: block;
+  color: var(--on-surface-variant);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.error {
+  color: var(--error);
+}
+
+/* The button lines up with the field, not with the hint below it. */
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.search > :first-child {
+  flex: 1 1 12rem;
+}

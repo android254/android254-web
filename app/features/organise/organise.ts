@@ -3,6 +3,7 @@ import type { Topic } from "~/features/topics/topics";
 
 export const organisePath = "/organise";
 export const newMeetupPath = `${organisePath}/new`;
+export const findSpeakersPath = `${organisePath}/speakers`;
 export const managePath = (id: string) => `${organisePath}/${encodeURIComponent(id)}`;
 export const editMeetupPath = (id: string) => `${managePath(id)}/edit`;
 export const copyMeetupPath = (id: string) =>
@@ -18,6 +19,8 @@ export type Venue = {
   mapUrl: string | null;
 };
 
+export type Wifi = { network: string; password: string };
+
 // As the API sends it.
 export type ManagedEvent = {
   id: string;
@@ -27,7 +30,9 @@ export type ManagedEvent = {
   startsAt: string;
   endsAt: string;
   doorsOpenAt: string;
-  location: { type: "IN_PERSON"; venue: Venue } | { type: "ONLINE"; joinUrl: string | null };
+  location:
+    | { type: "IN_PERSON"; venue: Venue & { wifi: Wifi | null } }
+    | { type: "ONLINE"; joinUrl: string | null };
   capacity: number | null;
   goingCount: number;
   status: "DRAFT" | "SCHEDULED" | "CANCELLED";
@@ -35,6 +40,8 @@ export type ManagedEvent = {
   topics: Topic[];
   organisers: Organiser[];
   announcedAt: string | null;
+  // Whether they're one of its own organisers, who alone can change the agenda and send updates.
+  canRun: boolean;
 };
 
 export type Stage = "draft" | "upcoming" | "past" | "cancelled";
@@ -61,6 +68,7 @@ export type ManagedMeetup = {
   topics: Topic[];
   organisers: Organiser[];
   isAnnounced: boolean;
+  canRun: boolean;
 };
 
 export const stageLabels: Record<Stage, string> = {

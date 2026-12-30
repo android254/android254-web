@@ -1,0 +1,39 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding-block: 16px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.time {
+  flex: none;
+  width: min(11.5rem, 100%);
+  color: var(--primary);
+  font: 500 0.875rem/1.75rem var(--font-mono);
+}
+
+.content {
+  flex: 1 1 min(16rem, 100%);
+  min-width: 0;
+}
+
+.content h3 {
+  font: 600 1.125rem/1.75rem var(--font-body);
+}
+
+.content .break {
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+
+.details {
+  color: var(--on-surface-variant);
+}
+
+.badge {
+  margin-top: 8px;
+}

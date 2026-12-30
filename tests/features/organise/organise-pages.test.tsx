@@ -6,7 +6,7 @@ import { answersOf } from "~/features/organise/meetup-answers";
 import { MeetupForm, type MeetupFormResult } from "~/features/organise/meetup-form";
 import { MeetupPage } from "~/features/organise/meetup-page";
 import { MyMeetups } from "~/features/organise/my-meetups";
-import { event, meetup, venue } from "./organise-data";
+import { agenda, event, meetup, venue } from "./organise-data";
 
 // jsdom doesn't have it.
 beforeAll(() => {
@@ -51,7 +51,7 @@ describe("Your meetups", () => {
 
 describe("A meetup", () => {
   it("can be published, edited, copied and removed as a draft", () => {
-    open(<MeetupPage meetup={meetup()} />);
+    open(<MeetupPage agenda={agenda()} meetup={meetup()} />);
     expect(button("Publish")).toBeTruthy();
     expect(button("Remove")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Edit" })).toBeTruthy();
@@ -63,11 +63,11 @@ describe("A meetup", () => {
   });
 
   it("can be announced and cancelled, but not removed, when people are going", () => {
-    open(<MeetupPage meetup={meetup({ stage: "upcoming", goingCount: 12 })} />);
+    open(<MeetupPage agenda={agenda()} meetup={meetup({ stage: "upcoming", goingCount: 12 })} />);
     expect(button("Announce it")).toBeTruthy();
     expect(button("Cancel meetup")).toBeTruthy();
     expect(button("Remove")).toBeNull();
-    expect(screen.getByText(/^Not sent yet/)).toBeTruthy();
+    expect(screen.getByText("Members haven’t been told about it yet.")).toBeTruthy();
     expect(
       screen.getByText(
         "New meetup on Fri 20 Feb at 9:00 AM EAT, at iHub Nairobi. RSVP to save your spot.",
@@ -75,24 +75,43 @@ describe("A meetup", () => {
     ).toBeTruthy();
   });
 
+  it("lists the agenda, with one way to change it", () => {
+    open(<MeetupPage agenda={agenda()} meetup={meetup()} />);
+    expect(screen.getByText("Ktor in anger")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Edit the agenda" }).getAttribute("href")).toBe(
+      "/organise/evt/agenda",
+    );
+    cleanup();
+    open(<MeetupPage agenda={agenda({ items: [] })} meetup={meetup()} />);
+    expect(screen.getByRole("link", { name: "Add a session" }).getAttribute("href")).toBe(
+      "/organise/evt/agenda/new-session",
+    );
+    cleanup();
+    open(<MeetupPage agenda={agenda({ canRun: false })} meetup={meetup()} />);
+    expect(screen.queryByRole("link", { name: "Edit the agenda" })).toBeNull();
+    expect(screen.getByText(/^Only this meetup’s own organisers/)).toBeTruthy();
+  });
+
   it("links to its feedback once it's over", () => {
-    open(<MeetupPage meetup={meetup({ stage: "past", goingCount: 12 })} />);
+    open(<MeetupPage agenda={agenda()} meetup={meetup({ stage: "past", goingCount: 12 })} />);
     expect(screen.getByRole("link", { name: "See feedback" }).getAttribute("href")).toBe(
       "/organise/evt/feedback",
     );
     cleanup();
-    open(<MeetupPage meetup={meetup({ stage: "upcoming" })} />);
+    open(<MeetupPage agenda={agenda()} meetup={meetup({ stage: "upcoming" })} />);
     expect(screen.queryByRole("link", { name: "See feedback" })).toBeNull();
   });
 
   it("is only announced once", () => {
-    open(<MeetupPage meetup={meetup({ stage: "upcoming", isAnnounced: true })} />);
+    open(
+      <MeetupPage agenda={agenda()} meetup={meetup({ stage: "upcoming", isAnnounced: true })} />,
+    );
     expect(button("Announce it")).toBeNull();
-    expect(screen.queryByText(/^Not sent yet/)).toBeNull();
+    expect(screen.getByText("Members have been told about it.")).toBeTruthy();
   });
 
   it("can only be copied once it's cancelled with people going", () => {
-    open(<MeetupPage meetup={meetup({ stage: "cancelled", goingCount: 12 })} />);
+    open(<MeetupPage agenda={agenda()} meetup={meetup({ stage: "cancelled", goingCount: 12 })} />);
     expect(screen.queryByRole("link", { name: "Edit" })).toBeNull();
     expect(screen.getByRole("link", { name: "Copy" })).toBeTruthy();
     expect(button("Cancel meetup")).toBeNull();
@@ -100,17 +119,30 @@ describe("A meetup", () => {
   });
 
   it("says a saved draft is still hidden", () => {
-    open(<MeetupPage meetup={meetup()} done="saved" />);
+    open(<MeetupPage agenda={agenda()} meetup={meetup()} done="saved" />);
     expect(screen.getByText("Nobody else sees it until you publish it.")).toBeTruthy();
   });
 
   it("says how many were told", () => {
-    open(<MeetupPage meetup={meetup({ stage: "upcoming" })} done="announced" notified={1} />);
+    open(
+      <MeetupPage
+        agenda={agenda()}
+        meetup={meetup({ stage: "upcoming" })}
+        done="announced"
+        notified={1}
+      />,
+    );
     expect(screen.getByText("1 member was notified.")).toBeTruthy();
   });
 
   it("explains what the backend refuses", () => {
-    open(<MeetupPage meetup={meetup()} result={{ action: "remove", problem: "refused" }} />);
+    open(
+      <MeetupPage
+        agenda={agenda()}
+        meetup={meetup()}
+        result={{ action: "remove", problem: "refused" }}
+      />,
+    );
     expect(screen.getByText(/Someone has RSVP’d/)).toBeTruthy();
   });
 });
