@@ -4,13 +4,8 @@ import { useHasScripts } from "~/core/has-scripts";
 import { pageMeta } from "~/core/meta";
 import { orFailed } from "~/core/or-failed";
 import { JobPage } from "~/features/jobs/job-page";
-import {
-  jobPath,
-  jobsPath,
-  readIntent,
-  toJobDetails,
-  type SaveJobResult,
-} from "~/features/jobs/jobs";
+import { jobPath, jobsPath, readIntent, toJobDetails } from "~/features/jobs/jobs";
+import type { SaveResult } from "~/features/saving/save-icon";
 import { openJobs } from "~/features/jobs/jobs.server";
 import type { PageHandle } from "~/shell/page-handle";
 import { Unavailable } from "~/ui/unavailable";
@@ -44,9 +39,9 @@ export async function action({ request, context, params: { id } }: Route.ActionA
   const form = await request.formData();
   const { headers, ...jobs } = openJobs(request, context.get(configContext));
   const saved = await jobs.change(id, readIntent(form));
-  if (saved.ok) return data<SaveJobResult>({ done: true }, { headers });
+  if (saved.ok) return data<SaveResult>({ done: true }, { headers });
   if (saved.reason === "signedOut") return jobs.signIn(jobPath(id));
-  return data<SaveJobResult>({ problem: "failed" }, { status: 503, headers });
+  return data<SaveResult>({ problem: "failed" }, { status: 503, headers });
 }
 
 export const clientAction = ({ serverAction }: Route.ClientActionArgs) => orFailed(serverAction());

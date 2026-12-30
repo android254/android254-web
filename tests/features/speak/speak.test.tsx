@@ -256,6 +256,27 @@ describe("My talks", () => {
     materialLinks: ["", "https://github.com/zawadi/demo"],
   });
 
+  it("says how many people saved a talk's session, once someone has", () => {
+    const slot = { sessionId: "ses", startsAt: "2027-01-24T09:00:00Z" };
+    const accepted = talk({ status: { type: "ACCEPTED", submittedAt: sent.at, slot } });
+    const page = (count: number) =>
+      open(
+        <MyTalks
+          talks={[accepted]}
+          topics={topics}
+          saveCounts={{ ses: count }}
+          newTalkId="n1"
+          openId={null}
+          now={now}
+        />,
+      );
+    page(12);
+    expect(screen.getByText("12 people saved your session")).toBeTruthy();
+    cleanup();
+    page(0);
+    expect(screen.queryByText(/saved your session/)).toBeNull();
+  });
+
   it("lists every talk with its state, and opens the first", () => {
     show([draft, submitted, talk({ id: "d2" })]);
     const links = screen

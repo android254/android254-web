@@ -109,6 +109,10 @@ export function isSent({ status }: Talk): boolean {
   return status.type === "SUBMITTED";
 }
 
+// Where an accepted talk is on the programme.
+export const sessionIdOf = ({ status }: Talk): string | null =>
+  status.type === "ACCEPTED" ? (status.slot?.sessionId ?? null) : null;
+
 // The session of a talk that has been given, whose feedback the speaker can read.
 export function givenSessionId({ status }: Talk, now: number): string | null {
   if (status.type !== "ACCEPTED" || !status.slot) return null;

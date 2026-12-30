@@ -49,6 +49,7 @@ What the website does today. Update this file in the same pull request as any ch
 - `/events/:id` has the poster, date, place, directions, how many are going, seats left, what it's about, its topics, the sessions with their speakers, the organisers and the sponsors. Breaks are listed but not counted as sessions. A room that every session shares is only said once. On the day, what's on says "Live now", and the page checks for changes every 30 seconds.
 - Its organisers see "You're organising" instead of an RSVP button, there and on the home page's card. The event also has "Manage meetup" for them.
 - Members RSVP on the event or on the home page's card, and cancel on the event. It's the same RSVP as in the app. A full event has a waitlist. A signed-out visitor signs in first and comes back to the event.
+- Members save a session with the bookmark beside its title, until the event is over. It's the same as in the app, and reminds them 5 minutes before it starts and when it does. A session's own speakers see how many people saved it instead, there and in My talks. They never see who.
 - The link to an online event is only shown to members who are going, and to its organisers. The venue's Wi-Fi is only on the home page, on the day.
 - Everything works without JavaScript.
 

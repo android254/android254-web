@@ -235,7 +235,7 @@ describe("Your topics", () => {
 });
 
 describe("Settings", () => {
-  const settings = { meetupReminders: true, events: false };
+  const settings = { meetupReminders: true, events: false, savedSessions: true };
   const openSettings = (notifications: typeof settings | null = settings) =>
     open(
       <SettingsPage
@@ -251,7 +251,11 @@ describe("Settings", () => {
   it("shows what's saved, and offers only city chapters", () => {
     openSettings();
     const on = (name: RegExp) => screen.getByRole<HTMLInputElement>("switch", { name }).checked;
-    expect([on(/^Meetup reminders/), on(/^Events/)]).toEqual([true, false]);
+    expect([on(/^Meetup reminders/), on(/^Events/), on(/^Saved sessions/)]).toEqual([
+      true,
+      false,
+      true,
+    ]);
     const cities = screen.getAllByRole<HTMLInputElement>("radio");
     expect(cities.map(({ value, checked }) => [value, checked])).toEqual([
       ["chp_nairobi", true],

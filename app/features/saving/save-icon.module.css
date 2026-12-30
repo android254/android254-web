@@ -1,0 +1,22 @@
+/* Above the link that covers the whole row. */
+.icon {
+  position: relative;
+  z-index: 1;
+  margin: -12px -12px 0 0;
+}
+
+.icon button {
+  color: var(--on-surface-variant);
+}
+
+.icon button[aria-pressed="true"] {
+  color: var(--primary);
+}
+
+.problem {
+  grid-column: 1 / -1;
+}
+
+.problem:empty {
+  display: none;
+}

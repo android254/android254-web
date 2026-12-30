@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { speakerFeedbackPath } from "~/features/ratings/ratings";
+import { saveCountLabel } from "~/features/saving/saved-sessions";
 import type { Topic } from "~/features/topics/topics";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
@@ -23,12 +24,14 @@ const inviteStates = {
 type TalkDetailsProps = {
   talk: Talk;
   topics: readonly Topic[];
+  // How many people saved its session.
+  saveCount?: number;
   // The time the page was loaded.
   now: number;
   deleteProblem?: DeleteProblem;
 };
 
-export function TalkDetails({ talk, topics, now, deleteProblem }: TalkDetailsProps) {
+export function TalkDetails({ talk, topics, saveCount = 0, now, deleteProblem }: TalkDetailsProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const shown = useRef(talk.id);
   const format = formats.find(({ value }) => value === talk.format);
@@ -86,6 +89,7 @@ export function TalkDetails({ talk, topics, now, deleteProblem }: TalkDetailsPro
             <p>{note}</p>
           </div>
         )}
+        {saveCount > 0 && <p className={styles.saves}>{saveCountLabel(saveCount)}</p>}
       </header>
       <div className={styles.columns}>
         {stages.length > 0 && (

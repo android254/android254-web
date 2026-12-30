@@ -172,7 +172,10 @@ describe("Settings", () => {
     const result = await save({ group: "notifications", events: "on" });
     expect(result.data).toEqual({ group: "notifications", saved: true });
     expect(requests).toEqual([
-      { name: "PUT me/notification-settings", body: { meetupReminders: false, events: true } },
+      {
+        name: "PUT me/notification-settings",
+        body: { meetupReminders: false, events: true, savedSessions: false },
+      },
     ]);
   });
 

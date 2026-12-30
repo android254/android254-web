@@ -35,6 +35,11 @@
   outline: none;
 }
 
+.saves {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
 .note {
   display: flex;
   flex-wrap: wrap;

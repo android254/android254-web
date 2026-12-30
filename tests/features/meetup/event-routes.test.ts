@@ -106,6 +106,42 @@ describe("An event", () => {
   });
 });
 
+describe("saving a session", () => {
+  const saved = {
+    "GET me/saved-sessions": { status: 200, body: { items: ["ses"] } },
+    "GET /rest/v1/sessions": { status: 200, body: [] },
+  };
+
+  it("shows what a member saved, until it's over", async () => {
+    vi.useFakeTimers({ now: new Date("2027-01-20T06:00:00Z"), toFake: ["Date"] });
+    backend("NOT_RESPONDED", saved);
+    const load = async (signedIn?: boolean) =>
+      (await outcome(event.loader(args(undefined, signedIn)))).data?.saved;
+    expect(await load()).toEqual({ savedIds: ["ses"], counts: {} });
+    expect(await load(false)).toBeNull();
+    vi.setSystemTime(new Date("2027-01-24T17:00:00Z"));
+    expect(await load()).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["save", "PUT"],
+    ["unsave", "DELETE"],
+  ])("sends %s", async (intent, method) => {
+    const requests = fakeApi({ [`${method} me/saved-sessions/ses`]: { status: 204 } });
+    const { data } = await outcome(event.action(args({ intent, sessionId: "ses" })));
+    expect(data).toEqual({ done: true });
+    expect(requests).toHaveLength(1);
+  });
+
+  it("says which one couldn't be saved", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fakeApi({ "PUT me/saved-sessions/ses": { status: 500 } });
+    const sent = await outcome(event.action(args({ intent: "save", sessionId: "ses" })));
+    expect(sent).toEqual({ status: 503, data: { problem: "failed", sessionId: "ses" } });
+  });
+});
+
 describe("answering", () => {
   it.each([
     ["rsvp", "POST events/evt/rsvp"],

@@ -1,4 +1,5 @@
 import { initialsOf } from "~/core/viewer";
+import type { SaveResult } from "~/features/saving/save-icon";
 import { Avatar } from "~/ui/avatar";
 import { BackLink } from "~/ui/back-link";
 import { ButtonLink } from "~/ui/button";
@@ -7,7 +8,7 @@ import { Section, Sections } from "~/ui/section";
 import { StatusBadge } from "~/ui/status-badge";
 import { TwoColumns } from "~/ui/two-columns";
 import styles from "./job-page.module.css";
-import type { JobDetails, SaveJobResult } from "./jobs";
+import type { JobDetails } from "./jobs";
 import { SaveJobButton } from "./save-job";
 
 type JobPageProps = {
@@ -15,7 +16,7 @@ type JobPageProps = {
   // The page it was opened from.
   back: string;
   // From a page that loads again without scripts.
-  result?: SaveJobResult;
+  result?: SaveResult;
 };
 
 export function JobPage({ job, back, result }: JobPageProps) {
