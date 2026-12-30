@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { useHasScripts } from "~/core/has-scripts";
 import { useFresh } from "~/core/use-fresh";
 import { firstNameOf } from "~/core/viewer";
+import { checkInDeskPath } from "~/features/check-in/check-in";
 import { eventPath } from "~/features/meetup/meetup";
 import { managePath } from "~/features/organise/organise";
 import { QrCode } from "~/features/ticket/qr-code";
@@ -36,12 +37,20 @@ export function MeetupDayPage({ day: loaded, name, isOrganising }: MeetupDayPage
             <h1 className={styles.title}>It’s meetup day{name && `, ${firstNameOf(name)}`}</h1>
             <p className={styles.quiet}>{title}</p>
           </header>
-          <TicketCard ticket={ticket} />
+          {/* Before their own ticket, as the door is their first job. */}
           {isOrganising && (
-            <ButtonLink to={managePath(eventId)} emphasis="tonal">
-              Manage meetup
-            </ButtonLink>
+            <div className={styles.organiser}>
+              <p className={styles.quiet}>Scan tickets, or type their codes.</p>
+              <ButtonLink to={checkInDeskPath(eventId)}>
+                <Icon name="qrCodeScanner" />
+                Check people in
+              </ButtonLink>
+              <ButtonLink to={managePath(eventId)} emphasis="tonal">
+                Manage meetup
+              </ButtonLink>
+            </div>
           )}
+          <TicketCard ticket={ticket} />
         </>
       }
     >
