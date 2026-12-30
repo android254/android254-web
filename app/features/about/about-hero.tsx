@@ -1,14 +1,20 @@
 import type { ReactNode } from "react";
 import { developerCount, foundedYear } from "./details";
 import { EventCardFeatured } from "./event-card-featured";
-import { eventPath, eventsPath, type Meetup } from "~/features/meetup/meetup";
+import { eventPath, eventsPath, type Meetup, type Rsvp } from "~/features/meetup/meetup";
 import { ButtonLink } from "~/ui/button";
 import { Icon } from "~/ui/icon";
 import styles from "./about-hero.module.css";
 
-type AboutHeroProps = { actions: ReactNode; meetup: Meetup | null };
+type AboutHeroProps = {
+  actions: ReactNode;
+  meetup: Meetup | null;
+  // Null when signed out, or when it couldn't be loaded.
+  rsvp: Rsvp | null;
+};
 
-export function AboutHero({ actions, meetup }: AboutHeroProps) {
+export function AboutHero({ actions, meetup, rsvp }: AboutHeroProps) {
+  const answer = rsvp?.status === "none" ? null : rsvp;
   return (
     <section className={styles.hero}>
       <div className={`page ${styles.columns}`}>
@@ -21,15 +27,15 @@ export function AboutHero({ actions, meetup }: AboutHeroProps) {
             region&rsquo;s apps, and take the stage yourself.
           </p>
           <div className={styles.actions}>
-            <ButtonLink to={meetup ? eventPath(meetup.id) : eventsPath}>
-              Join the next meetup
+            <ButtonLink to={meetup && !answer ? eventPath(meetup.id) : eventsPath}>
+              {answer ? "See all events" : "Join the next meetup"}
               <Icon name="arrowForward" />
             </ButtonLink>
             {actions}
           </div>
         </div>
         <div className={styles.meetup}>
-          <EventCardFeatured meetup={meetup} />
+          <EventCardFeatured meetup={meetup} answer={answer} />
         </div>
       </div>
     </section>

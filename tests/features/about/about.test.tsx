@@ -8,7 +8,11 @@ afterEach(cleanup);
 
 async function renderAbout(playStoreUrl: string | null = null) {
   const Stub = createRoutesStub([
-    { path: "/about", Component: About, loader: () => ({ playStoreUrl, meetup: null }) },
+    {
+      path: "/about",
+      Component: About,
+      loader: () => ({ playStoreUrl, meetup: null, rsvp: null }),
+    },
   ]);
   render(<Stub initialEntries={["/about"]} />);
   await screen.findByRole("heading", { level: 1 });

@@ -60,12 +60,12 @@ export type MeetupDetails = MeetupSummary & {
   sponsors: { name: string; url: string | null; isHost: boolean }[];
 };
 
-// "none" is a member who hasn't answered, or who cancelled. Organisers don't RSVP to their own.
-export type Rsvp =
-  | { status: "none" }
-  | { status: "going" }
-  | { status: "organising" }
-  | { status: "waitlisted"; position: number };
+// Organisers don't RSVP to their own.
+export type RsvpAnswer =
+  { status: "going" } | { status: "organising" } | { status: "waitlisted"; position: number };
+
+// "none" is a member who hasn't answered, or who cancelled.
+export type Rsvp = { status: "none" } | RsvpAnswer;
 
 export function seatsLabel(seatsLeft: number | null): string {
   if (seatsLeft === null) return "Free";

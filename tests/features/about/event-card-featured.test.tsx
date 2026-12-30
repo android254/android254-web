@@ -2,16 +2,16 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 import { AboutHero } from "~/features/about/about-hero";
-import { eventPath, eventsPath, type Meetup } from "~/features/meetup/meetup";
+import { eventPath, eventsPath, type Meetup, type Rsvp } from "~/features/meetup/meetup";
 import { january } from "../meetup/meetup-data";
 
 afterEach(cleanup);
 
 const meetup: Meetup = { ...january, talks: [] };
 
-function renderHero(shown: Meetup | null) {
+function renderHero(shown: Meetup | null, rsvp: Rsvp | null = null) {
   const Stub = createRoutesStub([
-    { path: "/", Component: () => <AboutHero actions={null} meetup={shown} /> },
+    { path: "/", Component: () => <AboutHero actions={null} meetup={shown} rsvp={rsvp} /> },
   ]);
   render(<Stub />);
 }
@@ -58,6 +58,27 @@ describe("Next meetup card", () => {
     renderHero(shown);
     const link = screen.getByRole("link", { name: "Join the next meetup" });
     expect(link.getAttribute("href")).toBe(path);
+  });
+
+  it.each<[string, Rsvp]>([
+    ["You’re going", { status: "going" }],
+    ["You’re number 3 on the waitlist", { status: "waitlisted", position: 3 }],
+    ["You’re organising", { status: "organising" }],
+  ])("says %j instead of inviting them again, also when it's full", (label, rsvp) => {
+    renderHero({ ...meetup, seatsLeft: 0 }, rsvp);
+    const card = screen.getByRole("article", { name: "January meetup" });
+    expect(within(card).getByText(label)).toBeTruthy();
+    const links = screen.getAllByRole("link");
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["See all events", eventsPath],
+      ["View event", eventPath(meetup.id)],
+    ]);
+  });
+
+  it("still invites a member who hasn't answered", () => {
+    renderHero(meetup, { status: "none" });
+    expect(screen.getByRole("link", { name: "Join the next meetup" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "RSVP: it’s free" })).toBeTruthy();
   });
 
   it("says when it's online", () => {

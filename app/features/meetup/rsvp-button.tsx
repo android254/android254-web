@@ -5,6 +5,7 @@ import { InlineNote } from "~/ui/inline-note";
 import { PopoverDialog } from "~/ui/popover-dialog";
 import { StatusBadge } from "~/ui/status-badge";
 import { eventPath, type MeetupSummary, type Rsvp } from "./meetup";
+import { RsvpStatus } from "./rsvp-status";
 import styles from "./rsvp-button.module.css";
 
 export type RsvpResult = { done: true } | { problem: "failed" | "closed" };
@@ -41,8 +42,7 @@ export function RsvpButton({ meetup, rsvp, signedIn, canCancel, result }: RsvpBu
 
   if (meetup.isCancelled) return <StatusBadge label="Cancelled" />;
   if (meetup.isOver) return null;
-  if (rsvp?.status === "organising")
-    return <StatusBadge tone="primary" label="You’re organising" />;
+  if (rsvp?.status === "organising") return <RsvpStatus rsvp={rsvp} />;
   const label = meetup.seatsLeft === 0 ? "Join the waitlist" : "RSVP";
   if (!signedIn) {
     return (
@@ -60,14 +60,7 @@ export function RsvpButton({ meetup, rsvp, signedIn, canCancel, result }: RsvpBu
     <div className={styles.rsvp} ref={status} tabIndex={-1}>
       {hasAnswered ? (
         <>
-          <StatusBadge
-            tone={rsvp.status === "going" ? "success" : "neutral"}
-            label={
-              rsvp.status === "going"
-                ? "You’re going"
-                : `You’re number ${rsvp.position} on the waitlist`
-            }
-          />
+          <RsvpStatus rsvp={rsvp} />
           {canCancel && (
             <>
               <Button emphasis="text" popoverTarget={cancelId}>

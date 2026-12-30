@@ -149,7 +149,7 @@ What the website does today. Update this file in the same pull request as any ch
 - "Talk to a human" shows the same email address as the legal pages. The design's three `android254.dev` addresses are left out, because that domain isn't registered.
 - "Run by volunteers, backed by partners" lists the organisers and partners in `app/features/about/people.ts`, and only those who agreed to it. It stays hidden while there are no organisers. Six organisers or ten partners are enough to move across the page. They stop on hover, on focus and under reduced motion.
 - It links to the Android app once `PLAY_STORE_URL` is set. Until then both apps say "Coming soon".
-- "Join the next meetup" opens the next meetup's page, or the events when there isn't one. "RSVP: it's free" on the card opens the same page, and says "Join the waitlist" when the meetup is full. Without a meetup the card has no button until it's designed ([#88](https://github.com/android254/android254-web/issues/88)).
+- "Join the next meetup" opens the next meetup's page, or the events when there isn't one. "RSVP: it's free" on the card opens the same page, and says "Join the waitlist" when the meetup is full. A member who's going, on the waitlist or organising sees that on the card with "View event", and "See all events" at the top instead. Without a meetup the card has no button until it's designed ([#88](https://github.com/android254/android254-web/issues/88)).
 
 ## Sponsor a meetup
 
