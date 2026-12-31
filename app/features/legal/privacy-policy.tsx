@@ -97,7 +97,8 @@ const sections: ArticleSection[] = [
         <p>The location on your profile is text you type. We don’t track where your phone is.</p>
         <p>
           You can look around as a guest. We then create an account with a random ID and no name or
-          email address.
+          email address. If you later sign in with GitHub, we link that guest activity to your new
+          account where we can.
         </p>
         <p>
           The camera is used only to scan QR codes. Scanning happens on your phone, and we don’t
@@ -189,7 +190,8 @@ const sections: ArticleSection[] = [
       <p>
         Data is encrypted while it travels between the app and our servers. Database rules limit
         what each member can read and change. The app encrypts your sign-in keys on your phone. If a
-        breach puts you at real risk, we’ll tell you and the Data Commissioner, as the law requires.
+        breach puts you at real risk, we’ll tell the Data Commissioner within 72 hours of finding
+        out, and tell you as soon as we reasonably can, as the law requires.
       </p>
     ),
   },
@@ -223,7 +225,7 @@ const sections: ArticleSection[] = [
         <p>Under Kenya’s Data Protection Act, 2019 you can:</p>
         <ul>
           <li>know how we use your data</li>
-          <li>get a copy of it</li>
+          <li>get a copy of it, in a format you can take elsewhere</li>
           <li>object to how we use some or all of it</li>
           <li>have wrong or misleading data corrected or deleted</li>
         </ul>

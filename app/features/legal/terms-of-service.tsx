@@ -67,7 +67,21 @@ const sections: ArticleSection[] = [
           on their event page, as the <Link to="/privacy">privacy policy</Link> explains.
         </p>
         <p>Post only what you have the right to share.</p>
+        <p>
+          You’re responsible for what you post. If someone claims it breaks their rights or the law,
+          that’s between you and them, not us.
+        </p>
       </>
+    ),
+  },
+  {
+    id: "copyright-and-other-rights",
+    title: "Copyright and other rights",
+    body: (
+      <p>
+        If you think something posted on Android254 breaks your copyright or other rights, write to{" "}
+        <ContactEmail /> with what it is and why, and we’ll look into removing it.
+      </p>
     ),
   },
   {
@@ -144,7 +158,8 @@ const sections: ArticleSection[] = [
     body: (
       <p>
         The laws of Kenya apply to these terms, and Kenyan courts handle disputes. Please write to
-        us first so we can try to resolve the problem.
+        us first so we can try to resolve the problem. If any part of these terms turns out to be
+        unenforceable, the rest still applies.
       </p>
     ),
   },
